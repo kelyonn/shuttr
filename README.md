@@ -30,6 +30,10 @@
   </tr>
 </table>
 
+<p align="center">
+  <img src="docs/readme/demo.gif" width="100%" alt="A test scene developed through Shuttr's digicam look on the real renderer.">
+</p>
+
 ## Overview
 
 Most "vintage" camera apps are a filter with a nostalgic name. Shuttr is the opposite approach: five cameras, each modelled on the documented behaviour of a real one, and tuned side by side against real reference photos.
