@@ -81,7 +81,7 @@ class CameraControllerNotifier extends AsyncNotifier<CameraControllerState> {
     // `high` is only 720p on Android: the preview got stretched to fill the
     // screen (soft, "blurry") and stills came out at ~1 MP. Photos ask for
     // the 4K-class stream on the rear lens (~8 MP, enough for every look's
-    // 3–5 MP output); video is capped at 1080p (CLAUDE.md rule 5).
+    // 3–5 MP output); video is capped at 1080p (RULES.md rule 5).
     final preset =
         _video || description.lensDirection != CameraLensDirection.back
         ? ResolutionPreset.veryHigh

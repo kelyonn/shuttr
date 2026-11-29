@@ -1,6 +1,6 @@
 /// The words on each camera's card: roughly when it's from, the story, and
 /// what it's best for. User-facing copy lives here in one place (ready for
-/// localisation). No real brand or stock names (CLAUDE.md rule 4).
+/// localisation). No real brand or stock names (RULES.md rule 4).
 class CameraInfo {
   const new({
     required this.era,

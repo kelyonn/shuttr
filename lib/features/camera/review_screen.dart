@@ -131,7 +131,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
 
   Future<void> _keep() async {
     if (_spec.isLocked && !ref.read(hasUnlockProvider)) {
-      // Gating is at keep, never at preview (CLAUDE.md rule 3).
+      // Gating is at keep, never at preview (RULES.md rule 3).
       setState(() => _gate = true);
       return;
     }

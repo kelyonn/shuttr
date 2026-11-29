@@ -33,8 +33,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /// Develops a recorded (or imported) clip into a camcorder look, after
-/// recording, never live (CLAUDE.md rule 2). Uses Media3 Transformer, the
-/// retired-ffmpeg replacement (CLAUDE.md rule 10):
+/// recording, never live (RULES.md rule 2). Uses Media3 Transformer, the
+/// retired-ffmpeg replacement (RULES.md rule 10):
 ///
 ///   input mp4 → [drop to the look's frame rate] → [scale + crop to the
 ///   look's 4:3/16:9 size] → [video_look.glsl per frame] → [OSD overlay]

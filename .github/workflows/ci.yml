@@ -20,7 +20,7 @@ jobs:
 
       - run: flutter analyze
 
-      # No ad SDKs, ever (docs/CLAUDE.md rule 1). Fails the build if one sneaks
+      # No ad SDKs, ever (RULES.md rule 1). Fails the build if one sneaks
       # into pubspec.yaml.
       - name: Guard against ad SDKs
         run: |

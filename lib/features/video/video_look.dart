@@ -6,7 +6,7 @@ enum VideoOsd { none, vhs, camcorder, minidv, nightVision }
 /// A camcorder/film "look" for video, as data (D-030: JSON-serialisable,
 /// same idea as [LookSpec]). The native pipeline (VideoPlugin.kt) reads
 /// [toJson] and runs `video_look.glsl` over every frame after recording;
-/// nothing heavy happens while you record (CLAUDE.md rule 2).
+/// nothing heavy happens while you record (RULES.md rule 2).
 class VideoLook {
   const new({
     required this.id,

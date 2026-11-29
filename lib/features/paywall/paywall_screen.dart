@@ -10,7 +10,7 @@ import 'package:shuttr/features/paywall/entitlement_repository.dart';
 import 'package:shuttr/features/settings/settings_repository.dart';
 
 /// The one-time unlock. One honest price, previews stay free, close is
-/// always visible, no timers (CLAUDE.md rule 1). Pops `true` if the user
+/// always visible, no timers (RULES.md rule 1). Pops `true` if the user
 /// owns the unlock when it closes.
 class PaywallScreen extends ConsumerStatefulWidget {
   const new({super.key});

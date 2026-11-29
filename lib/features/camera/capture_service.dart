@@ -10,7 +10,7 @@ import 'package:shuttr/features/looks/render/look_renderer.dart';
 /// A capture whose original has already been written to disk (crash-safe)
 /// but whose look render is still running in the background — the review
 /// screen awaits [renderFuture] behind its "developing" animation instead
-/// of blocking the shutter on a full render (CLAUDE.md rule 2).
+/// of blocking the shutter on a full render (RULES.md rule 2).
 class PendingCapture {
   const new({required this.originalPath, required this.renderFuture});
 

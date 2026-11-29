@@ -131,7 +131,7 @@ final entitlementRepositoryProvider = Provider<EntitlementRepository>(
 /// Whether the one-time unlock is owned. Starts from the last value we saw
 /// (so a paid user is never locked out while offline or at cold start),
 /// then follows the store. Locked looks stay previewable regardless; this
-/// only gates Keep (CLAUDE.md rule 3).
+/// only gates Keep (RULES.md rule 3).
 class UnlockNotifier extends Notifier<bool> {
   static const _key = 'hasUnlock';
 

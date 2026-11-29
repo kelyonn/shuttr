@@ -18,7 +18,7 @@ void main() {
     }
   });
 
-  test('outputs stay at or under 1080p (CLAUDE.md rule 5)', () {
+  test('outputs stay at or under 1080p (RULES.md rule 5)', () {
     for (final l in videoLooks) {
       expect(l.outputHeight, lessThanOrEqualTo(1080), reason: l.id);
       expect(l.outputWidth, lessThanOrEqualTo(1920), reason: l.id);
