@@ -9,7 +9,7 @@ import 'package:shuttr/features/looks/look_spec.dart';
 /// STARTING VALUES ONLY — a grade built from the documented character of the real thing (tool/lut/make_grade_lut.py), not fitted to reference shots. Tune per docs/LOOKS.md, then freeze + golden.
 const digi03Look = LookSpec(
   id: 'digi03',
-  version: 6,
+  version: 9,
   displayName: "Digi '03",
   isFree: true,
   aspectWidth: 4,
@@ -25,7 +25,7 @@ const digi03Look = LookSpec(
   vignette: 0.3,
   chromaticAberration: 0.25,
   softness: 0.18,
-  grainAmount: 0.07,
+  grainAmount: 0.12,
   chromaNoise: 0.16,
   sharpenAmount: 0.5,
   ccdSmear: 0.06,

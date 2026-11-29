@@ -9,7 +9,7 @@ import 'package:shuttr/features/looks/look_spec.dart';
 /// STARTING VALUES ONLY — a grade built from the documented character of the real thing (tool/lut/make_grade_lut.py), not fitted to reference shots. Tune per docs/LOOKS.md, then freeze + golden.
 const mono400Look = LookSpec(
   id: 'mono_400',
-  version: 2,
+  version: 5,
   displayName: 'Mono 400',
   isFree: false,
   aspectWidth: 3,
@@ -26,7 +26,7 @@ const mono400Look = LookSpec(
   bloomStrength: 0.2,
   vignette: 0.4,
   softness: 0.05,
-  grainAmount: 0.2,
+  grainAmount: 0.3,
   grainSize: 1.8,
   sharpenAmount: 0.45,
   dustAmount: 0.2,

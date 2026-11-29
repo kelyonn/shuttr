@@ -10,7 +10,7 @@ import 'package:shuttr/features/looks/look_spec.dart';
 /// STARTING VALUES ONLY — a grade built from the documented character of the real thing (tool/lut/make_grade_lut.py), not fitted to reference shots. Tune per docs/LOOKS.md, then freeze + golden.
 const disposableLook = LookSpec(
   id: 'disposable',
-  version: 4,
+  version: 7,
   displayName: 'Disposable',
   isFree: true,
   aspectWidth: 3,
@@ -32,7 +32,7 @@ const disposableLook = LookSpec(
   vignette: 0.6,
   chromaticAberration: 0.5,
   softness: 0.38,
-  grainAmount: 0.14,
+  grainAmount: 0.23,
   grainSize: 2.2,
   chromaNoise: 0.03,
   sharpenAmount: 0.1,

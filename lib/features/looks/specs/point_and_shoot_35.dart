@@ -10,7 +10,7 @@ import 'package:shuttr/features/looks/look_spec.dart';
 /// STARTING VALUES ONLY — a grade built from the documented character of the real thing (tool/lut/make_grade_lut.py), not fitted to reference shots. Tune per docs/LOOKS.md, then freeze + golden.
 const pointAndShoot35Look = LookSpec(
   id: 'point_and_shoot_35',
-  version: 3,
+  version: 6,
   displayName: 'Point & Shoot 35',
   isFree: false,
   aspectWidth: 3,
@@ -31,7 +31,7 @@ const pointAndShoot35Look = LookSpec(
   vignette: 0.18,
   chromaticAberration: 0.2,
   softness: 0.12,
-  grainAmount: 0.07,
+  grainAmount: 0.12,
   grainSize: 1.3,
   sharpenAmount: 0.25,
   dustAmount: 0.04,

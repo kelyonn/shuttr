@@ -10,7 +10,7 @@ import 'package:shuttr/features/looks/look_spec.dart';
 /// STARTING VALUES ONLY — a grade built from the documented character of the real thing (tool/lut/make_grade_lut.py), not fitted to reference shots. Tune per docs/LOOKS.md, then freeze + golden.
 const instantLook = LookSpec(
   id: 'instant',
-  version: 7,
+  version: 10,
   displayName: 'Instant',
   isFree: false,
   aspectWidth: 4,
@@ -33,7 +33,7 @@ const instantLook = LookSpec(
   vignette: 0.35,
   chromaticAberration: 0.08,
   softness: 0.4,
-  grainAmount: 0.07,
+  grainAmount: 0.12,
   grainSize: 1.2,
   dustAmount: 0.1,
   flashShadow: 0.3,

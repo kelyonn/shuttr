@@ -10,7 +10,7 @@ import 'package:shuttr/features/looks/look_spec.dart';
 /// STARTING VALUES ONLY — a grade built from the documented character of the real thing (tool/lut/make_grade_lut.py), not fitted to reference shots. Tune per docs/LOOKS.md, then freeze + golden.
 const cine800Look = LookSpec(
   id: 'cine_800',
-  version: 5,
+  version: 8,
   displayName: 'Cine 800T',
   isFree: false,
   aspectWidth: 3,
@@ -31,7 +31,7 @@ const cine800Look = LookSpec(
   vignette: 0.32,
   chromaticAberration: 0.15,
   softness: 0.15,
-  grainAmount: 0.1,
+  grainAmount: 0.17,
   grainSize: 2,
   sharpenAmount: 0.15,
   dustAmount: 0.2,
