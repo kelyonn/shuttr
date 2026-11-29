@@ -99,7 +99,7 @@ The whole look is a single fragment-shader pass, driven by a `LookSpec`, in the 
 5. **Blind test.** Can five people tell it from the real thing?
 6. **Freeze.** A tuned look only changes with a new golden image and an explicit note.
 
-Every camera's full spec is in [`docs/LOOKS.md`](docs/LOOKS.md). Nine more cameras were built and then cut, because five good ones beat fourteen that blur together.
+Nine more cameras were built and then cut, because five good ones beat fourteen that blur together.
 
 ## Status
 
@@ -127,6 +127,5 @@ test/                  pipeline tests and golden images
 <summary><b>Documents</b></summary>
 <br>
 
-[Product](docs/PRODUCT.md) · [Architecture](docs/ARCHITECTURE.md) · [Looks](docs/LOOKS.md) · [Look research](docs/LOOK_RESEARCH.md) · [Decisions](docs/DECISIONS.md) · [Roadmap](docs/ROADMAP.md) · [Progress](docs/PROGRESS.md)
 
 </details>
