@@ -49,3 +49,22 @@
 [ 289.9] turned; screen rotation is 270
 [ 292.4] shot 11_import_landscape
 [ 295.6] turned; screen rotation is 0
+[ 298.8] tap 'DEVELOP 6\nDEVELOP 6' 540 2263
+[ 301.6] shot 11_importing
+[ 334.3] shot 12_imported
+[ 337.7] tap 'VIEW GALLERY\nVIEW GALLERY' 540 2263
+[ 345.0] shot 13_gallery_portrait
+[ 348.1] turned; screen rotation is 270
+[ 351.6] shot 13_gallery_landscape
+[ 354.8] turned; screen rotation is 0
+[ 365.2] shot 14_viewer_portrait
+[ 368.3] turned; screen rotation is 270
+[ 374.9] shot 14_viewer_landscape
+[ 378.1] turned; screen rotation is 0
+[ 381.7] tap 'ANOTHER CAMERA' 540 2263
+[ 388.4] shot 15_another_camera_portrait
+[ 391.6] turned; screen rotation is 270
+[ 394.6] shot 15_another_camera_landscape
+[ 397.8] turned; screen rotation is 0
+[ 404.3] tap 'SELECT' 540 2263
+[ 410.1] shot 16_select_portrait
