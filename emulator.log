@@ -181,3 +181,10 @@ ERROR        | bad color buffer handle 595
 INFO         | removeView: view=0x56164a0049a0
 INFO         | Initialized camera with name: environment
 INFO         | createView
+ERROR        | bad color buffer handle 737
+ERROR        | bad color buffer handle 773
+ERROR        | bad color buffer handle 811
+/buildbot/src/googleplex-android/emu-37-3-release/hardware/google/gfxstream/host/gl/glestranslator/gles_v2/gles_v30_imp.cpp:glWaitSync:552 error 0x501
+ERROR        | bad color buffer handle 884
+ERROR        | bad color buffer handle 918
+ERROR        | bad color buffer handle 961
