@@ -47,3 +47,24 @@
 [ 281.5] tap 'Add (6)' 922 2242
 [ 288.7] shot 11_import_portrait
 [ 292.0] turned; screen rotation is 270
+[ 295.0] shot 11_import_landscape
+[ 298.4] turned; screen rotation is 0
+[ 301.6] tap 'DEVELOP 6\nDEVELOP 6' 540 2263
+[ 304.6] shot 11_importing
+[ 331.4] shot 12_imported
+[ 334.8] tap 'VIEW GALLERY\nVIEW GALLERY' 540 2263
+[ 341.9] shot 13_gallery_portrait
+[ 345.2] turned; screen rotation is 270
+[ 348.4] shot 13_gallery_landscape
+[ 351.5] turned; screen rotation is 0
+[ 362.3] shot 14_viewer_portrait
+[ 365.5] turned; screen rotation is 270
+[ 371.2] shot 14_viewer_landscape
+[ 374.5] turned; screen rotation is 0
+[ 378.1] tap 'ANOTHER CAMERA' 540 2263
+[ 384.3] shot 15_another_camera_portrait
+[ 387.5] turned; screen rotation is 270
+[ 390.3] shot 15_another_camera_landscape
+[ 393.5] turned; screen rotation is 0
+[ 400.4] tap 'SELECT' 540 2263
+[ 405.7] shot 16_select_portrait
