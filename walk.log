@@ -69,3 +69,18 @@
 [ 396.2] tap 'SELECT' 540 2263
 [ 400.9] shot 16_select_portrait
 [ 404.2] tap 'CANCEL' 135 2263
+[ 408.6] tap 'Back\n← BACK' 540 212
+[ 413.5] tap 'Settings' 900 2274
+[ 417.6] shot 17_settings_portrait
+[ 420.7] turned; screen rotation is 270
+[ 422.1] shot 17_settings_landscape
+[ 425.3] turned; screen rotation is 0
+[ 428.3] tap 'Back\n← BACK\nSETTINGS\nSHUTTR 1.0 · ALL LOCAL' 540 306
+[ 447.0] NOT FOUND ^VIDEO\b | on screen: ['Back\n← BACK\nSETTINGS\nSHUTTR 1.0 · ALL LO', '01 / EVERYDAY', 'DATE STAMP off\nDATE STAMP\nBurn the date ', 'MIRROR SELFIES off\nMIRROR SELFIES\nSave s', '02 / CHARACTER', 'ROLL MODE off\nROLL MODE\n27 exposures. No', 'HAPPY ACCIDENTS off\nHAPPY ACCIDENTS\nExpo', 'REAL VIEWFINDER off\nREAL VIEWFINDER\nLook', '03 / BODY', 'COLOUR\nBone', 'Bone', 'Chrome', 'Pastel', '04 / STORAGE']
+[ 464.3] NOT FOUND ^Lens | on screen: ['Back\n← BACK\nSETTINGS\nSHUTTR 1.0 · ALL LO', '01 / EVERYDAY', 'DATE STAMP off\nDATE STAMP\nBurn the date ', 'MIRROR SELFIES off\nMIRROR SELFIES\nSave s', '02 / CHARACTER', 'ROLL MODE off\nROLL MODE\n27 exposures. No', 'HAPPY ACCIDENTS off\nHAPPY ACCIDENTS\nExpo', 'REAL VIEWFINDER off\nREAL VIEWFINDER\nLook', '03 / BODY', 'COLOUR\nBone', 'Bone', 'Chrome', 'Pastel', '04 / STORAGE']
+[ 465.5] shot 19_front_portrait
+[ 468.6] turned; screen rotation is 270
+[ 469.9] shot 19_front_landscape
+[ 473.0] turned; screen rotation is 0
+[ 476.5] photos kept: 18
+[ 480.5] flutter errors: 0
