@@ -181,3 +181,5 @@ INFO         | Initialized camera with name: environment
 INFO         | createView
 ERROR        | bad color buffer handle 695
 ERROR        | bad color buffer handle 754
+ERROR        | bad color buffer handle 900
+INFO         | removeView: view=0x558b6e1d6160
