@@ -180,3 +180,7 @@ ERROR        | bad color buffer handle 399
 ERROR        | bad color buffer handle 595
 ERROR        | bad color buffer handle 633
 ERROR        | bad color buffer handle 679
+INFO         | removeView: view=0x555de08e1b80
+INFO         | Initialized camera with name: environment
+INFO         | createView
+ERROR        | bad color buffer handle 858
