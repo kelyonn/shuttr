@@ -272,10 +272,6 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
 
       final isFront = camState.lensDirection == CameraLensDirection.front;
       final useScreenFlash = isFront && _frontScreenFlashOn;
-      // A timed shot on the rear lens is a mirror shot: the light is real.
-      final softFlash =
-          (ref.read(settingsProvider).mirrorCount && !isFront) ||
-          useScreenFlash;
       final flashFired = camState.flashMode != FlashMode.off;
       final settings = ref.read(settingsProvider);
 
@@ -287,7 +283,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         controller: camState.controller,
         spec: look,
         flashFired: flashFired,
-        softFlash: softFlash,
+        softFlash: useScreenFlash,
         mirror: isFront && settings.mirrorFrontPhotos,
         happyAccidents: settings.happyAccidents,
         turnDegrees: photoTurnDegrees(
