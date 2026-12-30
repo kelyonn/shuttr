@@ -132,3 +132,8 @@
 [ 770.4] shot 18_video_recording_sideways
 [ 774.2] tap 'REC' 565 168
 [ 949.5] slow look at the screen: 10 s UI hierchary dumped to: /sdcard/ui.xml
+[1042.1] shot 18_video_done_sideways
+[1066.4] NOT FOUND ^BACK TO CAMERA | on screen: ['SHUTTR', 'VHS', 'DUBBING', '22%  ·  CANCEL ANYTIME', 'DUBBING 22%', 'VHS', 'CANCEL']
+[1070.6] turned; screen rotation is 0
+[1072.9] files kept: 44
+[1084.4] flutter errors: 0
