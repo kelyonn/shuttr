@@ -60,3 +60,21 @@
 [ 482.8] 11 photos kept (wanted 11), 0 waiting, 11 in the phone gallery, after 5 s
 [ 487.0] turned; screen rotation is 0
 [ 490.3] tap 'Gallery, 11 photos' 126 2093
+[ 497.8] shot 09_autorotate_off_photo
+[ 506.1] tap 'Gallery, 11 photos' 126 2093
+[ 512.6] tap 'All photos\nALL PHOTOS →' 906 1944
+[ 518.9] tap 'IMPORT' 180 2263
+[ 525.0] shot 10_picker
+[ 534.2] tap 'Done' 907 2138
+[ 541.3] shot 11_import_portrait
+[ 545.5] turned; screen rotation is 270
+[ 547.9] shot 11_import_landscape
+[ 552.2] turned; screen rotation is 0
+[ 555.7] tap 'DEVELOP 6\nDEVELOP 6' 540 2263
+[ 558.8] shot 11_importing
+[ 578.7] shot 12_imported
+[ 582.3] tap 'VIEW GALLERY\nVIEW GALLERY' 540 2263
+[ 589.8] shot 13_gallery_portrait
+[ 594.0] turned; screen rotation is 270
+[ 597.8] shot 13_gallery_landscape
+[ 602.0] turned; screen rotation is 0

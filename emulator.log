@@ -184,3 +184,6 @@ INFO         | createView
 INFO         | removeView: view=0x56362a6b0dc0
 INFO         | Initialized camera with name: environment
 INFO         | createView
+INFO         | removeView: view=0x5636260bd3f0
+INFO         | Initialized camera with name: environment
+INFO         | createView
