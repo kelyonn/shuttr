@@ -191,3 +191,6 @@ ERROR        | bad color buffer handle 948
 ERROR        | bad color buffer handle 989
 ERROR        | bad color buffer handle 1016
 INFO         | removeView: view=0x55972dca69a0
+INFO         | Initialized camera with name: environment
+INFO         | createView
+INFO         | removeView: view=0x55972dca6a50

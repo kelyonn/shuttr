@@ -112,3 +112,8 @@
 [ 735.8] shot 19_front_landscape
 [ 740.0] turned; screen rotation is 0
 [ 743.3] tap 'SHOOT' 540 2093
+[ 751.7] 18 photos kept (wanted 18), 0 waiting, 18 in the phone gallery, after 6 s
+[ 754.5] tap 'Gallery, 18 photos' 126 2093
+[ 763.4] shot 19_front_photo
+[ 768.8] tap 'Lens FRONT, tap to switch' 954 2093
+[ 776.7] tap 'VIDEO' 960 1720
