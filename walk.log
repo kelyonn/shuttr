@@ -51,3 +51,12 @@
 [ 273.3] turned; screen rotation is 0
 [ 276.3] tap 'DEVELOP WITH' 540 837
 [ 280.0] shot 11_importing
+[ 551.2] shot 12_imported
+[ 568.9] NOT FOUND ^VIEW GALLERY | on screen: ['Back\n← BACK', 'IMPORT', '06 PHOTOS', 'DEVELOP WITH', "Digi '03\nDigi '03", 'Disposable\nDisposable', 'Instant\nInstant', 'Point & Shoot 35\nPoint & Shoot 35', 'Cine 800T\nCine 800T', 'DEVELOP 6\nDEVELOP 6']
+[ 570.7] shot 13_gallery_portrait
+[ 573.9] turned; screen rotation is 270
+[ 576.2] shot 13_gallery_landscape
+[ 579.3] turned; screen rotation is 0
+[ 610.8] NOT FOUND ^SELECT | on screen: ['Back\n← BACK', 'IMPORT', '06 PHOTOS', 'DEVELOP WITH', "Digi '03\nDigi '03", 'Disposable\nDisposable', 'Instant\nInstant', 'Point & Shoot 35\nPoint & Shoot 35', 'Cine 800T\nCine 800T', 'DEVELOP 6\nDEVELOP 6']
+[ 612.7] shot 16_select_portrait
+[ 629.9] NOT FOUND ^CANCEL | on screen: ['Back\n← BACK', 'IMPORT', '06 PHOTOS', 'DEVELOP WITH', "Digi '03\nDigi '03", 'Disposable\nDisposable', 'Instant\nInstant', 'Point & Shoot 35\nPoint & Shoot 35', 'Cine 800T\nCine 800T', 'DEVELOP 6\nDEVELOP 6']
