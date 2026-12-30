@@ -117,6 +117,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
 
   @override
   void dispose() {
+    _leaving?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _recTimer?.cancel();
     _screenFlash.dispose();
@@ -125,21 +126,43 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    final notifier = ref.read(cameraControllerProvider.notifier);
     switch (state) {
       case AppLifecycleState.inactive:
+        // Turning the phone takes the focus away for a moment, and so does
+        // pulling down the shade. Closing the camera for that would blink the
+        // picture to black at every turn, so only let go if it lasts. A clip
+        // keeps running until the app is really left.
+        if (_recording) return;
+        _leaving ??= Timer(const Duration(milliseconds: 1500), _letGo);
       case AppLifecycleState.paused:
-        // Releasing the camera ends any recording; finish it properly so
-        // the footage isn't lost, and offer it for review on return.
-        if (_recording) unawaited(_rescueRecording());
-        if (_torch) setState(() => _torch = false);
-        unawaited(notifier.pause());
+        _letGo();
       case AppLifecycleState.resumed:
-        unawaited(notifier.resume().then((_) => _reviewRescuedClip()));
+        _leaving?.cancel();
+        _leaving = null;
+        unawaited(
+          ref
+              .read(cameraControllerProvider.notifier)
+              .resume()
+              .then((_) => _reviewRescuedClip()),
+        );
       case AppLifecycleState.detached:
       case AppLifecycleState.hidden:
         break;
     }
+  }
+
+  Timer? _leaving;
+
+  /// Hands the camera back to the phone.
+  void _letGo() {
+    _leaving?.cancel();
+    _leaving = null;
+    if (!mounted) return;
+    // Releasing the camera ends any recording; finish it properly so the
+    // footage isn't lost, and offer it for review on return.
+    if (_recording) unawaited(_rescueRecording());
+    if (_torch) setState(() => _torch = false);
+    unawaited(ref.read(cameraControllerProvider.notifier).pause());
   }
 
   Future<void> _rescueRecording() async {

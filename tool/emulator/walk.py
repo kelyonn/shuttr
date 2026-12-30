@@ -12,6 +12,7 @@ import re
 import subprocess
 import sys
 import time
+import traceback
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -281,4 +282,7 @@ if __name__ == '__main__':
     except OutOfTime:
         log('OUT OF TIME')
         shot('99_where_it_stopped')
+    except Exception:
+        log('STOPPED', traceback.format_exc())
+        log(adb('devices'))
     finish()
