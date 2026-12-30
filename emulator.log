@@ -173,3 +173,10 @@ WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last
 INFO         | Boot completed in 39182 ms
 INFO         | Increasing screen off timeout, logcat buffer size to 2M.
 ERROR        | bad color buffer handle 270
+INFO         | Initialized camera with name: environment
+INFO         | VER: Using Vulkan device: llvmpipe (LLVM 21.1.8, 256 bits), driver name: llvmpipe, driver version: 109056099
+INFO         | createView
+ERROR        | bad color buffer handle 399
+ERROR        | bad color buffer handle 595
+ERROR        | bad color buffer handle 633
+ERROR        | bad color buffer handle 679
