@@ -177,3 +177,6 @@ ERROR        | bad color buffer handle 353
 INFO         | Initialized camera with name: environment
 INFO         | VER: Using Vulkan device: llvmpipe (LLVM 21.1.8, 256 bits), driver name: llvmpipe, driver version: 109056099
 INFO         | createView
+INFO         | removeView: view=0x557e6dad1600
+INFO         | Initialized camera with name: environment
+INFO         | createView
