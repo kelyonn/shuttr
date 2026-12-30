@@ -63,3 +63,18 @@
 [ 305.6] turned; screen rotation is 0
 [ 307.9] shot 13_gallery_landscape
 [ 311.0] turned; screen rotation is 0
+[ 328.4] tap 'SELECT' 540 2263
+[ 332.3] shot 16_select_portrait
+[ 334.7] tap 'CANCEL' 135 2263
+[ 353.0] NOT FOUND ^Back$|^← BACK | on screen: ['Back\n← BACK', 'GALLERY', '9 PHOTOS · NEWEST FIRST', 'DEC 2026', "DIGI '03, 30 DEC\n30 DEC\nDIGI", "DIGI '03, 30 DEC\n30 DEC\nDIGI", "DIGI '03, 30 DEC\n30 DEC\nDIGI", "DIGI '03, 30 DEC\n30 DEC\nDIGI", "DIGI '03, 30 DEC\n30 DEC\nDIGI", "DIGI '03, 30 DEC\n30 DEC\nDIGI", 'NOV 2017', "DIGI '03, 2 NOV\n2 NOV\nDIGI", "DIGI '03, 2 NOV\n2 NOV\nDIGI", "DIGI '03, 2 NOV\n2 NOV\nDIGI"]
+[ 369.6] NOT FOUND ^SETTINGS|^Settings | on screen: ['Back\n← BACK', 'GALLERY', '9 PHOTOS · NEWEST FIRST', 'DEC 2026', "DIGI '03, 30 DEC\n30 DEC\nDIGI", "DIGI '03, 30 DEC\n30 DEC\nDIGI", "DIGI '03, 30 DEC\n30 DEC\nDIGI", "DIGI '03, 30 DEC\n30 DEC\nDIGI", "DIGI '03, 30 DEC\n30 DEC\nDIGI", "DIGI '03, 30 DEC\n30 DEC\nDIGI", 'NOV 2017', "DIGI '03, 2 NOV\n2 NOV\nDIGI", "DIGI '03, 2 NOV\n2 NOV\nDIGI", "DIGI '03, 2 NOV\n2 NOV\nDIGI"]
+[ 372.0] shot 17_settings_portrait
+[ 375.1] turned; screen rotation is 0
+[ 377.9] shot 17_settings_landscape
+[ 381.1] turned; screen rotation is 0
+[ 398.2] NOT FOUND ^Back$|^← BACK | on screen: ['Back\n← BACK', 'GALLERY', '9 PHOTOS · NEWEST FIRST', 'DEC 2026', "DIGI '03, 30 DEC\n30 DEC\nDIGI", "DIGI '03, 30 DEC\n30 DEC\nDIGI", "DIGI '03, 30 DEC\n30 DEC\nDIGI", "DIGI '03, 30 DEC\n30 DEC\nDIGI", "DIGI '03, 30 DEC\n30 DEC\nDIGI", "DIGI '03, 30 DEC\n30 DEC\nDIGI", 'NOV 2017', "DIGI '03, 2 NOV\n2 NOV\nDIGI", "DIGI '03, 2 NOV\n2 NOV\nDIGI", "DIGI '03, 2 NOV\n2 NOV\nDIGI"]
+[ 400.7] tap 'VIDEOS' 900 2263
+[ 414.5] shot 18_video_portrait
+[ 417.5] turned; screen rotation is 0
+[ 418.3] shot 18_video_landscape
+[ 421.5] turned; screen rotation is 0
