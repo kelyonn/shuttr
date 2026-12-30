@@ -21,6 +21,12 @@ PHOTOS = Path(sys.argv[2])
 OUT.mkdir(parents=True, exist_ok=True)
 LOG = open(OUT / 'walk.log', 'w')
 START = time.time()
+# Past this the walk stops where it is and hands over what it has.
+BUDGET = 15 * 60
+
+
+class OutOfTime(Exception):
+    pass
 
 
 def log(*a):
@@ -45,7 +51,12 @@ def sh(cmd, **k):
 
 def nodes():
     for _ in range(3):
-        sh('uiautomator dump /sdcard/ui.xml')
+        began = time.time()
+        if began - START > BUDGET:
+            raise OutOfTime
+        said = sh('uiautomator dump /sdcard/ui.xml', timeout=20)
+        if time.time() - began > 8:
+            log('slow look at the screen:', round(time.time() - began), 's', said.strip()[:80])
         x = adb('exec-out', 'cat', '/sdcard/ui.xml')
         try:
             root = ET.fromstring(x[x.index('<?xml'):])
@@ -228,6 +239,8 @@ def main():
     tap(r'^Lens', wait=5)
     both('19_front')
 
+
+def finish():
     pull('end')
     (OUT / 'logcat.txt').write_text(adb('logcat', '-d', timeout=120))
     errors = [l for l in (OUT / 'logcat.txt').read_text().splitlines()
@@ -238,4 +251,9 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except OutOfTime:
+        log('OUT OF TIME')
+        shot('99_where_it_stopped')
+    finish()
