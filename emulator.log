@@ -190,3 +190,6 @@ INFO         | createView
 ERROR        | bad color buffer handle 498
 ERROR        | bad color buffer handle 535
 ERROR        | bad color buffer handle 653
+INFO         | removeView: view=0x555e4bf8db80
+INFO         | Initialized camera with name: environment
+INFO         | createView
