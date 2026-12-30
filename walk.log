@@ -20,3 +20,21 @@
 [ 139.9] turned; screen rotation is 0
 [ 144.2] tap 'GOT IT' 540 1689
 [ 149.0] shot 05_camera_portrait
+[ 153.2] turned; screen rotation is 0
+[ 158.0] shot 05_camera_landscape
+[ 162.5] turned; screen rotation is 0
+[ 175.1] tap 'SHOOT' 540 2093
+[ 179.0] shot 07_shot_portrait
+[ 185.2] 1 photos kept (wanted 1), 0 waiting, 1 in the phone gallery, after 6 s
+[ 188.5] tap 'Gallery, 1 photo' 126 2093
+[ 197.3] shot 08_last_photo_portrait
+[ 201.5] turned; screen rotation is 270
+[ 204.8] shot 08_last_photo_landscape
+[ 209.2] turned; screen rotation is 0
+[ 226.7] film 07_five_taps
+[ 241.5] 6 photos kept (wanted 6), 0 waiting, 6 in the phone gallery, after 15 s
+[ 245.0] shot 07_after_five
+[ 256.1] film 07_held
+[ 258.7] shot 07_after_holding
+[ 263.3] 8 photos kept (wanted 8), 0 waiting, 8 in the phone gallery, after 2 s
+[ 265.2] at home: (8, 0)
