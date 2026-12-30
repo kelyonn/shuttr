@@ -25,8 +25,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # "[emulator main]" also walks main, to compare against.
-        ref: ${{ fromJSON(contains(github.event.head_commit.message, '[emulator main]') && '["main","this"]' || '["this"]') }}
+        # Today's Android and an older one. "[emulator main]" also walks main,
+        # to compare against.
+        include: ${{ fromJSON(contains(github.event.head_commit.message, '[emulator main]')
+          && '[{"ref":"this","api":36},{"ref":"this","api":34},{"ref":"main","api":36}]'
+          || '[{"ref":"this","api":36},{"ref":"this","api":34}]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,7 +63,7 @@ jobs:
         run: |
           B=$ANDROID_HOME/cmdline-tools/latest/bin
           yes | $B/sdkmanager --licenses > /dev/null || true
-          $B/sdkmanager 'platform-tools' 'emulator' 'system-images;android-34;google_apis;x86_64' > /dev/null &
+          $B/sdkmanager 'platform-tools' 'emulator' 'system-images;android-${{ matrix.api }};google_apis;x86_64' > /dev/null &
           flutter pub get
           wait
 
@@ -99,7 +102,7 @@ jobs:
           export ANDROID_AVD_HOME=$HOME/.android/avd
           mkdir -p "$ANDROID_AVD_HOME" shots
           B=$ANDROID_HOME/cmdline-tools/latest/bin
-          echo no | $B/avdmanager create avd -n walk -k 'system-images;android-34;google_apis;x86_64' -d pixel_6
+          echo no | $B/avdmanager create avd -n walk -k 'system-images;android-${{ matrix.api }};google_apis;x86_64' -d pixel_6
           P=(photos/*.jpg)
           emulator -avd walk -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect -memory 4096 -cores 4 \
@@ -107,7 +110,7 @@ jobs:
             -virtualscene-poster "wall=$PWD/${P[0]}" -virtualscene-poster "table=$PWD/${P[1]}" \
             > emulator.log 2>&1 &
           # What there is so far, every two minutes.
-          while sleep 110; do cp emulator.log shots/; bash .walk/tool/emulator/hand_over.sh shots ${{ matrix.ref }} || true; done > /dev/null 2>&1 &
+          while sleep 110; do cp emulator.log shots/; bash .walk/tool/emulator/hand_over.sh shots ${{ matrix.ref }}-${{ matrix.api }} || true; done > /dev/null 2>&1 &
           SO_FAR=$!
           timeout 120 adb wait-for-device
           timeout 400 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
@@ -122,11 +125,11 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           mkdir -p shots; cp emulator.log shots/ || true
-          bash .walk/tool/emulator/hand_over.sh shots ${{ matrix.ref }}
+          bash .walk/tool/emulator/hand_over.sh shots ${{ matrix.ref }}-${{ matrix.api }}
 
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: walk-${{ matrix.ref }}
+          name: walk-${{ matrix.ref }}-${{ matrix.api }}
           path: shots
           retention-days: 7

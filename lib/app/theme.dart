@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Colour variant for the digicam body (the paper the dashboard is printed
 /// on) — real digicams came in a handful of body colours; this is that,
@@ -92,3 +93,21 @@ abstract final class Typo {
     height: 1,
   );
 }
+
+/// The phone's own bars. Both are see-through (main.dart draws edge to edge):
+/// light icons where the top of the page is the black stage, dark ones where
+/// it is paper.
+const overStage = SystemUiOverlayStyle(
+  statusBarColor: Colors.transparent,
+  statusBarIconBrightness: Brightness.light,
+  systemNavigationBarColor: Colors.transparent,
+  systemNavigationBarIconBrightness: Brightness.dark,
+  systemNavigationBarContrastEnforced: false,
+);
+const overPaper = SystemUiOverlayStyle(
+  statusBarColor: Colors.transparent,
+  statusBarIconBrightness: Brightness.dark,
+  systemNavigationBarColor: Colors.transparent,
+  systemNavigationBarIconBrightness: Brightness.dark,
+  systemNavigationBarContrastEnforced: false,
+);

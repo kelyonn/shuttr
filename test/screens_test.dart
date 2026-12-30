@@ -99,6 +99,7 @@ void main() {
       ..devicePixelRatio = 2
       ..padding = FakeViewPadding(
         top: 48,
+        bottom: 48,
         left: size.width > size.height ? 60 : 0,
       );
     addTearDown(tester.view.reset);

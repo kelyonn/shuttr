@@ -553,12 +553,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     return PhoneTurn(
       quarterTurns: turn,
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.light,
-          systemNavigationBarColor: paper,
-          systemNavigationBarIconBrightness: Brightness.dark,
-        ),
+        value: overStage,
         child: PopScope(
           // Back never quits mid-recording.
           canPop: !_recording,

@@ -359,18 +359,16 @@ class _ShutterKeyState extends State<_ShutterKey> {
                   ),
                 ),
                 child: ExcludeSemantics(
-                  child: Turned(
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 160),
-                      child: Text(
-                        widget.label,
-                        key: ValueKey(widget.label),
-                        style: Typo.name.copyWith(
-                          fontSize: 24,
-                          height: 1.1,
-                          letterSpacing: 2.4,
-                          color: Palette.paper,
-                        ),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 160),
+                    child: Text(
+                      widget.label,
+                      key: ValueKey(widget.label),
+                      style: Typo.name.copyWith(
+                        fontSize: 24,
+                        height: 1.1,
+                        letterSpacing: 2.4,
+                        color: Palette.paper,
                       ),
                     ),
                   ),
@@ -506,24 +504,22 @@ class _Foot extends StatelessWidget {
           child: ExcludeSemantics(
             child: Opacity(
               opacity: onTap == null ? 0.4 : 1,
-              child: Turned(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      children: [
-                        Icon(icon, size: 18),
-                        const SizedBox(width: 6),
-                        Text(
-                          text,
-                          style: Typo.labelBold.copyWith(
-                            fontSize: 12,
-                            letterSpacing: 0.7,
-                          ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    children: [
+                      Turned(child: Icon(icon, size: 18)),
+                      const SizedBox(width: 6),
+                      Text(
+                        text,
+                        style: Typo.labelBold.copyWith(
+                          fontSize: 12,
+                          letterSpacing: 0.7,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -589,9 +585,7 @@ class _ModeSwitch extends StatelessWidget {
         alignment: Alignment.center,
         semanticLabel: label,
         child: ExcludeSemantics(
-          child: Turned(
-            child: Text(label, style: Typo.label.copyWith(letterSpacing: 1.2)),
-          ),
+          child: Text(label, style: Typo.label.copyWith(letterSpacing: 1.2)),
         ),
       );
     }

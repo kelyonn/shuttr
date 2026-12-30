@@ -528,9 +528,12 @@ class PaperPage extends StatelessWidget {
         ],
       );
     }
-    return Scaffold(
-      backgroundColor: paper,
-      body: SafeArea(child: page),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overPaper,
+      child: Scaffold(
+        backgroundColor: paper,
+        body: SafeArea(child: page),
+      ),
     );
   }
 }
@@ -559,11 +562,11 @@ class SolidKey extends StatelessWidget {
 }
 
 /// How many quarter turns the phone is held that the screen has not followed
-/// (auto-rotate off), provided by the camera so labels can face the user.
+/// (auto-rotate off), provided by the camera so its icons can face the user.
 class PhoneTurn extends InheritedWidget {
   const new({required this.quarterTurns, required super.child, super.key});
 
-  /// Clockwise quarter turns to apply to labels so they read upright.
+  /// Clockwise quarter turns to apply to an icon so it stands upright.
   final int quarterTurns;
 
   static int of(BuildContext context) =>
@@ -574,8 +577,9 @@ class PhoneTurn extends InheritedWidget {
   bool updateShouldNotify(PhoneTurn old) => old.quarterTurns != quarterTurns;
 }
 
-/// Turns [child] to face the user when the phone is held sideways. Layout
-/// stays put; only the label spins.
+/// Turns [child] to face the user when the phone is held sideways. For icons
+/// and thumbnails only: the layout stays put, and words don't fit their cells
+/// on their side.
 class Turned extends StatelessWidget {
   const new({required this.child, super.key});
 

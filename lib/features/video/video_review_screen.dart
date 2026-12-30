@@ -162,12 +162,7 @@ class _VideoReviewScreenState extends ConsumerState<VideoReviewScreen> {
     final developing = player == null && _error == null;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        systemNavigationBarColor: paper,
-        systemNavigationBarIconBrightness: Brightness.dark,
-      ),
+      value: overStage,
       child: Scaffold(
         backgroundColor: paper,
         body: PlateLayout(

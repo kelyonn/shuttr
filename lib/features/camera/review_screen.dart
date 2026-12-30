@@ -215,12 +215,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         if (didPop) unawaited(_deleteTempFiles());
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.light,
-          systemNavigationBarColor: paper,
-          systemNavigationBarIconBrightness: Brightness.dark,
-        ),
+        value: overStage,
         child: Scaffold(
           backgroundColor: paper,
           body: PlateLayout(

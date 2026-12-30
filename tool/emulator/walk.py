@@ -201,7 +201,7 @@ def main():
             time.sleep(0.6)
         tap(r'(?i)^(add|done|select)\b.*', wait=5)
         both('11_import')
-        tap(r'^DEVELOP', wait=2)
+        tap(r'^DEVELOP(?! WITH)', wait=2)
         shot('11_importing')
         for _ in range(40):
             if find(r'^VIEW GALLERY', tries=1):

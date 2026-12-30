@@ -179,34 +179,32 @@ class _CameraCell extends StatelessWidget {
       alignment: Alignment.center,
       semanticLabel: '${look.displayName}${on ? ', selected' : ''}',
       child: ExcludeSemantics(
-        child: Turned(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CameraGlyph(look.id),
-              const SizedBox(height: 6),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (look.isLocked) ...[
-                      const Icon(Icons.lock, size: 10),
-                      const SizedBox(width: 3),
-                    ],
-                    Text(
-                      shortCameraName(look),
-                      style: Typo.micro.copyWith(
-                        fontSize: 10,
-                        letterSpacing: 0.4,
-                        fontWeight: on ? FontWeight.w600 : FontWeight.w500,
-                      ),
-                    ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Turned(child: CameraGlyph(look.id)),
+            const SizedBox(height: 6),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (look.isLocked) ...[
+                    const Icon(Icons.lock, size: 10),
+                    const SizedBox(width: 3),
                   ],
-                ),
+                  Text(
+                    shortCameraName(look),
+                    style: Typo.micro.copyWith(
+                      fontSize: 10,
+                      letterSpacing: 0.4,
+                      fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -73,12 +73,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         if (!didPop) _go(_page - 1);
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: const SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.light,
-          systemNavigationBarColor: Palette.paper,
-          systemNavigationBarIconBrightness: Brightness.dark,
-        ),
+        value: overStage,
         child: Scaffold(
           backgroundColor: Palette.paper,
           body: Column(
