@@ -26,7 +26,7 @@ const disposableLook = LookSpec(
   bloomStrength: 0.14,
   halationStrength: 0.22,
   glow: 0.012,
-  vignette: 0.34,
+  vignette: 0.4,
   chromaticAberration: 2.6,
   softness: 0.55,
   edgeSoftness: 0.45,
