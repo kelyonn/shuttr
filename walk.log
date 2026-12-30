@@ -65,3 +65,25 @@
 [ 403.1] shot 15_another_camera_portrait
 [ 407.4] turned; screen rotation is 270
 [ 410.3] shot 15_another_camera_landscape
+[ 414.7] turned; screen rotation is 0
+[ 421.8] tap 'SELECT' 540 2263
+[ 427.4] shot 16_select_portrait
+[ 430.9] tap 'CANCEL' 135 2263
+[ 437.6] tap 'Settings' 900 2274
+[ 442.1] shot 17_settings_portrait
+[ 446.2] turned; screen rotation is 270
+[ 447.6] shot 17_settings_landscape
+[ 452.0] turned; screen rotation is 0
+[ 457.4] tap 'Disposable' 324 1894
+[ 463.1] shot 20_disposable_portrait
+[ 467.2] turned; screen rotation is 270
+[ 470.5] shot 20_disposable_landscape
+[ 474.7] turned; screen rotation is 0
+[ 478.2] tap 'SHOOT' 540 2093
+[ 498.7] shot 20_disposable_review
+[ 502.0] tap 'Instant' 540 2068
+[ 518.4] shot 21_same_shot_instant_portrait
+[ 522.6] turned; screen rotation is 270
+[ 525.4] shot 21_same_shot_instant_landscape
+[ 529.6] turned; screen rotation is 0
+[ 532.7] tap 'KEEP' 810 2263
