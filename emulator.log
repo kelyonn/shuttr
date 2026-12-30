@@ -192,3 +192,6 @@ ERROR        | bad color buffer handle 400
 INFO         | Initialized camera with name: environment
 INFO         | VER: Using Vulkan device: llvmpipe (LLVM 21.1.8, 256 bits), driver name: llvmpipe, driver version: 109056099
 INFO         | createView
+INFO         | removeView: view=0x55c4b4b0a630
+INFO         | Initialized camera with name: environment
+INFO         | createView
