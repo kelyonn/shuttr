@@ -210,7 +210,7 @@ def main():
         shot('12_imported')
         tap(r'^VIEW GALLERY', wait=3)
     both('13_gallery')
-    photo = find(r'\d+ (JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)$|Digi .*, \d+')
+    photo = find(r'^[^,\n]+, \d+ [A-Z][A-Za-z]{2}\b')
     if photo:
         b = photo[1]
         sh(f'input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}')
@@ -225,17 +225,17 @@ def main():
     tap(r'^SELECT', wait=2)
     shot('16_select_portrait')
     tap(r'^CANCEL')
-    tap(r'^Back$|^← BACK', wait=2)
+    tap(r'^Back\b|^← ', wait=2)
 
     tap(r'^SETTINGS|^Settings', wait=3)
     both('17_settings')
-    tap(r'^Back$|^← BACK', wait=2)
+    tap(r'^Back\b|^← ', wait=2)
 
-    if tap(r'^VIDEO', wait=3):
+    if tap(r'^VIDEO\b', wait=3):
         tap(r'(?i)while using the app', tries=2, quiet=True, wait=3)
         time.sleep(3)
         both('18_video')
-        tap(r'^PHOTO', wait=3)
+        tap(r'^PHOTO\b', wait=3)
     tap(r'^Lens', wait=5)
     both('19_front')
 
