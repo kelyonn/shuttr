@@ -188,3 +188,12 @@ ERROR        | bad color buffer handle 967
 ERROR        | bad color buffer handle 1043
 ERROR        | bad color buffer handle 1081
 ERROR        | bad color buffer handle 1118
+ERROR        | bad color buffer handle 1198
+INFO         | removeView: view=0x555df28b7a20
+ERROR        | bad color buffer handle 1324
+INFO         | Initialized camera with name: environment
+INFO         | createView
+INFO         | removeView: view=0x555de1d2e000
+INFO         | Initialized camera with name: environment
+INFO         | createView
+ERROR        | bad color buffer handle 1431

@@ -82,3 +82,25 @@
 [ 388.6] tap 'SHOOT' 540 2093
 [ 407.7] shot 20_disposable_review
 [ 410.8] tap 'Instant' 540 2068
+[ 425.6] shot 21_same_shot_instant_portrait
+[ 428.8] turned; screen rotation is 270
+[ 430.8] shot 21_same_shot_instant_landscape
+[ 433.9] turned; screen rotation is 0
+[ 437.0] tap 'KEEP' 810 2263
+[ 445.9] tap "Digi '03" 108 1894
+[ 451.5] tap 'Lens REAR, tap to switch' 954 2093
+[ 457.5] shot 19_front_portrait
+[ 460.7] turned; screen rotation is 270
+[ 462.0] shot 19_front_landscape
+[ 465.1] turned; screen rotation is 0
+[ 468.2] tap 'SHOOT' 540 2093
+[ 483.6] shot 19_front_review
+[ 501.5] NOT FOUND ^KEEP | on screen: ['SHUTTR', 'NO.012', 'FRONT', "About Digi '03", 'PHOTO', 'VIDEO', "Digi '03, selected", 'Disposable', 'Instant', 'Point & Shoot 35', 'Cine 800T', 'Gallery, 10 photos', 'SHOOT', 'Lens FRONT, tap to switch']
+[ 504.2] tap 'Lens FRONT, tap to switch' 954 2093
+[ 512.0] tap 'VIDEO' 960 1733
+[ 517.5] tap 'While using the app' 540 1194
+[ 525.2] shot 18_video_portrait
+[ 528.3] turned; screen rotation is 270
+[ 530.0] shot 18_video_landscape
+[ 533.2] turned; screen rotation is 0
+[ 536.2] tap 'REC' 540 2093
