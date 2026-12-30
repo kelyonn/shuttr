@@ -78,3 +78,11 @@
 [ 417.5] turned; screen rotation is 0
 [ 418.3] shot 18_video_landscape
 [ 421.5] turned; screen rotation is 0
+[ 438.5] NOT FOUND ^PHOTO | on screen: ['Back\n← BACK', 'TAPES', '00 CLIPS', 'No tapes yet. Switch the camera to VIDEO', 'IMPORT VIDEO']
+[ 455.4] NOT FOUND ^Lens | on screen: ['Back\n← BACK', 'TAPES', '00 CLIPS', 'No tapes yet. Switch the camera to VIDEO', 'IMPORT VIDEO']
+[ 456.1] shot 19_front_portrait
+[ 459.2] turned; screen rotation is 0
+[ 460.0] shot 19_front_landscape
+[ 463.1] turned; screen rotation is 0
+[ 466.6] photos kept: 18
+[ 470.2] flutter errors: 0
