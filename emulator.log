@@ -198,3 +198,9 @@ dlopen "libcuda.so" failed!
 Failed to call cuInit, cannot use nvidia cuvid decoder for h264 stream
 [h264 @ 0x55fca5e95180] no frame!
 [h264 @ 0x55fca5e95180] no frame!
+[h264 @ 0x55fc6cbf8400] no frame!
+[h264 @ 0x55fc6cbf8400] no frame!
+INFO         | Wait for emulator (pid 4348) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+
+USER_INFO    | Snapshots have been disabled by the user, save request is ignored.
+INFO         | Saving snapshot 'default_boot' took 0 ms

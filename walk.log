@@ -106,3 +106,9 @@
 [ 601.2] tap 'REC' 540 2093
 [ 607.6] shot 18_video_recording
 [ 613.1] tap 'STOP' 1840 783
+[ 635.1] shot 18_video_review_portrait
+[ 638.2] turned; screen rotation is 270
+[ 641.0] shot 18_video_review_landscape
+[ 644.2] turned; screen rotation is 0
+[ 647.7] photos kept: 22
+[ 651.6] flutter errors: 0
