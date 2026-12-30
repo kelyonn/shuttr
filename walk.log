@@ -62,3 +62,27 @@
 [ 493.3] tap 'Gallery, 9 photos' 126 2093
 [ 499.5] shot 09_autorotate_off_photo
 [ 506.9] tap 'Gallery, 9 photos' 126 2093
+[ 512.9] tap 'All photos\nALL PHOTOS →' 906 1944
+[ 518.8] tap 'IMPORT' 180 2263
+[ 525.2] shot 10_picker
+[ 533.2] tap 'Add (6)' 922 2242
+[ 540.0] shot 11_import_portrait
+[ 544.2] turned; screen rotation is 270
+[ 546.3] shot 11_import_landscape
+[ 550.5] turned; screen rotation is 0
+[ 553.6] tap 'DEVELOP 6\nDEVELOP 6' 540 2263
+[ 556.5] shot 11_importing
+[ 566.6] shot 12_imported
+[ 569.7] tap 'VIEW GALLERY\nVIEW GALLERY' 540 2263
+[ 576.6] shot 13_gallery_portrait
+[ 580.8] turned; screen rotation is 270
+[ 584.9] shot 13_gallery_landscape
+[ 589.0] turned; screen rotation is 0
+[ 599.7] shot 14_viewer_portrait
+[ 603.9] turned; screen rotation is 270
+[ 607.2] shot 14_viewer_landscape
+[ 611.3] turned; screen rotation is 0
+[ 614.2] tap 'ANOTHER CAMERA' 540 2263
+[ 620.2] shot 15_another_camera_portrait
+[ 624.3] turned; screen rotation is 270
+[ 626.2] shot 15_another_camera_landscape
