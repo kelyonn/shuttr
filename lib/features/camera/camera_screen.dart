@@ -255,7 +255,12 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       }
       unawaited(HapticFeedback.mediumImpact());
       // A clip has one way up: the screen holds still until it is done.
-      unawaited(holdScreen(controller.value.deviceOrientation));
+      unawaited(
+        holdScreen(
+          ref.read(phoneTurnProvider).value?.screen ??
+              controller.value.deviceOrientation,
+        ),
+      );
       setState(() {
         _recording = true;
         _recStart = DateTime.now();
