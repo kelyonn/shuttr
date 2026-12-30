@@ -7,7 +7,7 @@ import 'package:shuttr/features/looks/look_spec.dart';
 /// corners, round grain, now and then a light leak.
 const disposableLook = LookSpec(
   id: 'disposable',
-  version: 8,
+  version: 9,
   displayName: 'Disposable',
   isFree: true,
   aspectWidth: 3,
@@ -35,7 +35,7 @@ const disposableLook = LookSpec(
   grainSize: 1.35,
   chromaNoise: 1.1,
   nightNoise: 1.5,
-  lightLeakStrength: 0.4,
+  lightLeakStrength: 0.7,
   lightLeakChance: 0.25,
   dustAmount: 0.3,
   redEyeChance: 0.2,

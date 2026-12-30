@@ -1,74 +1,75 @@
-#!/usr/bin/env python3
-"""Generate self-made light-leak overlay textures for the Disposable look
-(docs/LOOKS.md, docs/BUILD_PLAN.md S9). Procedural, so there's no licensing
-question (D-025) — these are soft radial/streak gradients in warm tones,
-not photographed leaks.
+"""Draws the six light leaks (assets/textures/leak_0*.png).
 
-Usage:
-    ./.venv-tools/bin/python3 tool/textures/gen_leaks.py
+A crack in the back of a camera burns the film from one side: nearly white at
+the very edge, then yellow, then orange, and red where it dies out, because the
+red-sensitive layer is reached first. It is uneven along its length and gone
+well before the middle of the frame.
+
+    python3 tool/textures/gen_leaks.py
 """
+import numpy as np
+from PIL import Image
+from scipy.ndimage import gaussian_filter, gaussian_filter1d
 
-import math
-import random
-from pathlib import Path
-
-from PIL import Image, ImageDraw, ImageFilter
-
-WIDTH, HEIGHT = 1024, 768
-COLORS = [
-    (255, 140, 40),   # warm orange
-    (255, 60, 90),    # warm red
-    (255, 210, 90),   # warm yellow
-]
+W, H = 768, 576
 
 
-def gen_leak(seed: int) -> Image.Image:
-    rng = random.Random(seed)
-    img = Image.new('RGBA', (WIDTH, HEIGHT), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
-
-    # One or two soft blobs entering from an edge, per the "streaks in from
-    # the side" look of a real light leak.
-    blob_count = rng.choice([1, 1, 2])
-    edge = rng.choice(['left', 'right', 'top'])
-
-    for _ in range(blob_count):
-        color = rng.choice(COLORS)
-        radius = rng.uniform(0.4, 0.8) * max(WIDTH, HEIGHT)
-
-        if edge == 'left':
-            cx = rng.uniform(-0.1, 0.15) * WIDTH
-        elif edge == 'right':
-            cx = rng.uniform(0.85, 1.1) * WIDTH
-        else:
-            cx = rng.uniform(0.2, 0.8) * WIDTH
-        cy = rng.uniform(0.1, 0.9) * HEIGHT if edge != 'top' else rng.uniform(-0.1, 0.15) * HEIGHT
-
-        layer = Image.new('L', (WIDTH, HEIGHT), 0)
-        ldraw = ImageDraw.Draw(layer)
-        ldraw.ellipse(
-            [cx - radius, cy - radius, cx + radius, cy + radius],
-            fill=200,
-        )
-        layer = layer.filter(ImageFilter.GaussianBlur(radius=radius * 0.3))
-
-        color_layer = Image.new('RGBA', (WIDTH, HEIGHT), color + (0,))
-        color_layer.putalpha(layer)
-        img = Image.alpha_composite(img, color_layer)
-
-    return img
+def wave(rng, n, scale):
+    x = gaussian_filter1d(rng.standard_normal(n), scale, mode='wrap')
+    return (x - x.min()) / (x.max() - x.min())
 
 
-def main() -> None:
-    out_dir = Path(__file__).resolve().parents[2] / 'assets' / 'textures'
-    out_dir.mkdir(parents=True, exist_ok=True)
+def film(heat):
+    """How the three layers burn, from the last trace to the hottest edge."""
+    r = 1 - np.exp(-3.2 * heat)
+    g = 1 - np.exp(-1.35 * np.maximum(heat - 0.10, 0) ** 1.35)
+    b = 1 - np.exp(-0.55 * np.maximum(heat - 0.55, 0) ** 1.6)
+    return np.stack([r, g, b], -1)
 
-    count = 6
-    for i in range(count):
-        img = gen_leak(seed=i)
-        out_path = out_dir / f'leak_{i:02d}.png'
-        img.save(out_path)
-        print(f'Wrote {out_path}')
+
+def side(rng, reach, power, streaks=0.0):
+    """From the right-hand side, [reach] of the width deep at its deepest."""
+    x = 1 - (np.arange(W) + 0.5) / W
+    depth = reach * (0.35 + 0.65 * wave(rng, H, 70))
+    level = 0.45 + 0.55 * wave(rng, H, 45)
+    heat = np.exp(-((x[None, :] / depth[:, None]) ** 1.5) * 2.6) * level[:, None] * power
+    if streaks:
+        heat *= 1 - streaks * wave(rng, H, 5)[:, None]
+    return heat
+
+
+def corner(rng, reach, power):
+    x = 1 - (np.arange(W) + 0.5) / W
+    y = 1 - (np.arange(H) + 0.5) / H
+    d = np.hypot(x[None, :], y[:, None] * H / W)
+    a = np.arctan2(y[:, None] * H / W, x[None, :]) / (np.pi / 2)
+    ragged = 0.7 + 0.3 * np.interp(a, np.linspace(0, 1, 200), wave(rng, 200, 22))
+    return np.exp(-((d / (reach * ragged)) ** 1.6) * 2.4) * power
+
+
+def slit(rng, at, width, power):
+    """A thin line of light let in by the film door."""
+    x = (np.arange(W) + 0.5) / W
+    centre = at + 0.012 * (wave(rng, H, 120) - 0.5)
+    band = np.exp(-(((x[None, :] - centre[:, None]) / width) ** 2))
+    return band * (0.3 + 0.7 * wave(rng, H, 80))[:, None] * power
+
+
+def main():
+    rng = np.random.default_rng(1999)
+    leaks = [
+        side(rng, 0.34, 1.9),
+        side(rng, 0.22, 2.6, 0.35),
+        corner(rng, 0.42, 2.4),
+        side(rng, 0.14, 2.2) + slit(rng, 0.80, 0.022, 0.7),
+        corner(rng, 0.30, 1.8) + side(rng, 0.16, 1.4),
+        side(rng, 0.45, 1.2, 0.25),
+    ]
+    for i, heat in enumerate(leaks):
+        rgb = film(gaussian_filter(heat, 4))
+        rgb += (rng.random((H, W, 1)) - 0.5) / 255  # no banding
+        out = Image.fromarray((rgb.clip(0, 1) * 255).round().astype('uint8'))
+        out.save(f'assets/textures/leak_0{i}.png', optimize=True)
 
 
 if __name__ == '__main__':
