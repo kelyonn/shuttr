@@ -87,3 +87,21 @@
 [ 525.4] shot 21_same_shot_instant_landscape
 [ 529.6] turned; screen rotation is 0
 [ 532.7] tap 'KEEP' 810 2263
+[ 541.5] tap "Digi '03" 108 1894
+[ 547.7] tap 'Lens REAR, tap to switch' 954 2093
+[ 554.9] shot 19_front_portrait
+[ 559.1] turned; screen rotation is 270
+[ 560.4] shot 19_front_landscape
+[ 564.6] turned; screen rotation is 0
+[ 568.4] tap 'SHOOT' 540 2093
+[ 589.6] shot 19_front_review
+[ 593.4] tap 'KEEP' 810 2263
+[ 603.4] tap 'Lens FRONT, tap to switch' 954 2093
+[ 611.5] tap 'VIDEO' 960 1733
+[ 617.2] tap 'While using the app' 540 1194
+[ 625.3] shot 18_video_portrait
+[ 629.4] turned; screen rotation is 270
+[ 631.6] shot 18_video_landscape
+[ 635.9] turned; screen rotation is 0
+[ 639.0] tap 'REC' 540 2093
+[ 646.3] shot 18_video_recording
