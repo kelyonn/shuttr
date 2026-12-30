@@ -123,3 +123,11 @@
 [ 831.2] shot 18_video_landscape
 [ 835.6] turned; screen rotation is 0
 [ 839.2] tap 'REC' 540 2093
+[ 847.5] shot 18_video_recording_upright
+[ 852.4] tap 'STOP' 540 2093
+[ 911.1] shot 18_video_done_upright
+[ 915.5] tap 'BACK TO CAMERA' 810 2263
+[ 922.6] turned; screen rotation is 0
+[ 925.9] tap 'REC' 540 2093
+[ 933.2] shot 18_video_recording_sideways
+[ 938.1] tap 'REC' 565 168
