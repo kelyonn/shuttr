@@ -21,7 +21,7 @@ jobs:
   walk:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[emulator')
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -95,6 +95,9 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
+          # avdmanager and the emulator look in different places without this.
+          export ANDROID_AVD_HOME=$HOME/.android/avd
+          mkdir -p "$ANDROID_AVD_HOME" shots
           B=$ANDROID_HOME/cmdline-tools/latest/bin
           echo no | $B/avdmanager create avd -n walk -k 'system-images;android-34;google_apis;x86_64' -d pixel_6
           P=(photos/*.jpg)
@@ -103,16 +106,15 @@ jobs:
             -camera-back virtualscene -camera-front emulated \
             -virtualscene-poster "wall=$PWD/${P[0]}" -virtualscene-poster "table=$PWD/${P[1]}" \
             > emulator.log 2>&1 &
-          adb wait-for-device
+          # What there is so far, every two minutes.
+          while sleep 110; do cp emulator.log shots/; bash .walk/tool/emulator/hand_over.sh shots ${{ matrix.ref }} || true; done > /dev/null 2>&1 &
+          SO_FAR=$!
+          timeout 120 adb wait-for-device
           timeout 400 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
           sleep 10
           adb install -r build/app/outputs/flutter-apk/app-release.apk
-          mkdir -p shots
-          # What it has so far, every two minutes.
-          while sleep 120; do bash .walk/tool/emulator/hand_over.sh shots ${{ matrix.ref }} || true; done &
-          SO_FAR=$!
           python3 .walk/tool/emulator/walk.py shots photos
-          kill $SO_FAR
+          kill $SO_FAR; adb emu kill || true
 
       - name: Hand over
         if: always()
