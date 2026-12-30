@@ -40,3 +40,22 @@
 [ 248.3] tap 'SHOOT' 540 2093
 [ 265.9] shot 09_autorotate_off_review
 [ 269.1] tap 'KEEP' 810 2263
+[ 279.2] turned; screen rotation is 0
+[ 284.1] tap 'Gallery, 3 photos' 126 2093
+[ 289.8] tap 'IMPORT' 180 2263
+[ 295.8] shot 10_picker
+[ 304.2] tap 'Done' 907 2138
+[ 311.3] shot 11_import_portrait
+[ 315.4] turned; screen rotation is 270
+[ 317.4] shot 11_import_landscape
+[ 321.6] turned; screen rotation is 0
+[ 324.8] tap 'DEVELOP 6\nDEVELOP 6' 540 2263
+[ 327.8] shot 11_importing
+[ 352.1] shot 12_imported
+[ 355.5] tap 'VIEW GALLERY\nVIEW GALLERY' 540 2263
+[ 362.2] shot 13_gallery_portrait
+[ 366.4] turned; screen rotation is 270
+[ 370.1] shot 13_gallery_landscape
+[ 374.3] turned; screen rotation is 0
+[ 386.1] shot 14_viewer_portrait
+[ 390.2] turned; screen rotation is 270

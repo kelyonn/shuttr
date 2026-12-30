@@ -180,3 +180,7 @@ ERROR        | bad color buffer handle 667
 INFO         | Initialized camera with name: environment
 INFO         | VER: Using Vulkan device: llvmpipe (LLVM 21.1.8, 256 bits), driver name: llvmpipe, driver version: 109056099
 INFO         | createView
+INFO         | removeView: view=0x561f99d90790
+INFO         | Initialized camera with name: environment
+INFO         | createView
+/buildbot/src/googleplex-android/emu-37-3-release/hardware/google/gfxstream/host/gl/glestranslator/gles_v2/gles_v30_imp.cpp:glWaitSync:552 error 0x501
