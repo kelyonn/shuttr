@@ -1,119 +1,16 @@
-[  28.9] shot 01_welcome_portrait
-[  32.9] turned; screen rotation is 270
-[  33.4] shot 01_welcome_landscape
-[  37.5] turned; screen rotation is 0
-[  40.3] tap 'NEXT' 540 2263
-[  42.2] shot 02_how_portrait
-[  46.2] turned; screen rotation is 270
-[  46.7] shot 02_how_landscape
-[  50.7] turned; screen rotation is 0
-[  53.0] tap 'NEXT' 540 2263
-[  55.1] shot 03_access_portrait
-[  59.1] turned; screen rotation is 270
-[  59.5] shot 03_access_landscape
-[  63.5] turned; screen rotation is 0
-[  65.8] tap 'ALLOW ACCESS' 720 2263
-[  71.3] tap 'While using the app' 540 1225
-[  86.7] shot 04_tips_portrait
-[  90.8] turned; screen rotation is 0
-[  93.0] shot 04_tips_landscape
-[  97.1] turned; screen rotation is 0
-[ 100.0] tap 'GOT IT' 540 1689
-[ 104.4] shot 05_camera_portrait
-[ 108.7] turned; screen rotation is 0
-[ 112.3] shot 05_camera_landscape
-[ 116.4] turned; screen rotation is 0
-[ 127.3] tap 'SHOOT' 540 2093
-[ 131.3] shot 07_shot_portrait
-[ 136.3] 1 photos kept (wanted 1), 0 waiting, 1 in the phone gallery, after 5 s
-[ 139.3] tap 'Gallery, 1 photo' 126 2093
-[ 147.2] shot 08_last_photo_portrait
-[ 151.3] turned; screen rotation is 270
-[ 153.8] shot 08_last_photo_landscape
-[ 158.0] turned; screen rotation is 0
-[ 173.4] film 07_five_taps
-[ 264.8] 3 photos kept (wanted 6), 0 waiting, 3 in the phone gallery, after 91 s
-[ 266.9] shot 07_after_five
-[ 276.5] film 07_held
-[ 278.0] shot 07_after_holding
-[ 281.9] 6 photos kept (wanted 6), 0 waiting, 6 in the phone gallery, after 2 s
-[ 283.5] at home: (6, 0)
-[ 308.5] at home, later: (7, 0)
-[ 308.6] stopped: (7, 0)
-[ 408.4] 7 photos kept (wanted 9), 0 waiting, 7 in the phone gallery, after 92 s
-[ 409.6]    Row: 4 _display_name=1798665327670350.jpg, datetaken=1798665327000
-[ 409.6]    Row: 5 _display_name=1798665328727533.jpg, datetaken=1798665328000
-[ 409.6]    Row: 6 _display_name=1798665339608881.jpg, datetaken=1798665339000
-[ 415.4] turned; screen rotation is 0
-[ 418.9] film 09_turn
-[ 421.8] tap 'SHOOT' 540 2093
-[ 425.5] shot 09_shot_sideways
-[ 430.1] 8 photos kept (wanted 8), 0 waiting, 8 in the phone gallery, after 5 s
-[ 444.2] film 09_page_sideways
-[ 446.7] tap 'Gallery, 8 photos' 126 2093
-[ 453.8] shot 08_photo_shot_sideways
-[ 461.8] turned; screen rotation is 0
-[ 472.1] film 09_turn_back
-[ 476.3] turned; screen rotation is 0
-[ 478.3] shot 09_autorotate_off_screen
-[ 481.4] tap 'SHOOT' 540 2093
-[ 486.5] 9 photos kept (wanted 9), 0 waiting, 9 in the phone gallery, after 3 s
-[ 490.6] turned; screen rotation is 0
-[ 493.3] tap 'Gallery, 9 photos' 126 2093
-[ 499.5] shot 09_autorotate_off_photo
-[ 506.9] tap 'Gallery, 9 photos' 126 2093
-[ 512.9] tap 'All photos\nALL PHOTOS →' 906 1944
-[ 518.8] tap 'IMPORT' 180 2263
-[ 525.2] shot 10_picker
-[ 533.2] tap 'Add (6)' 922 2242
-[ 540.0] shot 11_import_portrait
-[ 544.2] turned; screen rotation is 270
-[ 546.3] shot 11_import_landscape
-[ 550.5] turned; screen rotation is 0
-[ 553.6] tap 'DEVELOP 6\nDEVELOP 6' 540 2263
-[ 556.5] shot 11_importing
-[ 566.6] shot 12_imported
-[ 569.7] tap 'VIEW GALLERY\nVIEW GALLERY' 540 2263
-[ 576.6] shot 13_gallery_portrait
-[ 580.8] turned; screen rotation is 270
-[ 584.9] shot 13_gallery_landscape
-[ 589.0] turned; screen rotation is 0
-[ 599.7] shot 14_viewer_portrait
-[ 603.9] turned; screen rotation is 270
-[ 607.2] shot 14_viewer_landscape
-[ 611.3] turned; screen rotation is 0
-[ 614.2] tap 'ANOTHER CAMERA' 540 2263
-[ 620.2] shot 15_another_camera_portrait
-[ 624.3] turned; screen rotation is 270
-[ 626.2] shot 15_another_camera_landscape
-[ 630.3] turned; screen rotation is 0
-[ 636.8] tap 'SELECT' 540 2263
-[ 642.9] shot 16_select_portrait
-[ 646.0] tap 'CANCEL' 135 2263
-[ 654.3] tap 'Settings' 900 2274
-[ 658.1] shot 17_settings_portrait
-[ 662.2] turned; screen rotation is 270
-[ 663.3] shot 17_settings_landscape
-[ 667.4] turned; screen rotation is 0
-[ 672.2] tap 'Disposable' 324 1888
-[ 677.2] shot 20_disposable_portrait
-[ 681.3] turned; screen rotation is 0
-[ 683.8] shot 20_disposable_landscape
-[ 687.8] turned; screen rotation is 0
-[ 691.1] tap 'SHOOT' 540 2093
-[ 696.7] tap 'SHOOT' 540 2093
-[ 701.8] 17 photos kept (wanted 17), 0 waiting, 17 in the phone gallery, after 3 s
-[ 704.6] tap 'Gallery, 17 photos' 126 2093
-[ 712.9] shot 20_disposable_photo
-[ 718.2] tap "Digi '03" 108 1888
-[ 723.9] tap 'Lens REAR, tap to switch' 954 2093
-[ 730.3] shot 19_front_portrait
-[ 734.4] turned; screen rotation is 0
-[ 735.8] shot 19_front_landscape
-[ 740.0] turned; screen rotation is 0
-[ 743.3] tap 'SHOOT' 540 2093
-[ 751.7] 18 photos kept (wanted 18), 0 waiting, 18 in the phone gallery, after 6 s
-[ 754.5] tap 'Gallery, 18 photos' 126 2093
-[ 763.4] shot 19_front_photo
-[ 768.8] tap 'Lens FRONT, tap to switch' 954 2093
-[ 776.7] tap 'VIDEO' 960 1720
+[  22.1] shot 01_welcome_portrait
+[  26.2] turned; screen rotation is 270
+[  26.6] shot 01_welcome_landscape
+[  30.7] turned; screen rotation is 0
+[  32.9] tap 'NEXT' 540 2263
+[  34.8] shot 02_how_portrait
+[  38.9] turned; screen rotation is 270
+[  39.2] shot 02_how_landscape
+[  43.3] turned; screen rotation is 0
+[  45.6] tap 'NEXT' 540 2263
+[  47.4] shot 03_access_portrait
+[  51.4] turned; screen rotation is 270
+[  51.8] shot 03_access_landscape
+[  55.9] turned; screen rotation is 0
+[  58.0] tap 'ALLOW ACCESS' 720 2263
+[  63.0] tap 'While using the app' 540 1225
