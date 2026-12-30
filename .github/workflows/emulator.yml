@@ -1,0 +1,99 @@
+name: Emulator walk
+
+# Builds the app, runs it on an Android emulator and photographs every screen
+# in portrait and landscape (tool/emulator/walk.py). Run it by hand, or put
+# [emulator] in a commit message on a branch.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to walk
+        default: ''
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  walk:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[emulator')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # "[emulator main]" also walks main, to compare against.
+        ref: ${{ fromJSON(contains(github.event.head_commit.message, '[emulator main]') && '["main","this"]' || '["this"]') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref == 'main' && 'main' || inputs.ref }}
+
+      - uses: actions/checkout@v4
+        with:
+          path: .walk
+          sparse-checkout: tool/emulator
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Allow KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Get the emulator
+        run: |
+          B=$ANDROID_HOME/cmdline-tools/latest/bin
+          yes | $B/sdkmanager --licenses > /dev/null || true
+          $B/sdkmanager 'platform-tools' 'emulator' 'system-images;android-34;google_apis;x86_64' > /dev/null &
+          flutter pub get
+          wait
+
+      - name: Build
+        run: flutter build apk --release --target-platform android-x64
+
+      - name: Sample photos
+        # HDR+ burst photography dataset (Hasinoff et al. 2016), CC BY-SA 4.0.
+        run: |
+          mkdir -p photos
+          for p in $(cat .walk/tool/emulator/photos.txt); do
+            curl -sf -o "photos/$p.jpg" "https://storage.googleapis.com/hdrplusdata/20171106/gallery_20171023/$p.jpg"
+          done
+          ls -la photos
+
+      - name: Walk
+        run: |
+          export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
+          B=$ANDROID_HOME/cmdline-tools/latest/bin
+          echo no | $B/avdmanager create avd -n walk -k 'system-images;android-34;google_apis;x86_64' -d pixel_6
+          P=(photos/*.jpg)
+          emulator -avd walk -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -memory 4096 -cores 4 \
+            -camera-back virtualscene -camera-front emulated \
+            -virtualscene-poster "wall=$PWD/${P[0]}" -virtualscene-poster "table=$PWD/${P[1]}" \
+            > emulator.log 2>&1 &
+          adb wait-for-device
+          timeout 400 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+          sleep 10
+          adb install -r build/app/outputs/flutter-apk/app-release.apk
+          python3 .walk/tool/emulator/walk.py shots photos
+
+      - if: always()
+        run: mkdir -p shots; cp emulator.log shots/ || true
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: walk-${{ matrix.ref }}
+          path: shots
+          retention-days: 7
