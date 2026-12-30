@@ -42,7 +42,13 @@ class SettingsScreen extends ConsumerWidget {
         GroupBand('01 / EVERYDAY', gap: isSideways(context) ? 0 : 18),
         _ToggleRow(
           title: 'DATE STAMP',
-          sub: 'Burn the date into the corner.',
+          // Untouched, each camera does what the real one did.
+          sub: settings.dateStampOverride == null
+              ? "Only Digi '03 prints it. Tap to have it on every camera."
+              : dateStamp.enabled
+              ? 'On every camera.'
+              : 'On no camera.',
+          state: settings.dateStampOverride == null ? "DIGI '03" : null,
           on: dateStamp.enabled,
           onTap: () => unawaited(
             notifier.setDateStamp(
@@ -360,11 +366,15 @@ class _ToggleRow extends StatelessWidget {
     required this.sub,
     required this.on,
     required this.onTap,
+    this.state,
   });
 
   final String title;
   final String sub;
   final bool on;
+
+  /// Shown in place of ON or OFF when it is neither.
+  final String? state;
   final VoidCallback onTap;
 
   @override
@@ -373,7 +383,7 @@ class _ToggleRow extends StatelessWidget {
       onTap: onTap,
       border: bottomRule,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      semanticLabel: '$title ${on ? 'on' : 'off'}',
+      semanticLabel: '$title ${state ?? (on ? 'on' : 'off')}',
       child: Row(
         children: [
           Expanded(
@@ -388,7 +398,7 @@ class _ToggleRow extends StatelessWidget {
           ),
           const SizedBox(width: 16),
           Container(
-            width: 56,
+            width: state == null ? 56 : 84,
             height: 32,
             alignment: Alignment.center,
             decoration: BoxDecoration(
@@ -396,7 +406,7 @@ class _ToggleRow extends StatelessWidget {
               border: Border.all(color: Palette.ink),
             ),
             child: Text(
-              on ? 'ON' : 'OFF',
+              state ?? (on ? 'ON' : 'OFF'),
               style: Typo.label.copyWith(
                 letterSpacing: 1.1,
                 color: on ? Palette.paper : Palette.ink,

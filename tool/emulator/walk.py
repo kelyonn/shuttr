@@ -121,6 +121,11 @@ def both(name):
     turn(3)
 
 
+def back():
+    sh('input keyevent KEYCODE_BACK')
+    time.sleep(2)
+
+
 def shoot():
     return tap(r'^SHOOT|^Take', wait=2)
 
@@ -225,19 +230,39 @@ def main():
     tap(r'^SELECT', wait=2)
     shot('16_select_portrait')
     tap(r'^CANCEL')
-    tap(r'^Back\b|^← ', wait=2)
+    back()
 
     tap(r'^SETTINGS|^Settings', wait=3)
     both('17_settings')
-    tap(r'^Back\b|^← ', wait=2)
+    back()
+
+    # Another camera, then the same shot in a third one from the review page.
+    if tap(r'^Disposable', wait=3):
+        both('20_disposable')
+        if shoot():
+            time.sleep(12)
+            shot('20_disposable_review')
+            if tap(r'^Instant', wait=12):
+                both('21_same_shot_instant')
+            tap(r'^KEEP', wait=6)
+        tap(r"^Digi '03", wait=3)
+
+    tap(r'^Lens', wait=5)
+    both('19_front')
+    if shoot():
+        time.sleep(12)
+        shot('19_front_review')
+        tap(r'^KEEP', wait=6)
+    tap(r'^Lens', wait=5)
 
     if tap(r'^VIDEO\b', wait=3):
         tap(r'(?i)while using the app', tries=2, quiet=True, wait=3)
         time.sleep(3)
         both('18_video')
-        tap(r'^PHOTO\b', wait=3)
-    tap(r'^Lens', wait=5)
-    both('19_front')
+        if tap(r'^REC', wait=4):
+            shot('18_video_recording')
+            tap(r'^STOP|^REC', wait=20)
+            both('18_video_review')
 
 
 def finish():

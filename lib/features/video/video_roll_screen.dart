@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shuttr/app/theme.dart';
@@ -259,73 +260,76 @@ class _VideoPlayerScreenState extends State<_VideoPlayerScreen> {
   @override
   Widget build(BuildContext context) {
     final look = videoLookById(widget.video.lookId);
-    return Scaffold(
-      backgroundColor: Palette.stage,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: Center(
-                child: _player.value.isInitialized
-                    ? AspectRatio(
-                        aspectRatio: _player.value.aspectRatio,
-                        child: GestureDetector(
-                          onTap: () => setState(
-                            () => _player.value.isPlaying
-                                ? unawaited(_player.pause())
-                                : unawaited(_player.play()),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overStage,
+      child: Scaffold(
+        backgroundColor: Palette.stage,
+        body: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: Center(
+                  child: _player.value.isInitialized
+                      ? AspectRatio(
+                          aspectRatio: _player.value.aspectRatio,
+                          child: GestureDetector(
+                            onTap: () => setState(
+                              () => _player.value.isPlaying
+                                  ? unawaited(_player.pause())
+                                  : unawaited(_player.play()),
+                            ),
+                            child: VideoPlayer(_player),
                           ),
-                          child: VideoPlayer(_player),
-                        ),
-                      )
-                    : const CircularProgressIndicator(color: Palette.cream),
+                        )
+                      : const CircularProgressIndicator(color: Palette.cream),
+                ),
               ),
-            ),
-            ColoredBox(
-              color: Palette.paper,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TapCell(
-                      onTap: () => Navigator.of(context).pop(),
-                      height: 56,
-                      alignment: Alignment.center,
-                      child: const Text('BACK', style: Typo.labelBold),
+              ColoredBox(
+                color: Palette.paper,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TapCell(
+                        onTap: () => Navigator.of(context).pop(),
+                        height: 56,
+                        alignment: Alignment.center,
+                        child: const Text('BACK', style: Typo.labelBold),
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: TapCell(
-                      onTap: () => unawaited(
-                        SharePlus.instance.share(
-                          ShareParams(
-                            files: [XFile(widget.video.videoPath)],
-                            text: 'shot on shuttr · ${look.displayName}',
+                    Expanded(
+                      child: TapCell(
+                        onTap: () => unawaited(
+                          SharePlus.instance.share(
+                            ShareParams(
+                              files: [XFile(widget.video.videoPath)],
+                              text: 'shot on shuttr · ${look.displayName}',
+                            ),
                           ),
                         ),
+                        height: 56,
+                        alignment: Alignment.center,
+                        border: const Border(
+                          left: BorderSide(color: Palette.ink),
+                        ),
+                        child: const Text('SHARE', style: Typo.labelBold),
                       ),
-                      height: 56,
-                      alignment: Alignment.center,
-                      border: const Border(
-                        left: BorderSide(color: Palette.ink),
-                      ),
-                      child: const Text('SHARE', style: Typo.labelBold),
                     ),
-                  ),
-                  Expanded(
-                    child: TapCell(
-                      onTap: () => unawaited(_delete()),
-                      height: 56,
-                      alignment: Alignment.center,
-                      border: const Border(
-                        left: BorderSide(color: Palette.ink),
+                    Expanded(
+                      child: TapCell(
+                        onTap: () => unawaited(_delete()),
+                        height: 56,
+                        alignment: Alignment.center,
+                        border: const Border(
+                          left: BorderSide(color: Palette.ink),
+                        ),
+                        child: const Text('DELETE', style: Typo.labelBold),
                       ),
-                      child: const Text('DELETE', style: Typo.labelBold),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

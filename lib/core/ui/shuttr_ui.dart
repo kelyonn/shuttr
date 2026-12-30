@@ -395,11 +395,18 @@ class PlateLayout extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ColoredBox(
-                  color: Palette.stage,
-                  child: SizedBox(width: inset.left),
+                // Clear of the camera hole, and of the phone's own bar, which
+                // would sit on the date stamp.
+                Expanded(
+                  child: Container(
+                    color: Palette.stage,
+                    padding: EdgeInsets.only(
+                      left: inset.left,
+                      bottom: inset.bottom,
+                    ),
+                    child: plate,
+                  ),
                 ),
-                Expanded(child: plate),
                 const SizedBox(width: 4, child: ColoredBox(color: Palette.ink)),
                 Container(
                   width: width + inset.right,

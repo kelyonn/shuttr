@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
@@ -164,86 +165,92 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
             .toString()
             .padLeft(3, '0');
 
-    return Scaffold(
-      backgroundColor: paper,
-      body: PlateLayout(
-        paper: paper,
-        plate: FilmPlate(
-          frameLabel: 'NO.$frame',
-          rightLabel: '${_currentIndex + 1}/${_photos.length}',
-          photo: PageView.builder(
-            controller: _controller,
-            itemCount: _photos.length,
-            // Zoomed in, a drag pans the photo; it only pages at 1x.
-            physics: _zoomed
-                ? const NeverScrollableScrollPhysics()
-                : const PageScrollPhysics(),
-            onPageChanged: (index) => setState(() {
-              _currentIndex = index;
-              _zoomed = false;
-            }),
-            itemBuilder: (context, index) => _ZoomablePhoto(
-              key: ValueKey(_photos[index].meta.id),
-              onZoomChanged: (zoomed) {
-                if (zoomed != _zoomed) setState(() => _zoomed = zoomed);
-              },
-              child: PrintImage(
-                path: _photos[index].photoPath,
-                spec: _specFor(_photos[index]),
-                shotAt: _photos[index].meta.capturedAt,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overStage,
+      child: Scaffold(
+        backgroundColor: paper,
+        body: PlateLayout(
+          paper: paper,
+          plate: FilmPlate(
+            frameLabel: 'NO.$frame',
+            rightLabel: '${_currentIndex + 1}/${_photos.length}',
+            photo: PageView.builder(
+              controller: _controller,
+              itemCount: _photos.length,
+              // Zoomed in, a drag pans the photo; it only pages at 1x.
+              physics: _zoomed
+                  ? const NeverScrollableScrollPhysics()
+                  : const PageScrollPhysics(),
+              onPageChanged: (index) => setState(() {
+                _currentIndex = index;
+                _zoomed = false;
+              }),
+              itemBuilder: (context, index) => _ZoomablePhoto(
+                key: ValueKey(_photos[index].meta.id),
+                onZoomChanged: (zoomed) {
+                  if (zoomed != _zoomed) setState(() => _zoomed = zoomed);
+                },
+                child: PrintImage(
+                  path: _photos[index].photoPath,
+                  spec: _specFor(_photos[index]),
+                  shotAt: _photos[index].meta.capturedAt,
+                ),
               ),
             ),
           ),
-        ),
-        panel: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TapCell(
-                onTap: () => Navigator.of(context).pop(),
-                height: 40,
-                semanticLabel: 'Back',
-                child: const Text('← GALLERY', style: Typo.label),
-              ),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      mark.name,
-                      style: Typo.name.copyWith(fontSize: 40, height: 1),
-                    ),
-                    if (mark.sub.isNotEmpty) ...[
-                      const SizedBox(width: 8),
-                      Text(mark.sub, style: Typo.subSmall),
-                    ],
-                  ],
+          panel: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TapCell(
+                  onTap: () => Navigator.of(context).pop(),
+                  height: 40,
+                  semanticLabel: 'Back',
+                  child: const Text('← GALLERY', style: Typo.label),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(_shotOn(_current.meta.capturedAt), style: Typo.label),
-            ],
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        mark.name,
+                        style: Typo.name.copyWith(fontSize: 40, height: 1),
+                      ),
+                      if (mark.sub.isNotEmpty) ...[
+                        const SizedBox(width: 8),
+                        Text(mark.sub, style: Typo.subSmall),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(_shotOn(_current.meta.capturedAt), style: Typo.label),
+              ],
+            ),
           ),
-        ),
-        footer: Container(
-          decoration: topRule,
-          child: Row(
-            children: [
-              _ViewerAction(
-                label: 'SHARE',
-                first: true,
-                onTap: () => unawaited(_share()),
-              ),
-              _ViewerAction(
-                flex: 2,
-                label: _busy ? 'DEVELOPING…' : 'ANOTHER CAMERA',
-                onTap: _busy ? null : () => unawaited(_redevelop()),
-              ),
-              _ViewerAction(label: 'DELETE', onTap: () => unawaited(_delete())),
-            ],
+          footer: Container(
+            decoration: topRule,
+            child: Row(
+              children: [
+                _ViewerAction(
+                  label: 'SHARE',
+                  first: true,
+                  onTap: () => unawaited(_share()),
+                ),
+                _ViewerAction(
+                  flex: 2,
+                  label: _busy ? 'DEVELOPING…' : 'ANOTHER CAMERA',
+                  onTap: _busy ? null : () => unawaited(_redevelop()),
+                ),
+                _ViewerAction(
+                  label: 'DELETE',
+                  onTap: () => unawaited(_delete()),
+                ),
+              ],
+            ),
           ),
         ),
       ),
