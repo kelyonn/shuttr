@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>The digicam you never had, in your pocket.</b><br>
-  <sub>Harsh flash. CCD colour. Grain. An orange date stamp in the corner. A camera app that shoots like 2003, rendered on the GPU the moment you press the shutter.</sub>
+  <sub>Hard flash. CCD colour. A little noise. An orange date stamp in the corner. A camera app that shoots like 2003, rendered on the GPU the moment you press the shutter.</sub>
 </p>
 
 <p align="center">
@@ -49,21 +49,23 @@ flutter pub get
 flutter run
 ```
 
-See every camera side by side on one synthetic scene:
+Develop your own photos through every camera, at full size, on the real renderer:
 
 ```bash
-SHEET_DIR=/tmp/sheet flutter test test/looks/look_contact_sheet_test.dart
+PHOTO_DIR=~/photos SHEET_DIR=/tmp/out flutter test test/looks/photo_sheet_test.dart
 ```
+
+Photograph every screen, upright and sideways, on an Android emulator: run the **Emulator walk** action, or put `[emulator]` in a commit message on a branch.
 
 ## The cameras
 
 | Camera | Modelled on | What gives it away |
 |---|---|---|
-| **Digi '03** | A 3–5 MP CCD compact | On-axis flash, blown foreheads, a black room. Hard-clipped highlights, cool shadows, pushed reds, over-sharpened halos, an orange seven-segment date. |
-| **Disposable** | A single-use film camera | Warmer flash, lifted blacks, soft roll-off, heavy vignette, grain, and a light leak on about one shot in three. |
-| **Instant** | An instant film print | Soft and faded, milky blacks, cyan shadows, a white frame with the thick bottom border. |
-| **Point & Shoot 35** | A lab-scanned 35mm compact | A gentle S-curve, flattering skin, and red-orange halation around every light. |
-| **Cine 800T** | Tungsten cinema negative | A cyan cast in daylight, teal against orange, strong halation, heavy grain. |
+| **Digi '03** | A 3 to 5 MP CCD compact | A cool flash that burns the subject and loses the room. Skies that run out to white with a violet line on the edges, thin sharpening halos, fine colour noise, blocky orange digits. |
+| **Disposable** | A single-use film camera | Warm and punchy with green in the shadows, soft corners, round grain, now and then a light leak. |
+| **Instant** | An instant film print | Creamy and faded, milky blacks, a white frame with the thick bottom border. |
+| **Point & Shoot 35** | A lab-scanned 35mm compact | Highlights that roll off, flattering skin, a red-orange glow around lights, a glowing date back. |
+| **Cine 800T** | Tungsten cinema negative | Cool by day, near neutral under bulbs, teal shadows, a strong red halo round every light. |
 
 **On tape:** VHS (smeared colour, tracking bands, a head-switch tear, 9 kHz mono with hiss), MiniDV (crisp, cool, a timecode), and Digi '03's camcorder mode. Each look changes the sound as well as the picture.
 
@@ -80,16 +82,18 @@ The whole look is a single fragment-shader pass, driven by a `LookSpec`, in the 
 
 | # | Stage | What it models |
 |:-:|---|---|
-| 1 | Geometry | A 2003 compact does not output 50 megapixels |
-| 2 | Flash | A hotspot from the centre, the background falling away |
-| 3 | Phone undo | Reverses the phone's HDR, so skies blow out again |
-| 4 | Tone | A hard clip for CCD, a soft shoulder for film |
-| 5 | Colour | A 3D LUT fitted from real reference shots |
-| 6 | Highlights | CCD bloom, or film's red-orange halation |
-| 7 | Lens | Vignette, fringing, cheap plastic softness |
-| 8 | Sensor or film | Blotchy colour noise, or organic grain |
-| 9 | Processing | Over-sharpening, halos and all |
-| 10 | Overlays | Light leaks and dust from a stored seed |
+| 1 | Geometry | The whole sensor in, 5 to 6 MP out: a compact's file, not a phone's |
+| 2 | Lens | Colour fringing and softness, worst in the corners |
+| 3 | Phone undo | Takes back the phone's HDR and its smeared colour noise |
+| 4 | Flash | Metered, in stops: near things lift, the room behind falls away, black stays black |
+| 5 | Light that spills | Bloom, film's red-orange halation, violet fringe on blown edges |
+| 6 | Sensor or film | A hard clip for CCD, a soft shoulder for film |
+| 7 | Colour | A 3D LUT per camera |
+| 8 | Noise | Sensor noise that is mostly colour, or film grain that is thickest in the mid-tones, both louder at night |
+| 9 | Processing | Sharpening on edges only, so skin and sky stay clean |
+| 10 | Overlays | Light leaks and dust from a stored seed, then the drawn date stamp |
+
+Stages 2 to 6 run in linear light, where they happen in a real camera. The noise, edge and halo levels are set against about fifty real 1999 to 2010 compact-camera files.
 
 > [!TIP]
 > The random seed is saved with every photo, so re-developing it reproduces the same leak and the same grain. Your accident stays your accident.
@@ -116,12 +120,13 @@ Feature-complete for v1 photo and video on a Galaxy S20 FE. The next gate is the
 ```
 lib/features/camera    the camera screen
 lib/features/looks     LookSpec, registry, render pipeline, date stamp
+lib/core/ui            the page layouts, upright and sideways
 lib/features/video     tape looks and the Tapes roll
 lib/features/gallery   gallery, viewer, share
 lib/features/import    apply a look to an existing photo
 lib/features/dump      photo-dump export
 shaders/               look.frag, preview.frag
-tool/                  LUT fitting, texture and sound generators
+tool/                  LUT, texture and sound generators, the emulator walk
 test/                  pipeline tests and golden images
 ```
 
