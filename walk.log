@@ -131,3 +131,4 @@
 [ 763.3] tap 'REC' 540 2093
 [ 770.4] shot 18_video_recording_sideways
 [ 774.2] tap 'REC' 565 168
+[ 949.5] slow look at the screen: 10 s UI hierchary dumped to: /sdcard/ui.xml
