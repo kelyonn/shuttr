@@ -131,3 +131,7 @@
 [ 925.9] tap 'REC' 540 2093
 [ 933.2] shot 18_video_recording_sideways
 [ 938.1] tap 'REC' 565 168
+[1200.4] OUT OF TIME
+[1202.6] shot 99_where_it_stopped
+[1205.6] files kept: 42
+[1211.8] flutter errors: 0
