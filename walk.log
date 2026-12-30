@@ -1,0 +1,11 @@
+[  34.0] shot 01_welcome_portrait
+[  37.1] turned; screen rotation is 270
+[  37.8] shot 01_welcome_landscape
+[  41.0] turned; screen rotation is 0
+[  44.2] tap 'NEXT' 540 2263
+[  46.5] shot 02_how_portrait
+[  49.7] turned; screen rotation is 270
+[  50.8] shot 02_how_landscape
+[  53.9] turned; screen rotation is 0
+[  56.5] tap 'NEXT' 540 2263
+[  58.5] shot 03_access_portrait
