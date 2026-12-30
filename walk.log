@@ -113,3 +113,17 @@
 [ 630.6] turned; screen rotation is 0
 [ 633.8] tap 'SHOOT' 540 2093
 [ 639.3] 21 photos kept (wanted 21), 0 waiting, 21 in the phone gallery, after 3 s
+[ 642.4] tap 'Gallery, 21 photos' 126 2093
+[ 649.5] shot 19_front_photo
+[ 654.7] tap 'Lens FRONT, tap to switch' 954 2093
+[ 662.6] tap 'VIDEO' 960 1720
+[ 668.4] tap 'While using the app' 540 1194
+[ 676.6] shot 18_video_portrait
+[ 680.7] turned; screen rotation is 0
+[ 682.5] shot 18_video_landscape
+[ 686.7] turned; screen rotation is 0
+[ 689.5] tap 'REC' 540 2093
+[ 696.3] shot 18_video_recording_upright
+[ 701.3] tap 'STOP' 540 2093
+[ 750.4] shot 18_video_done_upright
+[ 753.5] tap 'BACK TO CAMERA' 810 2263

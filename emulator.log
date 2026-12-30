@@ -192,3 +192,16 @@ INFO         | Initialized camera with name: environment
 INFO         | createView
 ERROR        | bad color buffer handle 817
 INFO         | removeView: view=0x557e761b2c60
+INFO         | Initialized camera with name: environment
+INFO         | createView
+INFO         | removeView: view=0x557e8fb5ac60
+INFO         | Initialized camera with name: environment
+INFO         | createView
+dlopen "libcuda.so" failed!
+dlopen "libcuda.so" failed!
+dlopen "libcuda.so" failed!
+Failed to call cuInit, cannot use nvidia cuvid decoder for h264 stream
+[h264 @ 0x557e7931df80] no frame!
+[h264 @ 0x557e7931df80] no frame!
+[h264 @ 0x557eae939180] no frame!
+[h264 @ 0x557eae939180] no frame!
