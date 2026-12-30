@@ -175,54 +175,60 @@ void main() {
     expect((px[centre + 1] - px[centre + 2]).abs(), lessThan(10));
   });
 
-  test('CCD smear streaks a bright light up and down its column', () async {
-    Future<Uint8List> render(double smear) async {
-      final codec = _DotCodec();
+  test('violet fringe: only on edges against a blown light', () async {
+    Future<Uint8List> render(double fringe) async {
+      final codec = _BranchCodec();
       await LookRenderer(codec: codec).render(
         sourcePath: 'fake.jpg',
-        spec: identityLook.copyWith(ccdSmear: smear),
-        outPath: '${tempDir.path}/smear.jpg',
+        spec: identityLook.copyWith(fringe: fringe, outputLongEdge: 640),
+        outPath: '${tempDir.path}/fringe.jpg',
         seed: 1,
       );
       return codec.encodedRgba.single;
     }
 
+    int violet(Uint8List px, int x, int y) {
+      final i = (y * _BranchCodec.width + x) * 4;
+      return px[i + 2] - px[i + 1];
+    }
+
     final plain = await render(0);
-    final smeared = await render(1);
-    // Column through the light, well above it.
-    const above = (4 * 64 + 32) * 4;
-    // A column far from the light stays untouched.
-    const elsewhere = (4 * 64 + 5) * 4;
-    expect(smeared[above], greaterThan(plain[above] + 40));
-    expect(smeared[elsewhere], closeTo(plain[elsewhere], 3));
+    final fringed = await render(1);
+    // On the branch: more blue than green. In open sky: untouched.
+    expect(violet(fringed, 318, 240), greaterThan(violet(plain, 318, 240)));
+    expect(violet(fringed, 5, 5), closeTo(violet(plain, 5, 5), 2));
   });
 
-  test('red-eye turns a dark pupil red on a flash shot with a face', () async {
-    const spec = LookSpec(
-      id: 'redeye',
-      version: 1,
-      displayName: 'R',
-      isFree: true,
-      aspectWidth: 4,
-      aspectHeight: 3,
-      outputLongEdge: 64,
-      jpegQuality: 90,
-      flashStrength: 0.01,
-      redEyeChance: 1,
-    );
-    final codec = _ColourCodec(30, 30, 30);
-    await LookRenderer(codec: codec, faceFinder: _FixedFace()).render(
-      sourcePath: 'fake.jpg',
-      spec: spec,
-      outPath: '${tempDir.path}/re.jpg',
-      seed: 1,
-      flashFired: true,
-    );
-    final px = codec.encodedRgba.single;
-    // Left eye centre: x = 0.3 * 64, y = 0.5 * 48.
-    const eye = (24 * 64 + 19) * 4;
-    expect(px[eye], greaterThan(px[eye + 1] + 80));
-  });
+  test(
+    'red-eye (a happy accident) turns a dark pupil red on a flash shot',
+    () async {
+      const spec = LookSpec(
+        id: 'redeye',
+        version: 1,
+        displayName: 'R',
+        isFree: true,
+        aspectWidth: 4,
+        aspectHeight: 3,
+        outputLongEdge: 64,
+        jpegQuality: 90,
+        flashStrength: 0.01,
+        redEyeChance: 1,
+      );
+      final codec = _ColourCodec(30, 30, 30);
+      await LookRenderer(codec: codec, faceFinder: _FixedFace()).render(
+        sourcePath: 'fake.jpg',
+        spec: spec,
+        outPath: '${tempDir.path}/re.jpg',
+        seed: 1,
+        flashFired: true,
+        happyAccidents: true,
+      );
+      final px = codec.encodedRgba.single;
+      // Left eye centre: x = 0.3 * 64, y = 0.5 * 48.
+      const eye = (24 * 64 + 19) * 4;
+      expect(px[eye], greaterThan(px[eye + 1] + 80));
+    },
+  );
 
   test('an upright photo stays upright (3:4, not a 4:3 slice)', () async {
     final codec = _PortraitCodec();
@@ -276,24 +282,22 @@ class _PortraitCodec extends FakeCodecChannel {
   }
 }
 
-/// Dark frame with one small blown-out light in the middle.
-class _DotCodec extends FakeCodecChannel {
+/// A dark trunk, 4 px wide, against a blown sky.
+class _BranchCodec extends FakeCodecChannel {
+  static const width = 640;
+  static const height = 480;
+
   @override
   Future<DecodedImage> decodeForRender(String path, int maxLongEdge) async {
-    const w = 64;
-    const h = 48;
-    final rgba = Uint8List(w * h * 4);
-    for (var y = 0; y < h; y++) {
-      for (var x = 0; x < w; x++) {
-        final i = (y * w + x) * 4;
-        final lit = (x - 32).abs() <= 3 && (y - 24).abs() <= 3;
-        final v = lit ? 255 : 20;
-        rgba[i] = v;
-        rgba[i + 1] = v;
-        rgba[i + 2] = v;
-        rgba[i + 3] = 255;
-      }
+    final rgba = Uint8List(width * height * 4);
+    for (var i = 0; i < rgba.length; i += 4) {
+      final x = (i ~/ 4) % width;
+      final v = x >= 318 && x < 322 ? 20 : 255;
+      rgba[i] = v;
+      rgba[i + 1] = v;
+      rgba[i + 2] = v;
+      rgba[i + 3] = 255;
     }
-    return DecodedImage(rgba: rgba, width: w, height: h);
+    return DecodedImage(rgba: rgba, width: width, height: height);
   }
 }

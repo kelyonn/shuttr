@@ -6,10 +6,10 @@ void main() {
   group('LookSpec', () {
     test('new character params default to neutral', () {
       expect(identityLook.hdrUndo, 0);
-      expect(identityLook.shadowCrush, 0);
-      expect(identityLook.highlightBlow, 0);
+      expect(identityLook.fringe, 0);
+      expect(identityLook.edgeSoftness, 0);
       expect(identityLook.awbBias, 0);
-      expect(identityLook.jpegPreQuality, 0);
+      expect(identityLook.medium, Medium.sensor);
     });
 
     test('round-trips through JSON', () {
@@ -17,7 +17,7 @@ void main() {
         flashStrength: 0.8,
         grainAmount: 0.3,
         hdrUndo: 0.7,
-        jpegPreQuality: 55,
+        medium: Medium.film,
       );
 
       final decoded = LookSpec.fromJson(spec.toJson());
@@ -27,7 +27,7 @@ void main() {
       expect(decoded.aspectRatio, spec.aspectRatio);
       expect(decoded.flashStrength, spec.flashStrength);
       expect(decoded.hdrUndo, 0.7);
-      expect(decoded.jpegPreQuality, 55);
+      expect(decoded.medium, Medium.film);
       expect(decoded.grainAmount, spec.grainAmount);
       expect(decoded.toJson(), spec.toJson());
     });

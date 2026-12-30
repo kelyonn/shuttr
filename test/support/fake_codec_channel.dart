@@ -57,4 +57,11 @@ class FakeCodecChannel implements CodecChannel {
 
   @override
   Future<bool?> readFlashFired(String path) async => flashFiredResult;
+
+  /// Every [turnPhoto] asked for.
+  final List<(String path, int degrees)> turned = [];
+
+  @override
+  Future<void> turnPhoto(String path, int degrees) async =>
+      turned.add((path, degrees));
 }

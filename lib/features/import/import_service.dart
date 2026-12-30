@@ -36,11 +36,7 @@ class ImportService {
     final outPath =
         '${tempDir.path}/shuttr_import_'
         '${DateTime.now().microsecondsSinceEpoch}.jpg';
-    final dateStamp =
-        dateStampOverride ??
-        (spec.dateStampDefaultOn
-            ? const DateStampSettings(enabled: true)
-            : null);
+    final dateStamp = dateStampOverride ?? spec.defaultDateStamp;
     final seed = math.Random().nextDouble() * 1000;
     // The date the photo was really taken, so an old photo gets the right
     // year on its date stamp; file time is only a fallback.

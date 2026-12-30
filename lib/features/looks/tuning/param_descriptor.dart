@@ -2,7 +2,7 @@ import 'package:shuttr/features/looks/look_spec.dart';
 
 /// One tunable slider on the tuning screen: reads a [LookSpec] field and
 /// writes it back via [LookSpec.copyWith]. Adding a new tunable param is
-/// one entry in [tuningParams] — see docs/BUILD_PLAN.md S5.
+/// one entry in [tuningParams].
 class ParamDescriptor {
   const new({
     required this.label,
@@ -25,7 +25,7 @@ final tuningParams = <ParamDescriptor>[
     get: (s) => s.flashStrength,
     apply: (s, v) => s.copyWith(flashStrength: v),
     min: 0,
-    max: 1,
+    max: 2,
   ),
   ParamDescriptor(
     label: 'Flash radius',
@@ -35,18 +35,18 @@ final tuningParams = <ParamDescriptor>[
     max: 1.5,
   ),
   ParamDescriptor(
-    label: 'Flash falloff',
-    get: (s) => s.flashFalloff,
-    apply: (s, v) => s.copyWith(flashFalloff: v),
-    min: 0.5,
-    max: 6,
-  ),
-  ParamDescriptor(
     label: 'Flash warmth',
     get: (s) => s.flashWarmth,
     apply: (s, v) => s.copyWith(flashWarmth: v),
     min: -1,
     max: 1,
+  ),
+  ParamDescriptor(
+    label: 'Flash ambient drop',
+    get: (s) => s.flashAmbientDrop,
+    apply: (s, v) => s.copyWith(flashAmbientDrop: v),
+    min: 0,
+    max: 3,
   ),
   ParamDescriptor(
     label: 'Exposure',
@@ -56,18 +56,25 @@ final tuningParams = <ParamDescriptor>[
     max: 2,
   ),
   ParamDescriptor(
+    label: 'Preview exposure',
+    get: (s) => s.previewExposure,
+    apply: (s, v) => s.copyWith(previewExposure: v),
+    min: -1,
+    max: 1,
+  ),
+  ParamDescriptor(
     label: 'Contrast',
     get: (s) => s.contrast,
     apply: (s, v) => s.copyWith(contrast: v),
     min: 0.5,
-    max: 1.8,
+    max: 1.5,
   ),
   ParamDescriptor(
     label: 'Black lift',
     get: (s) => s.blackLift,
     apply: (s, v) => s.copyWith(blackLift: v),
     min: 0,
-    max: 0.4,
+    max: 1,
   ),
   ParamDescriptor(
     label: 'Highlight clip',
@@ -77,7 +84,14 @@ final tuningParams = <ParamDescriptor>[
     max: 1,
   ),
   ParamDescriptor(
-    label: 'LUT strength',
+    label: 'Hdr undo',
+    get: (s) => s.hdrUndo,
+    apply: (s, v) => s.copyWith(hdrUndo: v),
+    min: 0,
+    max: 1,
+  ),
+  ParamDescriptor(
+    label: 'Lut strength',
     get: (s) => s.lutStrength,
     apply: (s, v) => s.copyWith(lutStrength: v),
     min: 0,
@@ -91,10 +105,17 @@ final tuningParams = <ParamDescriptor>[
     max: 2,
   ),
   ParamDescriptor(
+    label: 'Awb bias',
+    get: (s) => s.awbBias,
+    apply: (s, v) => s.copyWith(awbBias: v),
+    min: 0,
+    max: 1,
+  ),
+  ParamDescriptor(
     label: 'Bloom threshold',
     get: (s) => s.bloomThreshold,
     apply: (s, v) => s.copyWith(bloomThreshold: v),
-    min: 0.3,
+    min: 0,
     max: 1,
   ),
   ParamDescriptor(
@@ -109,7 +130,21 @@ final tuningParams = <ParamDescriptor>[
     get: (s) => s.halationStrength,
     apply: (s, v) => s.copyWith(halationStrength: v),
     min: 0,
-    max: 1,
+    max: 1.5,
+  ),
+  ParamDescriptor(
+    label: 'Fringe',
+    get: (s) => s.fringe,
+    apply: (s, v) => s.copyWith(fringe: v),
+    min: 0,
+    max: 2,
+  ),
+  ParamDescriptor(
+    label: 'Glow',
+    get: (s) => s.glow,
+    apply: (s, v) => s.copyWith(glow: v),
+    min: 0,
+    max: 0.2,
   ),
   ParamDescriptor(
     label: 'Vignette',
@@ -123,7 +158,7 @@ final tuningParams = <ParamDescriptor>[
     get: (s) => s.chromaticAberration,
     apply: (s, v) => s.copyWith(chromaticAberration: v),
     min: 0,
-    max: 2,
+    max: 8,
   ),
   ParamDescriptor(
     label: 'Softness',
@@ -133,11 +168,18 @@ final tuningParams = <ParamDescriptor>[
     max: 1,
   ),
   ParamDescriptor(
+    label: 'Edge softness',
+    get: (s) => s.edgeSoftness,
+    apply: (s, v) => s.copyWith(edgeSoftness: v),
+    min: 0,
+    max: 1,
+  ),
+  ParamDescriptor(
     label: 'Grain amount',
     get: (s) => s.grainAmount,
     apply: (s, v) => s.copyWith(grainAmount: v),
     min: 0,
-    max: 0.4,
+    max: 16,
   ),
   ParamDescriptor(
     label: 'Grain size',
@@ -151,7 +193,14 @@ final tuningParams = <ParamDescriptor>[
     get: (s) => s.chromaNoise,
     apply: (s, v) => s.copyWith(chromaNoise: v),
     min: 0,
-    max: 0.4,
+    max: 8,
+  ),
+  ParamDescriptor(
+    label: 'Night noise',
+    get: (s) => s.nightNoise,
+    apply: (s, v) => s.copyWith(nightNoise: v),
+    min: 1,
+    max: 4,
   ),
   ParamDescriptor(
     label: 'Sharpen amount',
@@ -159,6 +208,13 @@ final tuningParams = <ParamDescriptor>[
     apply: (s, v) => s.copyWith(sharpenAmount: v),
     min: 0,
     max: 2,
+  ),
+  ParamDescriptor(
+    label: 'Develop denoise',
+    get: (s) => s.developDenoise,
+    apply: (s, v) => s.copyWith(developDenoise: v),
+    min: 0,
+    max: 1,
   ),
   ParamDescriptor(
     label: 'Light leak strength',
@@ -175,79 +231,16 @@ final tuningParams = <ParamDescriptor>[
     max: 1,
   ),
   ParamDescriptor(
-    label: 'Dust',
+    label: 'Dust amount',
     get: (s) => s.dustAmount,
     apply: (s, v) => s.copyWith(dustAmount: v),
     min: 0,
     max: 1,
   ),
   ParamDescriptor(
-    label: 'CCD smear',
-    get: (s) => s.ccdSmear,
-    apply: (s, v) => s.copyWith(ccdSmear: v),
-    min: 0,
-    max: 1,
-  ),
-  ParamDescriptor(
-    label: 'Flash shadow',
-    get: (s) => s.flashShadow,
-    apply: (s, v) => s.copyWith(flashShadow: v),
-    min: 0,
-    max: 1,
-  ),
-  ParamDescriptor(
-    label: 'De-HDR',
-    get: (s) => s.hdrUndo,
-    apply: (s, v) => s.copyWith(hdrUndo: v),
-    min: 0,
-    max: 1,
-  ),
-  ParamDescriptor(
-    label: 'Shadow crush',
-    get: (s) => s.shadowCrush,
-    apply: (s, v) => s.copyWith(shadowCrush: v),
-    min: 0,
-    max: 0.3,
-  ),
-  ParamDescriptor(
-    label: 'Highlight blow',
-    get: (s) => s.highlightBlow,
-    apply: (s, v) => s.copyWith(highlightBlow: v),
-    min: 0,
-    max: 0.3,
-  ),
-  ParamDescriptor(
-    label: 'Noise clump size',
-    get: (s) => s.noiseSize,
-    apply: (s, v) => s.copyWith(noiseSize: v),
-    min: 1,
-    max: 6,
-  ),
-  ParamDescriptor(
-    label: 'Develop denoise',
-    get: (s) => s.developDenoise,
-    apply: (s, v) => s.copyWith(developDenoise: v),
-    min: 0,
-    max: 1,
-  ),
-  ParamDescriptor(
-    label: 'AWB bias',
-    get: (s) => s.awbBias,
-    apply: (s, v) => s.copyWith(awbBias: v),
-    min: 0,
-    max: 1,
-  ),
-  ParamDescriptor(
-    label: 'Flash ambient drop',
-    get: (s) => s.flashAmbientDrop,
-    apply: (s, v) => s.copyWith(flashAmbientDrop: v),
-    min: 0,
-    max: 1,
-  ),
-  ParamDescriptor(
-    label: 'Glow (veiling glare)',
-    get: (s) => s.glow,
-    apply: (s, v) => s.copyWith(glow: v),
+    label: 'Red eye chance',
+    get: (s) => s.redEyeChance,
+    apply: (s, v) => s.copyWith(redEyeChance: v),
     min: 0,
     max: 1,
   ),

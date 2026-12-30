@@ -103,7 +103,7 @@ const digi03VideoLook = VideoLook(
   outputHeight: 480,
   bitrateKbps: 2200,
   fps: 30,
-  lutAsset: 'assets/luts/digi03.png',
+  lutAsset: 'assets/luts/digi03_video.png',
   contrast: 1.1,
   saturation: 1.02,
   blackLift: 0.03,

@@ -17,6 +17,7 @@ void bindLookUniforms(
   FaceHint? face,
   bool redEye = false,
   double denoise = 0,
+  double noiseGain = 1,
 }) {
   var i = 0;
   void f(double value) => shader.setFloat(i++, value);
@@ -26,33 +27,36 @@ void bindLookUniforms(
   f(flashFired ? 1 : 0);
   f(spec.flashStrength);
   f(spec.flashRadius);
-  f(spec.flashFalloff);
+  f(spec.flashWarmth);
+  f(spec.flashAmbientDrop);
+  f(face?.centerX ?? 0.5);
+  f(face?.centerY ?? 0.5);
   f(spec.exposure);
+  f(spec.hdrUndo);
   f(spec.contrast);
   f(spec.blackLift);
   f(spec.highlightClip);
   f(spec.lutStrength);
-  f(33); // uLutSize — fixed at 33^3 per D-025; revisit if a look needs finer.
+  f(33); // uLutSize: every LUT is 33^3.
   f(spec.saturation);
   f(spec.bloomStrength);
   f(spec.halationStrength);
+  f(spec.fringe);
+  f(spec.glow);
   f(spec.vignette);
   f(spec.chromaticAberration);
   f(spec.softness);
-  f(spec.grainAmount);
+  f(spec.edgeSoftness);
+  f(spec.grainAmount * noiseGain / 255);
   f(spec.grainSize);
-  f(spec.chromaNoise);
+  f(spec.chromaNoise * noiseGain / 255);
+  f(spec.medium == Medium.film ? 1 : 0);
   f(spec.sharpenAmount);
   f(seed);
-  f(spec.flashWarmth);
   f(spec.dustAmount);
   f(leak.strength);
   f(leak.flipX ? 1 : 0);
   f(leak.flipY ? 1 : 0);
-  f(spec.ccdSmear);
-  f(spec.flashShadow);
-  f(face?.centerX ?? 0.5);
-  f(face?.centerY ?? 0.5);
   f(redEye && face != null ? 1 : 0);
   f(face?.leftEyeX ?? -1);
   f(face?.leftEyeY ?? -1);
@@ -60,12 +64,6 @@ void bindLookUniforms(
   f(face?.rightEyeY ?? -1);
   f(face?.eyeRadius ?? 0);
   f(denoise);
-  f(spec.hdrUndo);
-  f(spec.shadowCrush);
-  f(spec.highlightBlow);
-  f(spec.noiseSize);
-  f(spec.flashAmbientDrop);
-  f(spec.glow);
 }
 
 /// The main face in a shot, in normalised (0-1) coordinates of the cropped
@@ -127,9 +125,7 @@ class LeakPlacement {
   String get asset => 'assets/textures/leak_0$textureIndex.png';
 }
 
-/// Sampler order for look.frag: image, small blur, bloom, LUT, leak, smear,
-/// chroma (the develop stage's wide blur; defaults to the small blur when
-/// the develop stage is off, since `uDenoise` is then 0 and it's unused).
+/// Sampler order for look.frag.
 void bindLookSamplers(
   ui.FragmentShader shader, {
   required ui.Image image,
@@ -137,25 +133,27 @@ void bindLookSamplers(
   required ui.Image bloom,
   required ui.Image lut,
   required ui.Image leak,
-  required ui.Image smear,
-  ui.Image? chroma,
+  required ui.Image mid,
+  required ui.Image wide,
+  required ui.Image noise,
 }) {
   shader
     ..setImageSampler(0, image)
-    ..setImageSampler(1, blurSmall)
-    ..setImageSampler(2, bloom)
-    ..setImageSampler(3, lut)
-    ..setImageSampler(4, leak)
-    ..setImageSampler(5, smear)
-    ..setImageSampler(6, chroma ?? blurSmall);
+    ..setImageSampler(1, blurSmall, filterQuality: ui.FilterQuality.low)
+    ..setImageSampler(2, bloom, filterQuality: ui.FilterQuality.low)
+    ..setImageSampler(3, lut, filterQuality: ui.FilterQuality.low)
+    ..setImageSampler(4, leak, filterQuality: ui.FilterQuality.low)
+    ..setImageSampler(5, mid, filterQuality: ui.FilterQuality.low)
+    ..setImageSampler(6, wide, filterQuality: ui.FilterQuality.low)
+    ..setImageSampler(7, noise, filterQuality: ui.FilterQuality.low);
 }
 
 /// How the live viewfinder is drawn (preview.frag `uViewfinder`).
 enum PreviewMode { look, lcd, optical }
 
-/// preview.frag uniform order: size, exposure, contrast, lutStrength,
-/// lutSize, saturation, vignette, viewfinder, hdrUndo, shadowCrush,
-/// highlightBlow, grain.
+/// preview.frag uniform order: size, exposure, contrast, blackLift,
+/// highlightClip, lutStrength, lutSize, saturation, vignette, viewfinder,
+/// hdrUndo.
 void bindPreviewUniforms(
   ui.FragmentShader shader, {
   required LookSpec spec,
@@ -170,15 +168,14 @@ void bindPreviewUniforms(
   f(height);
   f(spec.exposure + spec.previewExposure);
   f(spec.contrast);
+  f(spec.blackLift);
+  f(spec.highlightClip);
   f(spec.lutStrength);
   f(33);
   f(spec.saturation);
   f(spec.vignette);
   f(mode.index.toDouble());
   f(spec.hdrUndo);
-  f(spec.shadowCrush);
-  f(spec.highlightBlow);
-  f(spec.grainAmount * 0.5);
 }
 
 /// preview.frag sampler order: image, LUT.

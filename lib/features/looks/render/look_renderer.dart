@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -12,6 +11,7 @@ import 'package:shuttr/features/looks/render/asset_image_cache.dart';
 import 'package:shuttr/features/looks/render/develop.dart';
 import 'package:shuttr/features/looks/render/face_finder.dart';
 import 'package:shuttr/features/looks/render/frame_composite.dart';
+import 'package:shuttr/features/looks/render/noise_texture.dart';
 import 'package:shuttr/features/looks/render/shader_uniforms.dart';
 
 class RenderResult {
@@ -48,6 +48,10 @@ class LookRenderer {
   /// Whether the camera says its flash fired for [path] (EXIF); null if
   /// unknown.
   Future<bool?> readFlashFired(String path) => _codec.readFlashFired(path);
+
+  /// Marks a just-taken photo as turned [degrees] clockwise.
+  Future<void> turnPhoto(String path, int degrees) =>
+      _codec.turnPhoto(path, degrees);
 
   Future<RenderResult> render({
     required String sourcePath,
@@ -96,25 +100,20 @@ class LookRenderer {
     );
     source.dispose();
 
-    final blurSmall = await _blur(cropped, sigma: 2.5);
-    // Bloom source: a bright-pass (only what's above `bloomThreshold`
-    // survives) then a heavy blur at quarter resolution, so bloom and
-    // halation come from real highlights rather than a veil over the frame.
-    final bloomSource = await _blur(
+    // Blur widths are for a 2272 px frame; scale them so a look is the same
+    // at any output size.
+    final scale = math.max(cropped.width, cropped.height) / 2272;
+    final blurSmall = _blur(cropped, sigma: 1.25 * scale);
+    // Light that spills comes from real highlights only, so everything below
+    // the threshold is cut before the blur.
+    final bloom = _blur(
       cropped,
-      sigma: 16,
+      sigma: 20 * scale,
       downscale: 4,
       brightPass: look.bloomThreshold,
     );
-
-    // Develop stage: a cheap quarter-res wide blur for blotchy chroma noise.
-    // The same blur drives the de-HDR stage's regional brightness.
-    final chroma =
-        (develop && look.developDenoise > 0) ||
-            look.hdrUndo > 0 ||
-            look.glow > 0
-        ? await _blur(cropped, sigma: 10, downscale: 4)
-        : null;
+    final mid = _blur(cropped, sigma: 9 * scale, downscale: 4);
+    final wide = _blur(cropped, sigma: 110 * scale, downscale: 16);
 
     final lut = await AssetImageCache.load(
       look.lutAsset ?? 'assets/luts/identity.png',
@@ -123,8 +122,7 @@ class LookRenderer {
     final leakImage = await AssetImageCache.load(
       leak.strength > 0 ? leak.asset : 'assets/textures/leak_00.png',
     );
-
-    final smear = look.ccdSmear > 0 ? await _smearMap(cropped) : _blackPixel();
+    final noise = await NoiseTexture.forMedium(look.medium);
 
     // Faces only matter for flash: the hotspot lands on the face, and some
     // cameras give red-eye. Skipped entirely for non-flash shots.
@@ -132,7 +130,9 @@ class LookRenderer {
     var redEye = false;
     if (flash && look.flashStrength > 0 && _faceFinder != null) {
       face = await _faceFinder.find(cropped);
+      // Charming when it's an accident, annoying when it isn't.
       redEye =
+          happyAccidents &&
           face != null &&
           math.Random(effectiveSeed.round() + 31).nextDouble() <
               look.redEyeChance;
@@ -141,25 +141,25 @@ class LookRenderer {
     final graded = await _applyLookShader(
       image: cropped,
       blurSmall: blurSmall,
-      bloom: bloomSource,
+      bloom: bloom,
+      mid: mid,
+      wide: wide,
+      noise: noise,
       lut: lut,
       leakImage: leakImage,
       leak: leak,
-      smear: smear,
       face: face,
       redEye: redEye,
       spec: look,
       flashFired: flash,
       seed: effectiveSeed,
-      chroma: chroma,
       denoise: develop ? look.developDenoise : 0,
+      noiseGain: _noiseGain(look, correction, flash: flash),
     );
 
-    cropped.dispose();
-    smear.dispose();
-    blurSmall.dispose();
-    bloomSource.dispose();
-    chroma?.dispose();
+    for (final image in [cropped, blurSmall, bloom, mid, wide]) {
+      image.dispose();
+    }
 
     final composed = await _compositeOverlays(
       graded,
@@ -172,36 +172,14 @@ class LookRenderer {
     }
 
     final byteData = await composed.toByteData();
-    var width = composed.width;
-    var height = composed.height;
+    final width = composed.width;
+    final height = composed.height;
     composed.dispose();
 
     if (byteData == null) {
       throw StateError('Failed to read rendered image bytes');
     }
-    var rgba = byteData.buffer.asUint8List();
-
-    // Cheap cameras compressed hard at the sensor, so the damage (8x8
-    // blocking, smeared chroma) is baked into the picture itself, not just
-    // the file. Round-trip once at the camera's quality, then save normally.
-    if (look.jpegPreQuality > 0) {
-      final prePath = '$outPath.pre.jpg';
-      await _codec.encodeJpeg(
-        rgba: rgba,
-        width: width,
-        height: height,
-        quality: look.jpegPreQuality,
-        outPath: prePath,
-      );
-      final damaged = await _codec.decodeForRender(
-        prePath,
-        math.max(width, height),
-      );
-      rgba = damaged.rgba;
-      width = damaged.width;
-      height = damaged.height;
-      unawaited(File(prePath).delete().catchError((Object _) => File(prePath)));
-    }
+    final rgba = byteData.buffer.asUint8List();
 
     await _codec.encodeJpeg(
       rgba: rgba,
@@ -218,52 +196,15 @@ class LookRenderer {
     );
   }
 
-  /// CCD smear map: one row, one texel per 4 source columns. Red = how much
-  /// blown-out light that column holds (a bigger or brighter light smears
-  /// harder), green = the row it's centred on (the streak is a touch
-  /// stronger near its source).
-  Future<ui.Image> _smearMap(ui.Image src) async {
-    final w = math.max(1, src.width ~/ 4);
-    final h = math.max(1, src.height ~/ 4);
-    final recorder = ui.PictureRecorder();
-    ui.Canvas(recorder).drawImageRect(
-      src,
-      ui.Rect.fromLTWH(0, 0, src.width.toDouble(), src.height.toDouble()),
-      ui.Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
-      ui.Paint()..filterQuality = ui.FilterQuality.medium,
-    );
-    final small = recorder.endRecording().toImageSync(w, h);
-    final data = await small.toByteData();
-    small.dispose();
-    final px = data!.buffer.asUint8List();
-
-    final row = Uint8List(w * 4);
-    for (var x = 0; x < w; x++) {
-      var sum = 0.0;
-      var weightedY = 0.0;
-      for (var y = 0; y < h; y++) {
-        final i = (y * w + x) * 4;
-        final luma =
-            (px[i] * 0.2126 + px[i + 1] * 0.7152 + px[i + 2] * 0.0722) / 255;
-        final over = (luma - 0.96) / 0.04;
-        if (over > 0) {
-          sum += over;
-          weightedY += over * y;
-        }
-      }
-      // Smear comes from small, extremely bright sources (lamps, the sun).
-      // A big white area (a window, a wall) already fills its column and
-      // would only draw a wide pale band, so it fades out.
-      final cover = sum / h;
-      final intensity =
-          ((sum / (h * 0.02)).clamp(0.0, 1.0) *
-                  (1 - (cover - 0.03) / 0.1).clamp(0.0, 1.0))
-              .toDouble();
-      row[x * 4] = (intensity * 255).round();
-      row[x * 4 + 1] = sum > 0 ? (weightedY / sum / h * 255).round() : 128;
-      row[x * 4 + 3] = 255;
-    }
-    return await _imageFromRgba(row, w, 1);
+  /// A real camera turns its ISO up in the dark, and its noise with it. The
+  /// flash brings enough light that it hardly needs to.
+  static double _noiseGain(
+    LookSpec look,
+    DevelopCorrection scene, {
+    required bool flash,
+  }) {
+    final dark = ((0.36 - scene.brightness) / 0.24).clamp(0.0, 1.0);
+    return 1 + (look.nightNoise - 1) * dark * (flash ? 0.4 : 1);
   }
 
   /// A 64 px-long-edge copy of [src] as RGBA bytes, for per-shot stats.
@@ -282,15 +223,6 @@ class LookRenderer {
     final data = await small.toByteData();
     small.dispose();
     return data!.buffer.asUint8List();
-  }
-
-  ui.Image _blackPixel() {
-    final recorder = ui.PictureRecorder();
-    ui.Canvas(recorder).drawRect(
-      const ui.Rect.fromLTWH(0, 0, 1, 1),
-      ui.Paint()..color = const ui.Color(0xFF000000),
-    );
-    return recorder.endRecording().toImageSync(1, 1);
   }
 
   Future<ui.Image> _imageFromRgba(Uint8List rgba, int width, int height) {
@@ -347,22 +279,25 @@ class LookRenderer {
     return image;
   }
 
-  Future<ui.Image> _blur(
+  ui.Image _blur(
     ui.Image src, {
     required double sigma,
     int downscale = 1,
     double? brightPass,
-  }) async {
+  }) {
     final w = (src.width / downscale).round().clamp(1, src.width);
     final h = (src.height / downscale).round().clamp(1, src.height);
 
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder);
+    // Clamped at the edges: anything else blurs in black from outside the
+    // frame and darkens the borders.
     final paint = ui.Paint()
+      ..filterQuality = ui.FilterQuality.medium
       ..imageFilter = ui.ImageFilter.blur(
         sigmaX: sigma / downscale,
         sigmaY: sigma / downscale,
-        tileMode: ui.TileMode.decal,
+        tileMode: ui.TileMode.clamp,
       );
     if (brightPass != null && brightPass < 1) {
       // Keep only what's above the threshold, rescaled back to 0-1. The
@@ -433,7 +368,13 @@ class LookRenderer {
     );
 
     if (needsDateStamp) {
-      paintDateStamp(canvas, canvasSize, captureDate, dateStamp);
+      paintDateStamp(
+        canvas,
+        windowRect,
+        captureDate,
+        dateStamp,
+        style: spec.dateStampStyle,
+      );
     }
 
     final picture = recorder.endRecording();
@@ -458,17 +399,19 @@ class LookRenderer {
     required ui.Image image,
     required ui.Image blurSmall,
     required ui.Image bloom,
+    required ui.Image mid,
+    required ui.Image wide,
+    required ui.Image noise,
     required ui.Image lut,
     required ui.Image leakImage,
     required LeakPlacement leak,
-    required ui.Image smear,
     required FaceHint? face,
     required bool redEye,
     required LookSpec spec,
     required bool flashFired,
     required double seed,
-    ui.Image? chroma,
-    double denoise = 0,
+    required double denoise,
+    required double noiseGain,
   }) async {
     final program = await _loadLookProgram();
     final shader = program.fragmentShader();
@@ -484,6 +427,7 @@ class LookRenderer {
       face: face,
       redEye: redEye,
       denoise: denoise,
+      noiseGain: noiseGain,
     );
     bindLookSamplers(
       shader,
@@ -492,16 +436,15 @@ class LookRenderer {
       bloom: bloom,
       lut: lut,
       leak: leakImage,
-      smear: smear,
-      chroma: chroma,
+      mid: mid,
+      wide: wide,
+      noise: noise,
     );
 
     final recorder = ui.PictureRecorder();
-    final canvas = ui.Canvas(recorder);
-    final paint = ui.Paint()..shader = shader;
-    canvas.drawRect(
+    ui.Canvas(recorder).drawRect(
       ui.Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
-      paint,
+      ui.Paint()..shader = shader,
     );
     final picture = recorder.endRecording();
     final result = picture.toImageSync(image.width, image.height);

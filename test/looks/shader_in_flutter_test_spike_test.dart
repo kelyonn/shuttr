@@ -40,7 +40,9 @@ void main() {
       bloom: source,
       lut: lut,
       leak: source,
-      smear: source,
+      mid: source,
+      wide: source,
+      noise: source,
     );
 
     final recorder = ui.PictureRecorder();

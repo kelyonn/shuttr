@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 /// The "develop" stage: evens out what different phones hand us before any
 /// look is applied, so a ₹10k phone and a flagship feed the look the same
-/// kind of image (docs/LOOK_RESEARCH.md §4).
+/// kind of image.
 ///
 /// Measured per shot on a small thumbnail, applied as one colour matrix
 /// during the crop pass (no extra full-resolution pass):
@@ -12,7 +12,12 @@ import 'dart:typed_data';
 /// - tint: correct only the green↔magenta axis of the neutral mid-tones.
 ///   Warm/cool is left alone: golden hour and tungsten are the scene.
 class DevelopCorrection {
-  const new({this.black = 0, this.white = 1, this.gains = const (1, 1, 1)});
+  const new({
+    this.black = 0,
+    this.white = 1,
+    this.gains = const (1, 1, 1),
+    this.brightness = 0.5,
+  });
 
   /// Measures [rgba] (a thumbnail, RGBA8888) and returns the correction.
   factory measure(Uint8List rgba, {double awbBias = 0}) {
@@ -86,7 +91,16 @@ class DevelopCorrection {
       gains = (gR, gG * k, gB);
     }
 
-    return DevelopCorrection(black: black, white: white, gains: gains);
+    var total = 0;
+    for (var v = 0; v < 256; v++) {
+      total += hist[v] * v;
+    }
+    return DevelopCorrection(
+      black: black,
+      white: white,
+      gains: gains,
+      brightness: total / n / 255,
+    );
   }
 
   static const identity = DevelopCorrection();
@@ -94,6 +108,10 @@ class DevelopCorrection {
   final double black;
   final double white;
   final (double, double, double) gains;
+
+  /// Average brightness of the frame (0-1). A dark one means a real camera
+  /// would have turned its ISO up, so its noise grows.
+  final double brightness;
 
   bool get isIdentity => black == 0 && white == 1 && gains == (1.0, 1.0, 1.0);
 

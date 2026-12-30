@@ -78,20 +78,7 @@ class CameraControllerNotifier extends AsyncNotifier<CameraControllerState> {
       (c) => c.lensDirection == lensDirection,
       orElse: () => _cameras.first,
     );
-    // `high` is only 720p on Android: the preview got stretched to fill the
-    // screen (soft, "blurry") and stills came out at ~1 MP. Photos ask for
-    // the 4K-class stream on the rear lens (~8 MP, enough for every look's
-    // 3–5 MP output); video is capped at 1080p (RULES.md rule 5).
-    final preset =
-        _video || description.lensDirection != CameraLensDirection.back
-        ? ResolutionPreset.veryHigh
-        : ResolutionPreset.ultraHigh;
-    final controller = CameraController(
-      description,
-      preset,
-      enableAudio: _audio,
-    );
-    await controller.initialize();
+    final controller = await _initialize(description);
     // Continuous autofocus/auto-exposure, set explicitly so a previous
     // session's state can never leave the focus locked.
     try {
@@ -117,6 +104,37 @@ class CameraControllerNotifier extends AsyncNotifier<CameraControllerState> {
       lensDirection: resolvedDirection,
       flashMode: resolvedFlash,
     );
+  }
+
+  /// Photos use the whole sensor on both lenses. The fixed sizes are 16:9
+  /// slices of it: 8 MP on the back, and 1080p (2 MP) selfies on the front,
+  /// where every look here is 4:3 or 3:2 at 5 to 6 MP. The smaller sizes are
+  /// only for phones that refuse the full one. Video stays at 1080p
+  /// (RULES.md rule 5).
+  Future<CameraController> _initialize(CameraDescription description) async {
+    final presets = _video
+        ? const [ResolutionPreset.veryHigh]
+        : const [
+            ResolutionPreset.max,
+            ResolutionPreset.ultraHigh,
+            ResolutionPreset.veryHigh,
+          ];
+    for (final preset in presets) {
+      final controller = CameraController(
+        description,
+        preset,
+        enableAudio: _audio,
+      );
+      try {
+        await controller.initialize();
+        return controller;
+      } on CameraException catch (error) {
+        await controller.dispose();
+        // A refused permission is not a size problem; don't ask again.
+        if (preset == presets.last || error.code.contains('Access')) rethrow;
+      }
+    }
+    throw StateError('unreachable');
   }
 
   /// Closes the current controller, taking it out of `state` first so the

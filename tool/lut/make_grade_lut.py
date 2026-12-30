@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Generate procedural colour-grade LUTs for every look.
+"""Generate procedural colour-grade LUTs for the video looks (photo looks:
+make_photo_luts.py).
 
 tool/lut/build_lut.py fits a LUT to real reference photos; until those
 exist (docs/LOOKS.md tuning process) each look gets a grade built here from
@@ -34,34 +35,11 @@ LUMA = np.array([0.2126, 0.7152, 0.0722])
 # Hue centres: red 0, orange/skin 25, yellow 55, green 120, cyan 180,
 # blue 225, magenta 300.
 GRADES = {
-    # 2000s CCD compact: slightly cool auto-WB, punchy, reds pushed, skin a
-    # touch pink, cyan-leaning shadows, hard-ish contrast.
-    "digi03": dict(gain=(1.02, 1.0, 0.96), gamma=(0.99, 0.98, 1.0), curve=0.15, sat=1.04,
+    # Digi '03's movie mode keeps the grade it was tuned with; the photo camera
+    # has its own (make_photo_luts.py).
+    "digi03_video": dict(gain=(1.02, 1.0, 0.96), gamma=(0.99, 0.98, 1.0), curve=0.15, sat=1.04,
                    hues=[(0, 35, 1.1, -3), (25, 25, 0.97, -3), (55, 30, 1.0, 0), (120, 45, 1.08, -8), (180, 35, 1.05, 4), (225, 45, 1.08, 0)],
                    shadow=(-0.01, 0.01, 0.02), high=(0.03, 0.02, -0.02)),
-    # Single-use film camera, cheap lab scan: warm, green-leaning shadows,
-    # warm-yellow highlights, saturated, moderate contrast.
-    "disposable": dict(gain=(1.03, 1.01, 0.97), gamma=(0.98, 0.96, 1.03), curve=0.3, sat=1.12,
-                       hues=[(120, 40, 0.9, 14), (55, 30, 1.3, 0), (5, 30, 1.35, 0), (25, 25, 1.2, 2), (300, 40, 1.1, 0)],
-                       shadow=(-0.01, 0.04, 0.03), high=(0.03, 0.02, -0.03)),
-    # Square instant print: real blacks, pink-cream highlights, green-teal
-    # shadows, pastel but not grey (docs/LOOK_RESEARCH.md 2.3).
-    "instant": dict(gain=(1.06, 1.0, 0.92), gamma=(1.0, 1.0, 1.0), curve=0.35, sat=1.1,
-                    hues=[(20, 30, 1.2, 0), (120, 45, 0.75, 14), (225, 45, 0.85, -12)],
-                    shadow=(-0.04, 0.06, 0.06), high=(0.09, 0.03, 0.02)),
-    # 35mm compact + consumer colour negative scan: warm flattering skin,
-    # slightly muted greens pulled toward yellow, gentle S-curve.
-    "point_and_shoot_35": dict(gain=(1.04, 1.0, 0.95), gamma=(0.97, 1.0, 1.03), curve=0.22, sat=1.08,
-                               hues=[(25, 30, 1.12, 0), (120, 45, 0.75, 12), (225, 45, 0.9, -8)],
-                               shadow=(0.0, 0.04, 0.07), high=(0.06, 0.02, -0.06)),
-    # Panchromatic 400-speed B&W: red-leaning response (skin lightens, sky
-    # darkens a touch), very slightly warm base.
-    "mono_400": dict(mono=(0.32, 0.54, 0.14), tone=(1.0, 0.995, 0.975), curve=0.45),
-    # Tungsten-balanced cine stock: cool cyan cast in daylight, teal shadows,
-    # orange highlights.
-    "cine_800": dict(gain=(0.92, 1.0, 1.1), gamma=(1.03, 1.0, 0.97), curve=0.32, sat=1.1,
-                     hues=[(0, 30, 1.2, 0), (25, 25, 1.12, 0), (160, 45, 1.15, 0), (215, 40, 1.2, 0)],
-                     shadow=(-0.03, 0.04, 0.08), high=(0.07, 0.03, -0.04)),
     # --- Video ---
     # VHS: warm-magenta tape colour, reds bloom, blues sink, lifted blacks.
     "vhs": dict(gain=(1.04, 0.98, 0.95), gamma=(0.98, 1.0, 1.04), curve=0.1, sat=1.05,

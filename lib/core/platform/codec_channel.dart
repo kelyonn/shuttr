@@ -36,6 +36,10 @@ abstract class CodecChannel {
   /// Whether the camera reports that its flash fired for the photo at
   /// [path] (EXIF `Flash` tag, bit 0). Null if the file has no such tag.
   Future<bool?> readFlashFired(String path);
+
+  /// Marks the photo at [path] as turned a further [degrees] clockwise (a
+  /// multiple of 90). Rewrites the EXIF orientation only, so it is lossless.
+  Future<void> turnPhoto(String path, int degrees);
 }
 
 /// Real implementation backed by the `shuttr/codec` platform channel.
@@ -92,5 +96,13 @@ class MethodChannelCodec implements CodecChannel {
   @override
   Future<bool?> readFlashFired(String path) {
     return _channel.invokeMethod<bool>('readFlashFired', {'path': path});
+  }
+
+  @override
+  Future<void> turnPhoto(String path, int degrees) {
+    return _channel.invokeMethod<void>('turnPhoto', {
+      'path': path,
+      'degrees': degrees,
+    });
   }
 }

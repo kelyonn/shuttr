@@ -2,7 +2,9 @@ package dev.shuttr.shuttr
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.ColorSpace
 import android.graphics.Matrix
+import android.os.Build
 import androidx.exifinterface.media.ExifInterface
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodCall
@@ -75,6 +77,26 @@ class CodecPlugin : FlutterPlugin, MethodCallHandler {
                     }
                 }
             }
+            "turnPhoto" -> {
+                val path = call.argument<String>("path")
+                val degrees = call.argument<Int>("degrees")
+                if (path == null || degrees == null) {
+                    result.error("bad_args", "path and degrees are required", null)
+                    return
+                }
+                scope.launch {
+                    try {
+                        // Only the orientation tag changes, never the pixels.
+                        ExifInterface(path).apply {
+                            rotate(degrees)
+                            saveAttributes()
+                        }
+                        result.postSuccess(null)
+                    } catch (e: Exception) {
+                        result.postError("turn_failed", e.message, null)
+                    }
+                }
+            }
             "readCaptureDate" -> {
                 val path = call.argument<String>("path")
                 if (path == null) {
@@ -122,7 +144,15 @@ class CodecPlugin : FlutterPlugin, MethodCallHandler {
             sampleSize *= 2
         }
 
-        val decodeOptions = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+        val decodeOptions = BitmapFactory.Options().apply {
+            inSampleSize = sampleSize
+            // Many phones save wide-gamut (Display P3) photos. The render
+            // pipeline works in sRGB, so convert while decoding; reading P3
+            // numbers as sRGB is what makes reds and skin look washed out.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                inPreferredColorSpace = ColorSpace.get(ColorSpace.Named.SRGB)
+            }
+        }
         var bitmap = BitmapFactory.decodeFile(path, decodeOptions)
             ?: throw IllegalStateException("BitmapFactory.decodeFile returned null for $path")
 

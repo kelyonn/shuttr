@@ -19,8 +19,8 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shuttr/core/platform/codec_channel.dart';
 import 'package:shuttr/features/looks/look_registry.dart';
-import 'package:shuttr/features/looks/specs/identity.dart';
 import 'package:shuttr/features/looks/render/look_renderer.dart';
+import 'package:shuttr/features/looks/specs/identity.dart';
 
 class _SceneCodec implements CodecChannel {
   Uint8List? lastRgba;
@@ -157,6 +157,9 @@ class _SceneCodec implements CodecChannel {
 
   @override
   Future<bool?> readFlashFired(String path) async => null;
+
+  @override
+  Future<void> turnPhoto(String path, int degrees) async {}
 }
 
 Future<void> _writePng(Uint8List rgba, int w, int h, String path) async {

@@ -12,15 +12,14 @@
 uniform vec2 uSize;
 uniform float uExposure;
 uniform float uContrast;
+uniform float uBlackLift;
+uniform float uHighlightClip;
 uniform float uLutStrength;
 uniform float uLutSize;
 uniform float uSaturation;
 uniform float uVignette;
 uniform float uViewfinder;  // 0 look preview, 1 tiny LCD, 2 optical window
 uniform float uHdrUndo;
-uniform float uShadowCrush;
-uniform float uHighlightBlow;
-uniform float uGrain;
 
 uniform sampler2D uImage;
 uniform sampler2D uLut;
@@ -89,35 +88,27 @@ void main() {
     uv = (floor(uv * cells) + 0.5) / cells;
   }
 
-  vec3 color = texture(uImage, uv).rgb;
-  color *= exp2(uExposure);
-  // Cheap de-HDR: no wide blur per frame, so approximate it with a per-pixel
-  // curve that sinks darks and pushes brights, like the full render does
-  // regionally.
+  // The same order as look.frag, minus everything that needs a blur: light
+  // first (exposure, vignette), then the camera's colour.
+  vec3 light = pow(max(texture(uImage, uv).rgb, vec3(0.0)), vec3(2.2));
   if (uHdrUndo > 0.0) {
-    float l = dot(color, vec3(0.2126, 0.7152, 0.0722));
-    color *= pow(clamp(l, 0.03, 1.0) / 0.45, uHdrUndo * 0.45);
+    float region = log2(dot(light, vec3(0.2126, 0.7152, 0.0722)) + 0.004);
+    light *= exp2(clamp(region + 2.3, -4.0, 1.6) * uHdrUndo * 0.4);
   }
-  color = (color - 0.5) * uContrast + 0.5;
-  color = (color - uShadowCrush) / max(1.0 - uShadowCrush - uHighlightBlow, 0.2);
+  light *= exp2(uExposure);
+  float corner = length((uv - 0.5) * uSize) / (0.5 * length(uSize));
+  light *= 1.0 - uVignette * pow(corner, 2.6);
 
-  vec3 graded = sampleLut(clamp(color, 0.0, 1.0));
-  color = mix(color, graded, uLutStrength);
-
-  float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
-  color = mix(vec3(luma), color, uSaturation);
-
-  if (uVignette > 0.0) {
-    vec2 center = vec2(0.5);
-    float dist = length((uv - center) * vec2(uSize.x / uSize.y, 1.0));
-    float v = smoothstep(0.9, 0.35, dist * (0.6 + uVignette));
-    color *= mix(1.0, v, uVignette);
+  vec3 color = (pow(light, vec3(1.0 / 2.2)) - 0.5) * uContrast + 0.5;
+  color = uBlackLift + max(color, vec3(0.0)) * (1.0 - uBlackLift);
+  if (uHighlightClip < 1.0) {
+    vec3 knee = vec3(uHighlightClip);
+    vec3 over = max(color - knee, vec3(0.0));
+    color = min(color, knee) + (1.0 - knee) * (1.0 - exp(-over / (1.0 - knee)));
   }
-
-  if (uGrain > 0.0) {
-    float n = fract(sin(dot(floor(fragCoord / 2.0), vec2(12.9898, 78.233))) * 43758.5453);
-    color += (n - 0.5) * uGrain;
-  }
+  color = clamp(color, 0.0, 1.0);
+  color = mix(color, sampleLut(color), uLutStrength);
+  color = mix(vec3(dot(color, vec3(0.2126, 0.7152, 0.0722))), color, uSaturation);
 
   if (uViewfinder > 0.5) {
     // Cheap LCD: backlit greyish blacks, washed contrast, 6-bit colour, and
