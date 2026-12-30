@@ -80,3 +80,13 @@
 [ 403.3] shot 17_settings_portrait
 [ 406.4] turned; screen rotation is 0
 [ 407.4] shot 17_settings_landscape
+[ 410.5] turned; screen rotation is 0
+[ 413.4] tap 'Back\n← BACK\nSETTINGS\nSHUTTR 1.0 · ALL LOCAL' 540 306
+[ 432.3] NOT FOUND ^VIDEO\b | on screen: ['Back\n← BACK\nSETTINGS\nSHUTTR 1.0 · ALL LO', '01 / EVERYDAY', 'DATE STAMP off\nDATE STAMP\nBurn the date ', 'MIRROR SELFIES off\nMIRROR SELFIES\nSave s', '02 / CHARACTER', 'ROLL MODE off\nROLL MODE\n27 exposures. No', 'HAPPY ACCIDENTS off\nHAPPY ACCIDENTS\nExpo', 'REAL VIEWFINDER off\nREAL VIEWFINDER\nLook', '03 / BODY', 'COLOUR\nBone', 'Bone', 'Chrome', 'Pastel', '04 / STORAGE']
+[ 449.1] NOT FOUND ^Lens | on screen: ['Back\n← BACK\nSETTINGS\nSHUTTR 1.0 · ALL LO', '01 / EVERYDAY', 'DATE STAMP off\nDATE STAMP\nBurn the date ', 'MIRROR SELFIES off\nMIRROR SELFIES\nSave s', '02 / CHARACTER', 'ROLL MODE off\nROLL MODE\n27 exposures. No', 'HAPPY ACCIDENTS off\nHAPPY ACCIDENTS\nExpo', 'REAL VIEWFINDER off\nREAL VIEWFINDER\nLook', '03 / BODY', 'COLOUR\nBone', 'Bone', 'Chrome', 'Pastel', '04 / STORAGE']
+[ 450.3] shot 19_front_portrait
+[ 453.4] turned; screen rotation is 0
+[ 454.4] shot 19_front_landscape
+[ 457.5] turned; screen rotation is 0
+[ 460.9] photos kept: 18
+[ 464.0] flutter errors: 0
