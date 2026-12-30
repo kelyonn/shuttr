@@ -152,9 +152,10 @@ def main():
     tap(r'^GOT IT')
     both('05_camera')
 
-    tap(r'^Open cameras|CHANGE CAMERA|^Cameras')
-    both('06_cameras')
-    tap(r'^Close cameras', tries=1, quiet=True)
+    # The first version kept its cameras behind a button.
+    if tap(r'^Open cameras', tries=1, quiet=True):
+        both('06_cameras')
+        tap(r'^Close cameras', tries=1, quiet=True)
 
     if shoot():
         shot('07_developing_portrait')
@@ -168,6 +169,18 @@ def main():
         tap(r'^KEEP', wait=6)
     turn(3)
 
+    # Auto-rotate off, phone on its side: the photo must still be upright.
+    sh('settings put system accelerometer_rotation 0')
+    turn()
+    shot('09_autorotate_off_screen')
+    if shoot():
+        time.sleep(12)
+        shot('09_autorotate_off_review')
+        tap(r'^KEEP', wait=6)
+    turn(3)
+    sh('settings put system accelerometer_rotation 1')
+    time.sleep(2)
+
     tap(r'^Gallery', wait=3)
     if tap(r'^IMPORT', wait=5):
         shot('10_picker')
@@ -180,11 +193,11 @@ def main():
         tap(r'^DEVELOP', wait=2)
         shot('11_importing')
         for _ in range(40):
-            if find(r'(?i)^(DONE|SEE|BACK TO|GO TO|OPEN)', tries=1):
+            if find(r'^VIEW GALLERY', tries=1):
                 break
             time.sleep(3)
         shot('12_imported')
-        tap(r'(?i)^(DONE|SEE|BACK TO|GO TO|OPEN)', wait=3)
+        tap(r'^VIEW GALLERY', wait=3)
     both('13_gallery')
     photo = find(r'\d+ (JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)$|Digi .*, \d+')
     if photo:
@@ -192,7 +205,7 @@ def main():
         sh(f'input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}')
         time.sleep(3)
         both('14_viewer')
-        if tap(r'^TRY ANOTHER|^Try another', wait=3):
+        if tap(r'^TRY ANOTHER CAMERA|^ANOTHER CAMERA', wait=3):
             both('15_another_camera')
             sh('input keyevent KEYCODE_BACK')
             time.sleep(1)
@@ -201,11 +214,11 @@ def main():
     tap(r'^SELECT', wait=2)
     shot('16_select_portrait')
     tap(r'^CANCEL')
-    tap(r'^Back|BACK', wait=2)
+    tap(r'^Back$|^← BACK', wait=2)
 
     tap(r'^SETTINGS|^Settings', wait=3)
     both('17_settings')
-    tap(r'^Back|BACK', wait=2)
+    tap(r'^Back$|^← BACK', wait=2)
 
     if tap(r'^VIDEO', wait=3):
         tap(r'(?i)while using the app', tries=2, quiet=True, wait=3)
