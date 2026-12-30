@@ -363,7 +363,7 @@ def main():
                 turn()
             if tap(r'^REC', wait=5):
                 shot(f'18_video_recording_{way}')
-                tap(r'^STOP|^REC', wait=2)
+                tap(r'^STOP', wait=2)
                 for _ in range(40):
                     if find(r'^BACK TO CAMERA', tries=1):
                         break
