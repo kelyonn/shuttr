@@ -55,3 +55,28 @@
 [ 287.4] turned; screen rotation is 0
 [ 288.3] shot 11_import_landscape
 [ 291.4] turned; screen rotation is 0
+[ 294.3] tap 'DEVELOP 6' 540 2263
+[ 297.2] shot 11_importing
+[ 320.9] shot 12_imported
+[ 323.6] tap 'VIEW GALLERY' 540 962
+[ 329.0] shot 13_gallery_portrait
+[ 332.1] turned; screen rotation is 0
+[ 334.4] shot 13_gallery_landscape
+[ 337.5] turned; screen rotation is 0
+[ 347.9] shot 14_viewer_portrait
+[ 351.1] turned; screen rotation is 0
+[ 356.0] shot 14_viewer_landscape
+[ 359.2] turned; screen rotation is 0
+[ 361.7] tap 'TRY ANOTHER CAMERA' 540 2263
+[ 368.0] shot 15_another_camera_portrait
+[ 371.1] turned; screen rotation is 0
+[ 374.9] shot 15_another_camera_landscape
+[ 378.1] turned; screen rotation is 0
+[ 384.0] tap 'SELECT' 540 2263
+[ 388.0] shot 16_select_portrait
+[ 390.9] tap 'CANCEL' 135 2263
+[ 394.9] tap 'Back\n← BACK' 540 212
+[ 399.3] tap 'SETTINGS\nSETTINGS' 972 2274
+[ 403.3] shot 17_settings_portrait
+[ 406.4] turned; screen rotation is 0
+[ 407.4] shot 17_settings_landscape
