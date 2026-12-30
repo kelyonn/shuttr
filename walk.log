@@ -77,3 +77,30 @@
 [ 512.7] shot 13_gallery_portrait
 [ 516.8] turned; screen rotation is 270
 [ 519.8] shot 13_gallery_landscape
+[ 523.9] turned; screen rotation is 0
+[ 534.1] shot 14_viewer_portrait
+[ 538.1] turned; screen rotation is 270
+[ 541.1] shot 14_viewer_landscape
+[ 545.3] turned; screen rotation is 0
+[ 548.0] tap 'ANOTHER CAMERA' 540 2263
+[ 554.0] shot 15_another_camera_portrait
+[ 558.1] turned; screen rotation is 270
+[ 559.9] shot 15_another_camera_landscape
+[ 564.0] turned; screen rotation is 0
+[ 570.1] tap 'SELECT' 540 2263
+[ 575.2] shot 16_select_portrait
+[ 578.4] tap 'CANCEL' 135 2263
+[ 587.0] tap 'Settings' 900 2274
+[ 592.1] shot 17_settings_portrait
+[ 596.2] turned; screen rotation is 270
+[ 597.4] shot 17_settings_landscape
+[ 601.5] turned; screen rotation is 0
+[ 606.6] tap 'Disposable' 324 1888
+[ 611.6] shot 20_disposable_portrait
+[ 615.9] turned; screen rotation is 0
+[ 618.1] shot 20_disposable_landscape
+[ 622.3] turned; screen rotation is 0
+[ 625.3] tap 'SHOOT' 540 2093
+[ 630.1] tap 'SHOOT' 540 2093
+[ 635.1] 19 photos kept (wanted 19), 0 waiting, 19 in the phone gallery, after 3 s
+[ 638.0] tap 'Gallery, 19 photos' 126 2093
