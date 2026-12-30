@@ -154,6 +154,12 @@ class CameraControllerNotifier extends AsyncNotifier<CameraControllerState> {
     );
   }
 
+  /// Closes the camera and opens it again as it was.
+  Future<void> restart() => _serial(() async {
+    if (_paused) return;
+    await _reopen();
+  });
+
   Future<void> switchLens() => _serial(() async {
     if (_cameras.length < 2 || _paused) return;
     final next = _lens == CameraLensDirection.back

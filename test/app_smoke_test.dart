@@ -21,7 +21,9 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockStreamHandler(
           const EventChannel('shuttr/turn'),
-          MockStreamHandler.inline(onListen: (_, events) => events.success(0)),
+          MockStreamHandler.inline(
+            onListen: (_, events) => events.success([0, 0]),
+          ),
         );
     SharedPreferences.setMockInitialValues({'onboarded': true});
   });

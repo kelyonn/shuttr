@@ -110,7 +110,7 @@ def rotation():
 def turn(times=1):
     for _ in range(times):
         adb('emu', 'rotate')
-    time.sleep(3)
+    time.sleep(4)
     log('turned; screen rotation is', rotation())
 
 

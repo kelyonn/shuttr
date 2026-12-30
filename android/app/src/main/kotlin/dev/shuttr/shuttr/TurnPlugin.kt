@@ -2,6 +2,7 @@ package dev.shuttr.shuttr
 
 import android.app.Activity
 import android.content.Context
+import android.content.res.Configuration
 import android.hardware.display.DisplayManager
 import android.os.Handler
 import android.os.Looper
@@ -15,7 +16,8 @@ import kotlin.math.abs
 /// How far the phone is turned that the screen has not followed, in quarter
 /// turns counter-clockwise. 0 almost always; 1 or -1 when auto-rotate is off
 /// (or the screen is locked upright) and the phone is held sideways. The
-/// camera uses it to save that photo the right way up and to turn the labels.
+/// camera uses it to save that photo the right way up and to turn its icons.
+/// Sent with which way up the app itself is drawn.
 class TurnPlugin :
     FlutterPlugin,
     ActivityAware,
@@ -31,7 +33,7 @@ class TurnPlugin :
 
     /// The phone's own nearest quarter turn, counter-clockwise from upright.
     private var held = 0
-    private var sent: Int? = null
+    private var sent: List<Int>? = null
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
@@ -76,20 +78,27 @@ class TurnPlugin :
     /// a moment later, and until it has there is nothing to report.
     private fun settle() {
         main.removeCallbacks(report)
+        looks = 5
         main.postDelayed(report, 450)
     }
+
+    /// How many more times to look after the last sign of a turn.
+    private var looks = 0
 
     private val report = object : Runnable {
         override fun run() {
             val left = (held - shown() + 4) % 4
             val turn = if (left == 3) -1 else left
-            if (turn != sent) {
-                sent = turn
-                sink?.success(turn)
+            val now = listOf(turn, screen())
+            if (now != sent) {
+                sent = now
+                sink?.success(now)
             }
             // A slow phone can turn its screen long after the sensor says so,
-            // and not every phone says when it has. Look again until they agree.
-            if (turn != 0) main.postDelayed(this, 600)
+            // and not every phone says when it has. Look a few more times, and
+            // for as long as the two disagree.
+            looks--
+            if (turn != 0 || looks > 0) main.postDelayed(this, 600)
         }
     }
 
@@ -97,6 +106,16 @@ class TurnPlugin :
     /// display can stay one turn behind; the activity's does not.
     @Suppress("DEPRECATION")
     private fun shown(): Int = activity?.windowManager?.defaultDisplay?.rotation ?: held
+
+    /// Which way up the app is drawn, as the index of Flutter's
+    /// DeviceOrientation: portrait up, landscape left, portrait down,
+    /// landscape right.
+    private fun screen(): Int {
+        val sideways = activity?.resources?.configuration?.orientation ==
+            Configuration.ORIENTATION_LANDSCAPE
+        val far = shown() >= 2
+        return if (sideways) (if (far) 3 else 1) else (if (far) 2 else 0)
+    }
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
         activity = binding.activity

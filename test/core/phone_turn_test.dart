@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shuttr/core/platform/phone_turn.dart';
 
@@ -17,5 +19,22 @@ void main() {
   test('the front camera looks the other way', () {
     expect(photoTurnDegrees(1, front: true), 90);
     expect(photoTurnDegrees(-1, front: true), 270);
+  });
+
+  test('reads what the phone sends', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockStreamHandler(
+          const EventChannel('shuttr/turn'),
+          MockStreamHandler.inline(
+            onListen: (_, events) => events.success([-1, 0]),
+          ),
+        );
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    container.listen(phoneTurnProvider, (_, _) {});
+    final turns = await container.read(phoneTurnProvider.future);
+    expect(turns.unfollowed, -1);
+    expect(turns.screen, DeviceOrientation.portraitUp);
   });
 }

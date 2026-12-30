@@ -151,6 +151,22 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     }
   }
 
+  /// The camera reads which way up the screen is as it turns, and on a slow
+  /// phone it can read too early and draw the picture one turn behind. When
+  /// the screen has settled and the camera still disagrees, start it afresh,
+  /// once for each turn.
+  void _straighten() {
+    final screen = ref.read(phoneTurnProvider).value?.screen;
+    final value = ref.read(cameraControllerProvider).value?.controller.value;
+    if (screen == null || value == null) return;
+    if (_straightened || _recording || _busy) return;
+    if (value.deviceOrientation == screen) return;
+    _straightened = true;
+    unawaited(ref.read(cameraControllerProvider.notifier).restart());
+  }
+
+  bool _straightened = false;
+
   Timer? _leaving;
 
   /// Hands the camera back to the phone.
@@ -256,13 +272,19 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
 
     _recTimer?.cancel();
     unawaited(freeScreen());
-    setState(() => _recording = false);
+    // Busy until the clip is on disk: nothing may touch the camera before.
+    setState(() {
+      _recording = false;
+      _busy = true;
+    });
     final XFile file;
     try {
       file = await controller.stopVideoRecording();
     } on Object {
       _snack("That clip couldn't be saved.");
       return;
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
     unawaited(HapticFeedback.mediumImpact());
     if (!mounted) return;
@@ -310,7 +332,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         mirror: isFront && settings.mirrorFrontPhotos,
         happyAccidents: settings.happyAccidents,
         turnDegrees: photoTurnDegrees(
-          ref.read(phoneTurnProvider).value ?? 0,
+          ref.read(phoneTurnProvider).value?.unfollowed ?? 0,
           front: isFront,
         ),
         dateStampOverride: settings.dateStampOverride,
@@ -354,6 +376,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
           _busy = false;
           _countdown = null;
         });
+        // The phone may have been turned on the review page.
+        _straighten();
       }
     }
   }
@@ -388,6 +412,13 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
   @override
   Widget build(BuildContext context) {
     final cameraState = ref.watch(cameraControllerProvider);
+    ref.listen(phoneTurnProvider.select((turns) => turns.value?.screen), (
+      _,
+      _,
+    ) {
+      _straightened = false;
+      _straighten();
+    });
     final settings = ref.watch(settingsProvider);
     final rollCount = ref.watch(rollCountProvider).value ?? 0;
     final latestPhoto = ref.watch(latestPhotoProvider).value;
@@ -571,7 +602,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     );
 
     // Auto-rotate off and the phone on its side: turn the labels instead.
-    final turn = ref.watch(phoneTurnProvider).value ?? 0;
+    final turn = ref.watch(phoneTurnProvider).value?.unfollowed ?? 0;
 
     return PhoneTurn(
       quarterTurns: turn,
