@@ -13,7 +13,7 @@ INFO         |      Ok: Hardware GPU compatibility checks are not required
 INFO         |   Checking: hasSufficientSystem
 INFO         |      Ok: System requirements to run avd: `walk` are met
 WARNING      | Feature QuickbootFileBacked is disabled due to stability issues, if you really want that, the environment variable ANDROID_EMU_FORCE_QUICKBOOT_FILE_BACKED need to set to 1
-INFO         | Storing crashdata in: /tmp/android-runner/emu-crash-37.3.10.db, detection is enabled for process: 4466
+INFO         | Storing crashdata in: /tmp/android-runner/emu-crash-37.3.10.db, detection is enabled for process: 4393
 INFO         | Initializing gfxstream backend
 INFO         | startOpenglesRendererImpl: gpu info
 INFO         | 
@@ -120,7 +120,7 @@ INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0
 INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
 INFO         | Graphics Device Extensions N/A
 INFO         | Disabling sparse binding feature support
-INFO         | Sending adb public key [QAAAAGUGSniTxCXED9D0j4WqGCfupvLOu+YRd/OiaxYXqKLQ28QVpaCcohASrQw13GtZqSIwbde6HTk4nk4bd4I8uQqulllW24lOlRQo59Pr5zk+UsjL4YRCL00PaHnZv9DDWorsrX1EUuYE5iTtRpYIWVacT9EYPkDixLHktRKCxMYSkvdc1eV6El2SFFcwyYoSaCwyWrvdO7VY1MDPxR2WZJ/iLqmstdoavcD4pKuA9fw9VHL3+d4crsYuwe2GQyn7UtZe5L8ph6BkbASTIKkvdcf0ARMax0sgalQy19YgzqltbCJio2WHiDwuPRKwiRMc09Gt6qMGTTJsVcFuQXwmTGs2uWDG6Ief5zi+nRbhwfYZj0IoDyXn7pzNfVpwI8uK6qzFQwdIPRW0lHhd8e6xz7mVj2BYNuz+0ZKrn3/1OgrOBtJ4+STIa8mavhJqBOH1WPr8lv0AhAgpq5phyQU0SXOT9/0k/6vh7VN5fFv4Spcj8TXRe0gtIIPOH0kS5ztfXPBG72DT3ZMHveHsRVO5noDYkh9NvO+e+RjJqpt7GUik12833m+JGoxI7N39+UF2yJbja61Ri/JHoyEWKsnqnPQrrxfH/XwDHcXH6Y+CjqllgqxRAUsZDepJRt3nqQyub8Q1CsbOKz+OEtoDY9olnnoh5b7Y920vARoMq+Fc7HGshAFqOQEAAQA= runner@unknown]
+INFO         | Sending adb public key [QAAAABO4xE/lLSTaZbHsaqJnDksdq0NYJSkFucZAnXeUImDei/0jQEFHTnHxdu1MEygwns37HfEdpLl0pMaaXYVkUor86hOVZRRdUdOn9wkqgHD26nmPySQ/z+41mQNhMUFv803ktXnz0T67iyMuw7YV9PdyRgsvfCnsDn6h+mNZFRR163k4a4vono7KyhsCfIfe4YknS29ouRGhOvZQiRc2u2hsuUwK7zpYOYf1dvfA+9RhFzYLHAfjhfZ1aag4Yh9O4EYOeWNYOKrw74Rsqj6R1mZw2SXQ9lCKTthOehbnbG+ib6ewKcS0KoEwfkcSqQQ/zwWGdIEp6GyCpzcmiP/N7vLrcr2jdof2bEdK0NkUYsoUyYxwdZrgiobpgYq27s+acOhmsoEEw+IjqEGSBTm/GirQNbI71c5Df2MnTJJjPqHREf4H2pxg4XUOBq44dpC4OcOyJWY4g1WO5nWN+RNpgKP85+8b+ftxr/g7sHhKpnyOHvYXZ8Fyd44jbOBlWPhGa7Ln5z5lIM2iAi55pLqJAG+OvAjaMPegAcaWfL+KObuYku2kyG9NAhfYKDMRwJgPtJ8tc15oiTfZ/RC3EQS9ZHaodiStJDhbMlVsjjkLuhgJzUqofI7bmgUuif/FmGkXOQbw94z1zNfBKFcVoXf480XKuVP8MdXeddJMp36llzdNBg9EGAEAAQA= runner@unknown]
 INFO         | Userspace boot properties:
 INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
 INFO         |   androidboot.dalvik.vm.heapsize=576m
@@ -132,7 +132,7 @@ INFO         |   androidboot.hardware.vulkan=ranchu
 INFO         |   androidboot.logcat=*:V
 INFO         |   androidboot.opengles.version=196608
 INFO         |   androidboot.qemu=1
-INFO         |   androidboot.qemu.adb.pubkey=QAAAAGUGSniTxCXED9D0j4WqGCfupvLOu+YRd/OiaxYXqKLQ28QVpaCcohASrQw13GtZqSIwbde6HTk4nk4bd4I8uQqulllW24lOlRQo59Pr5zk+UsjL4YRCL00PaHnZv9DDWorsrX1EUuYE5iTtRpYIWVacT9EYPkDixLHktRKCxMYSkvdc1eV6El2SFFcwyYoSaCwyWrvdO7VY1MDPxR2WZJ/iLqmstdoavcD4pKuA9fw9VHL3+d4crsYuwe2GQyn7UtZe5L8ph6BkbASTIKkvdcf0ARMax0sgalQy19YgzqltbCJio2WHiDwuPRKwiRMc09Gt6qMGTTJsVcFuQXwmTGs2uWDG6Ief5zi+nRbhwfYZj0IoDyXn7pzNfVpwI8uK6qzFQwdIPRW0lHhd8e6xz7mVj2BYNuz+0ZKrn3/1OgrOBtJ4+STIa8mavhJqBOH1WPr8lv0AhAgpq5phyQU0SXOT9/0k/6vh7VN5fFv4Spcj8TXRe0gtIIPOH0kS5ztfXPBG72DT3ZMHveHsRVO5noDYkh9NvO+e+RjJqpt7GUik12833m+JGoxI7N39+UF2yJbja61Ri/JHoyEWKsnqnPQrrxfH/XwDHcXH6Y+CjqllgqxRAUsZDepJRt3nqQyub8Q1CsbOKz+OEtoDY9olnnoh5b7Y920vARoMq+Fc7HGshAFqOQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.adb.pubkey=QAAAABO4xE/lLSTaZbHsaqJnDksdq0NYJSkFucZAnXeUImDei/0jQEFHTnHxdu1MEygwns37HfEdpLl0pMaaXYVkUor86hOVZRRdUdOn9wkqgHD26nmPySQ/z+41mQNhMUFv803ktXnz0T67iyMuw7YV9PdyRgsvfCnsDn6h+mNZFRR163k4a4vono7KyhsCfIfe4YknS29ouRGhOvZQiRc2u2hsuUwK7zpYOYf1dvfA+9RhFzYLHAfjhfZ1aag4Yh9O4EYOeWNYOKrw74Rsqj6R1mZw2SXQ9lCKTthOehbnbG+ib6ewKcS0KoEwfkcSqQQ/zwWGdIEp6GyCpzcmiP/N7vLrcr2jdof2bEdK0NkUYsoUyYxwdZrgiobpgYq27s+acOhmsoEEw+IjqEGSBTm/GirQNbI71c5Df2MnTJJjPqHREf4H2pxg4XUOBq44dpC4OcOyJWY4g1WO5nWN+RNpgKP85+8b+ftxr/g7sHhKpnyOHvYXZ8Fyd44jbOBlWPhGa7Ln5z5lIM2iAi55pLqJAG+OvAjaMPegAcaWfL+KObuYku2kyG9NAhfYKDMRwJgPtJ8tc15oiTfZ/RC3EQS9ZHaodiStJDhbMlVsjjkLuhgJzUqofI7bmgUuif/FmGkXOQbw94z1zNfBKFcVoXf480XKuVP8MdXeddJMp36llzdNBg9EGAEAAQA= runner@unknown
 INFO         |   androidboot.qemu.avd_name=walk
 INFO         |   androidboot.qemu.camera_hq_edge_processing=0
 INFO         |   androidboot.qemu.camera_protocol_ver=1
@@ -151,15 +151,15 @@ INFO         |   androidboot.vbmeta.digest=7466b5c28e6a3e1427b22ed2c317c6c706629
 INFO         |   androidboot.vbmeta.hash_alg=sha256
 INFO         |   androidboot.vbmeta.size=6848
 INFO         |   androidboot.veritymode=enforcing
-WARNING: cannnot unmap ptr 0x7f4354201000 as it is in the protected range from 0x7f4254200000 to 0x7f4354400000
+WARNING: cannnot unmap ptr 0x7f0b92001000 as it is in the protected range from 0x7f0a92000000 to 0x7f0b92200000
 pc_memory_init: above 4g size: 40000000
 INFO         | Monitoring duration of emulator setup.
 WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
 INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
-INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/4466/jwks/fd49bfdd-45df-4bbf-a624-140a72e74290/active.jwk
-INFO         | Scanning /run/user/1001/avd/running/4466/jwks/fd49bfdd-45df-4bbf-a624-140a72e74290 for jwk keys.
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/4393/jwks/6590f54f-581a-4ce3-b2ab-b84da1b143cf/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/4393/jwks/6590f54f-581a-4ce3-b2ab-b84da1b143cf for jwk keys.
 INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
-INFO         | Advertising in: /run/user/1001/avd/running/pid_4466.ini
+INFO         | Advertising in: /run/user/1001/avd/running/pid_4393.ini
 INFO         | Successfully initialized netsim WiFi
 INFO         | Activated packet streamer for uwb emulation
 INFO         | Activated packet streamer for bluetooth emulation
@@ -172,33 +172,5 @@ INFO         | Initializing a scene with mode: mesh3d, argument: Toren1BD.obj
 USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
-INFO         | Boot completed in 69205 ms
+INFO         | Boot completed in 57762 ms
 INFO         | Increasing screen off timeout, logcat buffer size to 2M.
-INFO         | Created VkInstance:0x561f9ab8e000 for application:'' engine:''.
-INFO         | Destroyed VkInstance:0x561f9ab8e000 for application:'' engine:''.
-ERROR        | bad color buffer handle 667
-INFO         | Initialized camera with name: environment
-INFO         | VER: Using Vulkan device: llvmpipe (LLVM 21.1.8, 256 bits), driver name: llvmpipe, driver version: 109056099
-INFO         | createView
-INFO         | removeView: view=0x561f99d90790
-INFO         | Initialized camera with name: environment
-INFO         | createView
-/buildbot/src/googleplex-android/emu-37-3-release/hardware/google/gfxstream/host/gl/glestranslator/gles_v2/gles_v30_imp.cpp:glWaitSync:552 error 0x501
-INFO         | removeView: view=0x561f884206e0
-INFO         | Initialized camera with name: environment
-INFO         | createView
-INFO         | removeView: view=0x561f9e88eb00
-INFO         | Initialized camera with name: environment
-INFO         | createView
-dlopen "libcuda.so" failed!
-dlopen "libcuda.so" failed!
-dlopen "libcuda.so" failed!
-Failed to call cuInit, cannot use nvidia cuvid decoder for h264 stream
-[h264 @ 0x561fa3facd00] no frame!
-[h264 @ 0x561fa3facd00] no frame!
-[h264 @ 0x561fc9d44880] no frame!
-[h264 @ 0x561fc9d44880] no frame!
-INFO         | Wait for emulator (pid 4466) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
-
-USER_INFO    | Snapshots have been disabled by the user, save request is ignored.
-INFO         | Saving snapshot 'default_boot' took 0 ms
