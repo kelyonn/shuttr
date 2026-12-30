@@ -1,114 +1,13 @@
-[  25.1] shot 01_welcome_portrait
-[  28.2] turned; screen rotation is 270
-[  28.8] shot 01_welcome_landscape
-[  31.8] turned; screen rotation is 0
-[  34.2] tap 'NEXT' 540 2263
-[  36.0] shot 02_how_portrait
-[  39.0] turned; screen rotation is 270
-[  39.5] shot 02_how_landscape
-[  42.5] turned; screen rotation is 0
-[  44.7] tap 'NEXT' 540 2263
-[  46.5] shot 03_access_portrait
-[  49.5] turned; screen rotation is 270
-[  49.8] shot 03_access_landscape
-[  52.9] turned; screen rotation is 0
-[  55.1] tap 'ALLOW ACCESS' 720 2263
-[  60.3] tap 'While using the app' 540 1225
-[  74.5] shot 04_tips_portrait
-[  77.7] turned; screen rotation is 270
-[  79.9] shot 04_tips_landscape
-[  83.1] turned; screen rotation is 0
-[  86.3] tap 'GOT IT' 540 1604
-[  90.4] shot 05_camera_portrait
-[  93.6] turned; screen rotation is 270
-[  96.2] shot 05_camera_landscape
-[  99.3] turned; screen rotation is 0
-[ 106.4] tap 'SHOOT' 540 2093
-[ 109.6] shot 07_developing_portrait
-[ 125.9] shot 08_review_portrait
-[ 129.0] turned; screen rotation is 270
-[ 131.6] shot 08_review_landscape
-[ 134.7] turned; screen rotation is 0
-[ 137.6] tap 'KEEP' 810 2263
-[ 146.8] turned; screen rotation is 270
-[ 149.8] tap 'SHOOT' 1840 783
-[ 167.0] shot 09_review_shot_sideways
-[ 169.9] tap 'KEEP' 2056 943
-[ 179.1] turned; screen rotation is 0
-[ 182.4] turned; screen rotation is 0
-[ 185.5] shot 09_autorotate_off_screen
-[ 188.3] tap 'SHOOT' 540 2093
-[ 205.3] shot 09_autorotate_off_review
-[ 208.1] tap 'KEEP' 810 2263
-[ 217.3] turned; screen rotation is 0
-[ 222.0] tap 'Gallery, 3 photos' 126 2093
-[ 227.6] tap 'IMPORT' 180 2263
-[ 233.4] shot 10_picker
-[ 241.3] tap 'Add (6)' 922 2242
-[ 247.8] shot 11_import_portrait
-[ 251.0] turned; screen rotation is 270
-[ 252.7] shot 11_import_landscape
-[ 255.8] turned; screen rotation is 0
-[ 258.9] tap 'DEVELOP 6\nDEVELOP 6' 540 2263
-[ 261.6] shot 11_importing
-[ 279.9] shot 12_imported
-[ 283.1] tap 'VIEW GALLERY\nVIEW GALLERY' 540 2263
-[ 288.5] shot 13_gallery_portrait
-[ 291.6] turned; screen rotation is 270
-[ 293.8] shot 13_gallery_landscape
-[ 297.0] turned; screen rotation is 0
-[ 305.9] shot 14_viewer_portrait
-[ 309.1] turned; screen rotation is 270
-[ 313.6] shot 14_viewer_landscape
-[ 316.8] turned; screen rotation is 0
-[ 319.8] tap 'ANOTHER CAMERA' 540 2263
-[ 325.2] shot 15_another_camera_portrait
-[ 328.3] turned; screen rotation is 270
-[ 330.7] shot 15_another_camera_landscape
-[ 333.8] turned; screen rotation is 0
-[ 340.1] tap 'SELECT' 540 2263
-[ 345.0] shot 16_select_portrait
-[ 348.0] tap 'CANCEL' 135 2263
-[ 354.5] tap 'Settings' 900 2274
-[ 358.6] shot 17_settings_portrait
-[ 361.7] turned; screen rotation is 270
-[ 362.5] shot 17_settings_landscape
-[ 365.7] turned; screen rotation is 0
-[ 370.6] tap 'Disposable' 324 1894
-[ 375.8] shot 20_disposable_portrait
-[ 379.0] turned; screen rotation is 270
-[ 382.1] shot 20_disposable_landscape
-[ 385.3] turned; screen rotation is 0
-[ 388.6] tap 'SHOOT' 540 2093
-[ 407.7] shot 20_disposable_review
-[ 410.8] tap 'Instant' 540 2068
-[ 425.6] shot 21_same_shot_instant_portrait
-[ 428.8] turned; screen rotation is 270
-[ 430.8] shot 21_same_shot_instant_landscape
-[ 433.9] turned; screen rotation is 0
-[ 437.0] tap 'KEEP' 810 2263
-[ 445.9] tap "Digi '03" 108 1894
-[ 451.5] tap 'Lens REAR, tap to switch' 954 2093
-[ 457.5] shot 19_front_portrait
-[ 460.7] turned; screen rotation is 270
-[ 462.0] shot 19_front_landscape
-[ 465.1] turned; screen rotation is 0
-[ 468.2] tap 'SHOOT' 540 2093
-[ 483.6] shot 19_front_review
-[ 501.5] NOT FOUND ^KEEP | on screen: ['SHUTTR', 'NO.012', 'FRONT', "About Digi '03", 'PHOTO', 'VIDEO', "Digi '03, selected", 'Disposable', 'Instant', 'Point & Shoot 35', 'Cine 800T', 'Gallery, 10 photos', 'SHOOT', 'Lens FRONT, tap to switch']
-[ 504.2] tap 'Lens FRONT, tap to switch' 954 2093
-[ 512.0] tap 'VIDEO' 960 1733
-[ 517.5] tap 'While using the app' 540 1194
-[ 525.2] shot 18_video_portrait
-[ 528.3] turned; screen rotation is 270
-[ 530.0] shot 18_video_landscape
-[ 533.2] turned; screen rotation is 0
-[ 536.2] tap 'REC' 540 2093
-[ 543.7] shot 18_video_recording
-[ 548.0] tap 'STOP' 540 2093
-[ 568.6] shot 18_video_review_portrait
-[ 571.8] turned; screen rotation is 270
-[ 574.5] shot 18_video_review_landscape
-[ 577.7] turned; screen rotation is 0
-[ 581.2] photos kept: 20
-[ 585.1] flutter errors: 0
+[  33.6] shot 01_welcome_portrait
+[  36.8] turned; screen rotation is 270
+[  37.5] shot 01_welcome_landscape
+[  40.6] turned; screen rotation is 0
+[  43.6] tap 'NEXT' 540 2263
+[  45.7] shot 02_how_portrait
+[  48.8] turned; screen rotation is 270
+[  49.5] shot 02_how_landscape
+[  52.6] turned; screen rotation is 0
+[  55.3] tap 'NEXT' 540 2263
+[  57.4] shot 03_access_portrait
+[  60.5] turned; screen rotation is 270
+[  61.1] shot 03_access_landscape
