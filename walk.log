@@ -1,86 +1,17 @@
-[  34.0] shot 01_welcome_portrait
-[  37.1] turned; screen rotation is 270
-[  37.8] shot 01_welcome_landscape
-[  41.0] turned; screen rotation is 0
-[  44.2] tap 'NEXT' 540 2263
-[  46.5] shot 02_how_portrait
-[  49.7] turned; screen rotation is 270
-[  50.8] shot 02_how_landscape
-[  53.9] turned; screen rotation is 0
-[  56.5] tap 'NEXT' 540 2263
-[  58.5] shot 03_access_portrait
-[  61.6] turned; screen rotation is 270
-[  62.1] shot 03_access_landscape
-[  65.1] turned; screen rotation is 0
-[  67.6] tap 'ALLOW ACCESS' 720 2263
-[  73.1] tap 'While using the app' 540 1225
-[  90.1] shot 04_tips_portrait
-[  93.3] turned; screen rotation is 270
-[  95.8] shot 04_tips_landscape
-[  99.3] turned; screen rotation is 0
-[ 103.0] tap 'GOT IT' 540 1604
-[ 107.4] shot 05_camera_portrait
-[ 110.6] turned; screen rotation is 270
-[ 114.4] shot 05_camera_landscape
-[ 118.0] turned; screen rotation is 0
-[ 128.3] tap 'SHOOT' 540 2093
-[ 133.5] shot 07_developing_portrait
-[ 152.0] shot 08_review_portrait
-[ 155.2] turned; screen rotation is 270
-[ 160.4] shot 08_review_landscape
-[ 163.7] turned; screen rotation is 0
-[ 167.2] tap 'KEEP' 810 2263
-[ 176.8] turned; screen rotation is 270
-[ 180.7] tap 'SHOOT' 1840 783
-[ 200.6] shot 09_review_shot_sideways
-[ 204.7] tap 'KEEP' 2056 943
-[ 213.8] turned; screen rotation is 0
-[ 217.2] turned; screen rotation is 0
-[ 221.7] shot 09_autorotate_off_screen
-[ 225.2] tap 'SHOOT' 540 2093
-[ 243.8] shot 09_autorotate_off_review
-[ 247.1] tap 'KEEP' 810 2263
-[ 256.1] turned; screen rotation is 0
-[ 261.2] tap 'Gallery, 3 photos' 126 2093
-[ 267.3] tap 'IMPORT' 180 2263
-[ 273.3] shot 10_picker
-[ 281.5] tap 'Add (6)' 922 2242
-[ 288.7] shot 11_import_portrait
-[ 292.0] turned; screen rotation is 270
-[ 295.0] shot 11_import_landscape
-[ 298.4] turned; screen rotation is 0
-[ 301.6] tap 'DEVELOP 6\nDEVELOP 6' 540 2263
-[ 304.6] shot 11_importing
-[ 331.4] shot 12_imported
-[ 334.8] tap 'VIEW GALLERY\nVIEW GALLERY' 540 2263
-[ 341.9] shot 13_gallery_portrait
-[ 345.2] turned; screen rotation is 270
-[ 348.4] shot 13_gallery_landscape
-[ 351.5] turned; screen rotation is 0
-[ 362.3] shot 14_viewer_portrait
-[ 365.5] turned; screen rotation is 270
-[ 371.2] shot 14_viewer_landscape
-[ 374.5] turned; screen rotation is 0
-[ 378.1] tap 'ANOTHER CAMERA' 540 2263
-[ 384.3] shot 15_another_camera_portrait
-[ 387.5] turned; screen rotation is 270
-[ 390.3] shot 15_another_camera_landscape
-[ 393.5] turned; screen rotation is 0
-[ 400.4] tap 'SELECT' 540 2263
-[ 405.7] shot 16_select_portrait
-[ 409.3] tap 'CANCEL' 135 2263
-[ 413.8] tap 'Back\n← BACK' 540 212
-[ 418.8] tap 'Settings' 900 2274
-[ 423.1] shot 17_settings_portrait
-[ 426.2] turned; screen rotation is 270
-[ 427.8] shot 17_settings_landscape
-[ 431.1] turned; screen rotation is 0
-[ 434.1] tap 'Back\n← BACK\nSETTINGS\nSHUTTR 1.0 · ALL LOCAL' 540 306
-[ 453.7] NOT FOUND ^VIDEO\b | on screen: ['Back\n← BACK\nSETTINGS\nSHUTTR 1.0 · ALL LO', '01 / EVERYDAY', 'DATE STAMP off\nDATE STAMP\nBurn the date ', 'MIRROR SELFIES off\nMIRROR SELFIES\nSave s', '02 / CHARACTER', 'ROLL MODE off\nROLL MODE\n27 exposures. No', 'HAPPY ACCIDENTS off\nHAPPY ACCIDENTS\nExpo', 'REAL VIEWFINDER off\nREAL VIEWFINDER\nLook', '03 / BODY', 'COLOUR\nBone', 'Bone', 'Chrome', 'Pastel', '04 / STORAGE']
-[ 471.4] NOT FOUND ^Lens | on screen: ['Back\n← BACK\nSETTINGS\nSHUTTR 1.0 · ALL LO', '01 / EVERYDAY', 'DATE STAMP off\nDATE STAMP\nBurn the date ', 'MIRROR SELFIES off\nMIRROR SELFIES\nSave s', '02 / CHARACTER', 'ROLL MODE off\nROLL MODE\n27 exposures. No', 'HAPPY ACCIDENTS off\nHAPPY ACCIDENTS\nExpo', 'REAL VIEWFINDER off\nREAL VIEWFINDER\nLook', '03 / BODY', 'COLOUR\nBone', 'Bone', 'Chrome', 'Pastel', '04 / STORAGE']
-[ 472.7] shot 19_front_portrait
-[ 475.8] turned; screen rotation is 270
-[ 477.4] shot 19_front_landscape
-[ 480.7] turned; screen rotation is 0
-[ 484.2] photos kept: 18
-[ 488.7] flutter errors: 0
+[  25.1] shot 01_welcome_portrait
+[  28.2] turned; screen rotation is 270
+[  28.8] shot 01_welcome_landscape
+[  31.8] turned; screen rotation is 0
+[  34.2] tap 'NEXT' 540 2263
+[  36.0] shot 02_how_portrait
+[  39.0] turned; screen rotation is 270
+[  39.5] shot 02_how_landscape
+[  42.5] turned; screen rotation is 0
+[  44.7] tap 'NEXT' 540 2263
+[  46.5] shot 03_access_portrait
+[  49.5] turned; screen rotation is 270
+[  49.8] shot 03_access_landscape
+[  52.9] turned; screen rotation is 0
+[  55.1] tap 'ALLOW ACCESS' 720 2263
+[  60.3] tap 'While using the app' 540 1225
+[  74.5] shot 04_tips_portrait
