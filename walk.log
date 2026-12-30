@@ -86,3 +86,30 @@
 [ 514.4] shot 15_another_camera_portrait
 [ 518.5] turned; screen rotation is 270
 [ 519.7] shot 15_another_camera_landscape
+[ 523.8] turned; screen rotation is 0
+[ 530.1] tap 'SELECT' 540 2263
+[ 535.2] shot 16_select_portrait
+[ 537.9] tap 'CANCEL' 135 2263
+[ 546.1] tap 'Settings' 900 2274
+[ 550.0] shot 17_settings_portrait
+[ 554.1] turned; screen rotation is 270
+[ 555.0] shot 17_settings_landscape
+[ 559.1] turned; screen rotation is 0
+[ 564.2] tap 'Disposable' 324 1888
+[ 570.2] shot 20_disposable_portrait
+[ 574.3] turned; screen rotation is 0
+[ 576.6] shot 20_disposable_landscape
+[ 580.8] turned; screen rotation is 0
+[ 583.7] tap 'SHOOT' 540 2093
+[ 589.6] tap 'SHOOT' 540 2093
+[ 594.9] 20 photos kept (wanted 20), 0 waiting, 20 in the phone gallery, after 3 s
+[ 597.3] tap 'Gallery, 20 photos' 126 2093
+[ 604.2] shot 20_disposable_photo
+[ 609.4] tap "Digi '03" 108 1888
+[ 615.1] tap 'Lens REAR, tap to switch' 954 2093
+[ 621.4] shot 19_front_portrait
+[ 625.5] turned; screen rotation is 0
+[ 626.4] shot 19_front_landscape
+[ 630.6] turned; screen rotation is 0
+[ 633.8] tap 'SHOOT' 540 2093
+[ 639.3] 21 photos kept (wanted 21), 0 waiting, 21 in the phone gallery, after 3 s

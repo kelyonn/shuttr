@@ -191,3 +191,4 @@ INFO         | removeView: view=0x557e8d897290
 INFO         | Initialized camera with name: environment
 INFO         | createView
 ERROR        | bad color buffer handle 817
+INFO         | removeView: view=0x557e761b2c60
