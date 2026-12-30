@@ -102,3 +102,13 @@
 [ 622.0] shot 18_video_portrait
 [ 626.1] turned; screen rotation is 270
 [ 628.2] shot 18_video_landscape
+[ 632.3] turned; screen rotation is 0
+[ 635.9] tap 'REC' 540 2093
+[ 642.8] shot 18_video_recording
+[ 648.4] tap 'STOP' 540 2093
+[ 670.1] shot 18_video_review_portrait
+[ 674.3] turned; screen rotation is 270
+[ 677.6] shot 18_video_review_landscape
+[ 681.8] turned; screen rotation is 0
+[ 685.3] photos kept: 22
+[ 690.1] flutter errors: 0
