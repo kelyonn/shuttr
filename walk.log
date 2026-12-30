@@ -40,3 +40,18 @@
 [ 307.9] at home: (5, 0)
 [ 332.9] at home, later: (5, 0)
 [ 333.0] stopped: (5, 0)
+[ 433.4] 5 photos kept (wanted 8), 0 waiting, 5 in the phone gallery, after 92 s
+[ 434.7]    Row: 2 _display_name=1798665195438732.jpg, datetaken=1798665195000
+[ 434.7]    Row: 3 _display_name=1798665301565184.jpg, datetaken=1798665301000
+[ 434.7]    Row: 4 _display_name=1798665302903319.jpg, datetaken=1798665302000
+[ 440.7] turned; screen rotation is 0
+[ 444.4] film 09_turn
+[ 447.5] tap 'SHOOT' 540 2093
+[ 451.0] shot 09_shot_sideways
+[ 456.1] 6 photos kept (wanted 6), 0 waiting, 6 in the phone gallery, after 5 s
+[ 470.4] film 09_page_sideways
+[ 473.5] tap 'Gallery, 6 photos' 126 2093
+[ 480.3] shot 08_photo_shot_sideways
+[ 488.9] turned; screen rotation is 0
+[ 500.2] film 09_turn_back
+[ 504.4] turned; screen rotation is 0
