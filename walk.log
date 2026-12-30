@@ -11,3 +11,24 @@
 [  57.4] shot 03_access_portrait
 [  60.5] turned; screen rotation is 270
 [  61.1] shot 03_access_landscape
+[  64.1] turned; screen rotation is 0
+[  66.5] tap 'ALLOW ACCESS' 720 2263
+[  72.0] tap 'While using the app' 540 1225
+[  87.1] shot 04_tips_portrait
+[  90.2] turned; screen rotation is 270
+[  93.1] shot 04_tips_landscape
+[  96.4] turned; screen rotation is 0
+[  99.7] tap 'GOT IT' 540 1604
+[ 104.5] shot 05_camera_portrait
+[ 108.0] turned; screen rotation is 270
+[ 111.1] shot 05_camera_landscape
+[ 114.8] turned; screen rotation is 0
+[ 122.8] tap 'SHOOT' 540 2093
+[ 127.4] shot 07_developing_portrait
+[ 147.6] shot 08_review_portrait
+[ 150.9] turned; screen rotation is 270
+[ 156.2] shot 08_review_landscape
+[ 159.5] turned; screen rotation is 0
+[ 163.4] tap 'KEEP' 810 2263
+[ 172.6] turned; screen rotation is 270
+[ 176.2] tap 'SHOOT' 1840 783
