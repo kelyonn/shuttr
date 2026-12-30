@@ -66,3 +66,25 @@
 [ 390.2] turned; screen rotation is 270
 [ 392.4] shot 15_another_camera_landscape
 [ 395.6] turned; screen rotation is 0
+[ 402.5] tap 'SELECT' 540 2263
+[ 407.4] shot 16_select_portrait
+[ 410.9] tap 'CANCEL' 135 2263
+[ 417.4] tap 'Settings' 900 2274
+[ 421.7] shot 17_settings_portrait
+[ 424.9] turned; screen rotation is 270
+[ 426.4] shot 17_settings_landscape
+[ 429.6] turned; screen rotation is 0
+[ 434.7] tap 'Disposable' 324 1894
+[ 439.8] shot 20_disposable_portrait
+[ 443.1] turned; screen rotation is 270
+[ 445.5] shot 20_disposable_landscape
+[ 448.6] turned; screen rotation is 0
+[ 451.7] tap 'SHOOT' 540 2093
+[ 470.2] shot 20_disposable_review
+[ 473.6] tap 'Instant' 540 2068
+[ 488.8] shot 21_same_shot_instant_portrait
+[ 492.0] turned; screen rotation is 270
+[ 494.4] shot 21_same_shot_instant_landscape
+[ 497.5] turned; screen rotation is 0
+[ 500.6] tap 'KEEP' 810 2263
+[ 509.4] tap "Digi '03" 108 1894
