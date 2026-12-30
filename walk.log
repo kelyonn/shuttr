@@ -28,3 +28,20 @@
 [ 163.7] shot 08_review_portrait
 [ 166.8] turned; screen rotation is 270
 [ 170.4] shot 08_review_landscape
+[ 173.7] turned; screen rotation is 0
+[ 177.1] tap 'KEEP' 810 2263
+[ 186.2] turned; screen rotation is 270
+[ 189.2] tap 'SHOOT' 1840 783
+[ 207.7] shot 09_review_shot_sideways
+[ 211.2] tap 'KEEP' 2056 943
+[ 220.4] turned; screen rotation is 0
+[ 224.0] turned; screen rotation is 0
+[ 227.5] shot 09_autorotate_off_screen
+[ 230.3] tap 'SHOOT' 540 2093
+[ 247.9] shot 09_autorotate_off_review
+[ 251.7] tap 'KEEP' 810 2263
+[ 260.8] turned; screen rotation is 0
+[ 265.9] tap 'Gallery, 3 photos' 126 2093
+[ 271.6] tap 'IMPORT' 180 2263
+[ 277.5] shot 10_picker
+[ 286.0] tap 'Done' 907 2138
