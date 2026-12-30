@@ -183,3 +183,16 @@ ERROR        | bad color buffer handle 695
 ERROR        | bad color buffer handle 754
 ERROR        | bad color buffer handle 900
 INFO         | removeView: view=0x558b6e1d6160
+ERROR        | bad color buffer handle 1116
+INFO         | Initialized camera with name: environment
+INFO         | createView
+INFO         | removeView: view=0x558b6d454370
+INFO         | Initialized camera with name: environment
+INFO         | createView
+dlopen "libcuda.so" failed!
+dlopen "libcuda.so" failed!
+dlopen "libcuda.so" failed!
+Failed to call cuInit, cannot use nvidia cuvid decoder for h264 stream
+[h264 @ 0x558baf351a80] no frame!
+[h264 @ 0x558baf351a80] no frame!
+ERROR        | bad color buffer handle 1336
