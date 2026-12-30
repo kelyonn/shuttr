@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:shuttr/app/theme.dart';
 import 'package:shuttr/core/ui/shuttr_ui.dart';
@@ -5,8 +7,7 @@ import 'package:shuttr/features/camera/body/camera_dash.dart';
 import 'package:shuttr/features/camera/body/camera_glyph.dart';
 import 'package:shuttr/features/looks/look_spec.dart';
 
-/// Every camera, always in reach: one tap to change, hold for its card. The
-/// same row on the camera, the review page and the importer.
+/// Every camera, always in reach: one tap to change, hold for its card.
 class CameraStrip extends StatefulWidget {
   const new({
     required this.cameras,
@@ -14,8 +15,7 @@ class CameraStrip extends StatefulWidget {
     required this.onPick,
     this.onInfo,
     this.enabled = true,
-    this.height = 62,
-    this.grid = false,
+    this.list = false,
     super.key,
   });
 
@@ -24,11 +24,9 @@ class CameraStrip extends StatefulWidget {
   final ValueChanged<LookSpec> onPick;
   final ValueChanged<LookSpec>? onInfo;
   final bool enabled;
-  final double height;
 
-  /// Lay the cameras out in rows of three (the sideways panel) instead of a
-  /// single row.
-  final bool grid;
+  /// One under the other (the camera held sideways) instead of in a row.
+  final bool list;
 
   @override
   State<CameraStrip> createState() => _CameraStripState();
@@ -38,6 +36,9 @@ class _CameraStripState extends State<CameraStrip> {
   static const _minCell = 70.0;
   final _scroll = ScrollController();
   double _cell = _minCell;
+
+  /// Tall enough for a thumb.
+  static const _listCell = 48.0;
 
   @override
   void initState() {
@@ -84,7 +85,7 @@ class _CameraStripState extends State<CameraStrip> {
     return _CameraCell(
       look: look,
       on: look.id == widget.selectedId,
-      height: widget.height,
+      line: widget.list,
       border: border,
       onTap: widget.enabled ? () => widget.onPick(look) : null,
       onInfo: widget.onInfo == null ? null : () => widget.onInfo!(look),
@@ -100,22 +101,20 @@ class _CameraStripState extends State<CameraStrip> {
       duration: const Duration(milliseconds: 160),
       child: LayoutBuilder(
         builder: (context, box) {
-          if (widget.grid) {
-            final width = box.maxWidth / 3;
-            return Wrap(
-              children: [
-                for (var i = 0; i < cameras.length; i++)
-                  SizedBox(
-                    width: width,
-                    child: _cellFor(
-                      cameras[i],
-                      border: Border(
-                        bottom: ink,
-                        right: i % 3 != 2 ? ink : BorderSide.none,
-                      ),
-                    ),
-                  ),
-              ],
+          if (widget.list) {
+            // Shares the height when they all fit, like the row does.
+            _cell = math.max(_listCell, box.maxHeight / cameras.length);
+            return ListView.builder(
+              controller: _scroll,
+              padding: EdgeInsets.zero,
+              itemExtent: _cell,
+              itemCount: cameras.length,
+              itemBuilder: (context, i) => _cellFor(
+                cameras[i],
+                border: Border(
+                  bottom: i < cameras.length - 1 ? ink : BorderSide.none,
+                ),
+              ),
             );
           }
           // Shares the width when they all fit, scrolls when they don't.
@@ -126,8 +125,7 @@ class _CameraStripState extends State<CameraStrip> {
               : box.maxWidth / ((box.maxWidth / _minCell).floor() - 0.5);
           return DecoratedBox(
             decoration: const BoxDecoration(border: Border(bottom: ink)),
-            child: SizedBox(
-              height: widget.height + 1,
+            child: SizedBox.expand(
               child: ListView.builder(
                 controller: _scroll,
                 scrollDirection: Axis.horizontal,
@@ -154,7 +152,7 @@ class _CameraCell extends StatelessWidget {
   const new({
     required this.look,
     required this.on,
-    required this.height,
+    required this.line,
     required this.border,
     required this.onTap,
     required this.onInfo,
@@ -162,50 +160,62 @@ class _CameraCell extends StatelessWidget {
 
   final LookSpec look;
   final bool on;
-  final double height;
+
+  /// A line in the list instead of a tile in the row.
+  final bool line;
   final Border border;
   final VoidCallback? onTap;
   final VoidCallback? onInfo;
 
   @override
   Widget build(BuildContext context) {
+    final name = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (look.isLocked) ...[
+            const Icon(Icons.lock, size: 10),
+            const SizedBox(width: 3),
+          ],
+          Text(
+            shortCameraName(look),
+            style: Typo.micro.copyWith(
+              fontSize: 10,
+              letterSpacing: 0.4,
+              fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
     return TapCell(
       onTap: onTap,
       onLongPress: onInfo,
       on: on,
-      height: height,
       border: border,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      padding: EdgeInsets.symmetric(horizontal: line ? 10 : 6),
       alignment: Alignment.center,
       semanticLabel: '${look.displayName}${on ? ', selected' : ''}',
       child: ExcludeSemantics(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Turned(child: CameraGlyph(look.id)),
-            const SizedBox(height: 6),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+        child: line
+            ? Row(
                 children: [
-                  if (look.isLocked) ...[
-                    const Icon(Icons.lock, size: 10),
-                    const SizedBox(width: 3),
-                  ],
-                  Text(
-                    shortCameraName(look),
-                    style: Typo.micro.copyWith(
-                      fontSize: 10,
-                      letterSpacing: 0.4,
-                      fontWeight: on ? FontWeight.w600 : FontWeight.w500,
-                    ),
+                  CameraGlyph(look.id, width: 28),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Align(alignment: Alignment.centerLeft, child: name),
                   ),
                 ],
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CameraGlyph(look.id),
+                  const SizedBox(height: 6),
+                  name,
+                ],
               ),
-            ),
-          ],
-        ),
       ),
     );
   }

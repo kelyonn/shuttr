@@ -75,6 +75,9 @@ class _FileCodec implements CodecChannel {
   Future<bool?> readFlashFired(String path) async => null;
 
   @override
+  Future<void> writeCaptureDate(String path, DateTime date) async {}
+
+  @override
   Future<void> turnPhoto(String path, int degrees) async {}
 }
 

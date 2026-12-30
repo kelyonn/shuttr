@@ -21,6 +21,7 @@ class PhotoMeta {
     this.flashFired = false,
     this.accidents = false,
     this.developed = true,
+    this.exported = true,
   });
 
   factory fromJson(Map<String, dynamic> json) => PhotoMeta(
@@ -36,6 +37,7 @@ class PhotoMeta {
     flashFired: json['flashFired'] as bool? ?? false,
     accidents: json['accidents'] as bool? ?? false,
     developed: json['developed'] as bool? ?? true,
+    exported: json['exported'] as bool? ?? true,
   );
 
   final String id;
@@ -59,7 +61,11 @@ class PhotoMeta {
   /// but hidden and not yet in the phone gallery.
   final bool developed;
 
-  PhotoMeta copyWith({bool? developed}) => PhotoMeta(
+  /// Whether the phone's own gallery has its copy too. False if it was
+  /// refused (no permission, no space); `PhotoStore.exportMissing` retries.
+  final bool exported;
+
+  PhotoMeta copyWith({bool? developed, bool? exported}) => PhotoMeta(
     id: id,
     lookId: lookId,
     lookVersion: lookVersion,
@@ -70,6 +76,7 @@ class PhotoMeta {
     flashFired: flashFired,
     accidents: accidents,
     developed: developed ?? this.developed,
+    exported: exported ?? this.exported,
   );
 
   Map<String, dynamic> toJson() => {
@@ -83,5 +90,6 @@ class PhotoMeta {
     'flashFired': flashFired,
     'accidents': accidents,
     'developed': developed,
+    'exported': exported,
   };
 }

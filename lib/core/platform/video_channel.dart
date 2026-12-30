@@ -13,6 +13,7 @@ class VideoChannel {
   /// Develops [input] into [output]. Completes when the file is written.
   /// [startedAt] is when the clip was shot (drives the burnt-in date/time);
   /// [yearOverride] swaps the year like the photo date stamp does.
+  /// [turnDegrees] is how far clockwise it must be turned to be upright.
   Future<int> process({
     required String input,
     required String output,
@@ -20,6 +21,7 @@ class VideoChannel {
     required DateTime startedAt,
     required double seed,
     int? yearOverride,
+    int turnDegrees = 0,
   }) async {
     final result = await _channel.invokeMethod<Map<Object?, Object?>>(
       'process',
@@ -30,6 +32,7 @@ class VideoChannel {
         'startMillis': startedAt.millisecondsSinceEpoch,
         'seed': seed,
         'yearOverride': yearOverride,
+        'turnDegrees': turnDegrees,
       },
     );
     return (result?['durationMs'] as int?) ?? 0;

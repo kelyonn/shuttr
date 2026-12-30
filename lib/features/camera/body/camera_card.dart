@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shuttr/app/theme.dart';
 import 'package:shuttr/core/storage/photo_store.dart';
 import 'package:shuttr/core/ui/shuttr_ui.dart';
+import 'package:shuttr/core/ui/turn.dart';
 import 'package:shuttr/features/camera/body/camera_catalog.dart';
 import 'package:shuttr/features/camera/body/camera_dash.dart';
 import 'package:shuttr/features/camera/body/camera_glyph.dart';
@@ -14,15 +16,28 @@ import 'package:shuttr/features/looks/render/look_renderer.dart';
 
 /// Opens a camera's card: its era, story, what it's best for, its traits,
 /// and your own most recent shot developed through it. Returns true if the
-/// user chose to shoot with it.
-Future<bool> showCameraCard(BuildContext context, LookSpec look) async {
+/// user chose to shoot with it. [facing] keeps it facing the user when the
+/// phone is held sideways and the screen has not turned.
+Future<bool> showCameraCard(
+  BuildContext context,
+  LookSpec look, {
+  ValueListenable<int>? facing,
+}) async {
   final use = await showModalBottomSheet<bool>(
     context: context,
     backgroundColor: Palette.paper,
     isScrollControlled: true,
     constraints: const BoxConstraints(maxWidth: 900),
     shape: const RoundedRectangleBorder(),
-    builder: (_) => CameraCard(look: look),
+    builder: (context) => ValueListenableBuilder<int>(
+      valueListenable: facing ?? const AlwaysStoppedAnimation(0),
+      builder: (context, turns, child) => SizedBox(
+        width: double.infinity,
+        height: turns.isOdd ? MediaQuery.sizeOf(context).height * 0.8 : null,
+        child: QuarterTurn(turns: turns, child: child!),
+      ),
+      child: CameraCard(look: look),
+    ),
   );
   return use ?? false;
 }

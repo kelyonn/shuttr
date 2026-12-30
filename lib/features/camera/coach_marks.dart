@@ -30,12 +30,13 @@ class _CoachMarksState extends ConsumerState<CoachMarks> {
   Widget build(BuildContext context) {
     if (!_visible) return const SizedBox.shrink();
     const tips = [
+      ('SHOOT', 'Tap for one, hold for many. Every photo saves itself.'),
       ('PINCH', 'Zoom in. Double-tap jumps to 2x.'),
       ('TAP', 'Tap the picture to focus.'),
       ('HOLD A CAMERA', 'Reads you its card: the story, and what it is for.'),
-      ('HOLD A PHOTO', 'In the gallery, hold a photo to select several.'),
+      ('YOUR LAST PHOTO', 'Tap it to share, delete or try another camera.'),
     ];
-    return Positioned.fill(
+    return SizedBox.expand(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _dismiss,

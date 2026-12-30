@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shuttr/app/theme.dart';
+import 'package:shuttr/core/ui/turn.dart';
 import 'package:shuttr/features/looks/date_stamp.dart';
 
 /// Small building blocks of the visual system: hard black rules, square
@@ -188,8 +189,8 @@ class FilmPlate extends StatelessWidget {
                         'SHUTTR',
                         style: headStyle.copyWith(fontWeight: FontWeight.w600),
                       ),
-                      Text(frameLabel, style: headStyle),
-                      Text(rightLabel, style: headStyle),
+                      _EdgeText(frameLabel, style: headStyle),
+                      _EdgeText(rightLabel, style: headStyle),
                     ],
                   ),
                 ),
@@ -202,6 +203,49 @@ class FilmPlate extends StatelessWidget {
           if (!sideways) const _Sprockets(),
         ],
       ),
+    );
+  }
+}
+
+/// A word on the film's edge. With the camera held sideways the edge runs down
+/// the side, so it turns to face you, stacked to fit the narrow strip.
+class _EdgeText extends StatelessWidget {
+  const new(this.text, {required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    return TurnFade(
+      spin: true,
+      builder: (context, turns) {
+        if (turns == 0) return Text(text, style: style);
+        final lines = text
+            .replaceFirst('NO.', 'NO. ')
+            .replaceFirst('● ', '●\u00a0')
+            .split(RegExp(r'\s+(?:·\s+)?'));
+        return SizedBox(
+          width: 28,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final line in lines)
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    line,
+                    style: style.copyWith(
+                      fontSize: 10,
+                      letterSpacing: 0.4,
+                      height: 1.25,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -564,42 +608,6 @@ class SolidKey extends StatelessWidget {
         label,
         style: Typo.labelBold.copyWith(fontSize: 12, color: Palette.paper),
       ),
-    );
-  }
-}
-
-/// How many quarter turns the phone is held that the screen has not followed
-/// (auto-rotate off), provided by the camera so its icons can face the user.
-class PhoneTurn extends InheritedWidget {
-  const new({required this.quarterTurns, required super.child, super.key});
-
-  /// Clockwise quarter turns to apply to an icon so it stands upright.
-  final int quarterTurns;
-
-  static int of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<PhoneTurn>()?.quarterTurns ??
-      0;
-
-  @override
-  bool updateShouldNotify(PhoneTurn old) => old.quarterTurns != quarterTurns;
-}
-
-/// Turns [child] to face the user when the phone is held sideways. For icons
-/// and thumbnails only: the layout stays put, and words don't fit their cells
-/// on their side.
-class Turned extends StatelessWidget {
-  const new({required this.child, super.key});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final q = PhoneTurn.of(context);
-    return AnimatedRotation(
-      turns: q / 4,
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
-      child: child,
     );
   }
 }

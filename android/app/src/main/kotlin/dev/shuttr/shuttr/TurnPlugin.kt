@@ -6,18 +6,19 @@ import android.content.res.Configuration
 import android.hardware.display.DisplayManager
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.view.OrientationEventListener
+import android.view.WindowManager
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.EventChannel
 import kotlin.math.abs
 
-/// How far the phone is turned that the screen has not followed, in quarter
-/// turns counter-clockwise. 0 almost always; 1 or -1 when auto-rotate is off
-/// (or the screen is locked upright) and the phone is held sideways. The
-/// camera uses it to save that photo the right way up and to turn its icons.
-/// Sent with which way up the app itself is drawn.
+/// How the phone is held, in quarter turns counter-clockwise from upright,
+/// sent the moment it changes, with which way up the app itself is drawn and
+/// whether the phone's auto-rotate is on. The camera screen never turns; it
+/// uses this to turn what is on it, and to save photos the right way up.
 class TurnPlugin :
     FlutterPlugin,
     ActivityAware,
@@ -33,7 +34,7 @@ class TurnPlugin :
 
     /// The phone's own nearest quarter turn, counter-clockwise from upright.
     private var held = 0
-    private var sent: List<Int>? = null
+    private var sent: List<Any>? = null
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
@@ -74,12 +75,12 @@ class TurnPlugin :
 
     override fun onDisplayRemoved(displayId: Int) = Unit
 
-    /// Reports after a beat: with auto-rotate on, the screen follows the phone
-    /// a moment later, and until it has there is nothing to report.
+    /// Reports now, and a few times more: a slow phone can turn its screen
+    /// long after the sensor says so, and not every phone says when it has.
     private fun settle() {
         main.removeCallbacks(report)
         looks = 5
-        main.postDelayed(report, 450)
+        main.post(report)
     }
 
     /// How many more times to look after the last sign of a turn.
@@ -87,20 +88,17 @@ class TurnPlugin :
 
     private val report = object : Runnable {
         override fun run() {
-            val left = (held - shown() + 4) % 4
-            val turn = if (left == 3) -1 else left
-            val now = listOf(turn, screen())
+            val now = listOf(held, screen(), autoRotate())
             if (now != sent) {
                 sent = now
                 sink?.success(now)
             }
-            // A slow phone can turn its screen long after the sensor says so,
-            // and not every phone says when it has. Look a few more times, and
-            // for as long as the two disagree.
-            looks--
-            if (turn != 0 || looks > 0) main.postDelayed(this, 600)
+            if (--looks > 0) main.postDelayed(this, 400)
         }
     }
+
+    private fun autoRotate(): Boolean =
+        Settings.System.getInt(context.contentResolver, Settings.System.ACCELEROMETER_ROTATION, 0) == 1
 
     /// How the app's own window is turned. The application's idea of the
     /// display can stay one turn behind; the activity's does not.
@@ -119,6 +117,7 @@ class TurnPlugin :
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
         activity = binding.activity
+        softTurn(binding.activity)
     }
 
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) {
@@ -131,6 +130,15 @@ class TurnPlugin :
 
     override fun onDetachedFromActivityForConfigChanges() {
         activity = null
+    }
+
+    /// When the screen does turn (every page but the camera), one layout fades
+    /// into the other instead of a frozen picture of the old one swinging
+    /// round.
+    private fun softTurn(activity: Activity) {
+        activity.window.attributes = activity.window.attributes.apply {
+            rotationAnimation = WindowManager.LayoutParams.ROTATION_ANIMATION_CROSSFADE
+        }
     }
 
     private fun stop() {

@@ -12,7 +12,7 @@ import 'package:shuttr/core/ui/shuttr_route.dart';
 import 'package:shuttr/core/ui/shuttr_ui.dart';
 import 'package:shuttr/features/camera/body/camera_dash.dart';
 import 'package:shuttr/features/camera/character/developing_print.dart';
-import 'package:shuttr/features/camera/roll_mode.dart';
+import 'package:shuttr/features/camera/shot_saver.dart';
 import 'package:shuttr/features/dump/dump_screen.dart';
 import 'package:shuttr/features/dump/dump_service.dart';
 import 'package:shuttr/features/gallery/photo_viewer_screen.dart';
@@ -153,7 +153,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     );
     if (!(ok ?? false)) return;
     try {
-      await RollQueue.drain();
+      await ShotSaver.instance.drain();
       await _photoStore.developRoll();
     } on Object {
       if (mounted) {
@@ -286,9 +286,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
                   ),
                 FutureBuilder<int>(
                   future: _exposuresFuture,
-                  builder: (context, exposures) => ValueListenableBuilder<int>(
-                    valueListenable: inFlightFrames,
-                    builder: (context, inFlight, _) {
+                  builder: (context, exposures) => ValueListenableBuilder(
+                    valueListenable: ShotSaver.instance.waiting,
+                    builder: (context, waiting, _) {
+                      final inFlight = waiting
+                          .where((s) => !s.developed)
+                          .length;
                       final n = (exposures.data ?? 0) + inFlight;
                       if (n == 0) return const SizedBox.shrink();
                       return _RollInCamera(

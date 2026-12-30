@@ -9,8 +9,8 @@ import 'package:shuttr/core/storage/photo_meta.dart';
 import 'package:shuttr/features/looks/date_stamp.dart';
 import 'package:shuttr/features/looks/look_spec.dart';
 
-/// Bumped when a photo comes back from the trash, so an open gallery can
-/// refresh itself.
+/// Bumped whenever the photos change (one is saved, developed, deleted or
+/// comes back from the trash), so whatever shows them can refresh itself.
 final ValueNotifier<int> photoStoreRevision = ValueNotifier<int>(0);
 
 /// A stored photo's [PhotoMeta] plus the on-disk paths the gallery (S18)
@@ -69,6 +69,9 @@ class PhotoStore {
   /// is copied as-is (it's already been through [LookSpec]'s full
   /// pipeline); `originalCapturePath` is downscaled/recompressed on the way
   /// in, since a full-sensor JPEG is far more than re-develop ever needs.
+  ///
+  /// [id] is given by a shot that already has one: saving it twice (the app
+  /// closed halfway) then writes the same photo again instead of a second one.
   Future<PhotoMeta> save({
     required String originalCapturePath,
     required String renderedPath,
@@ -80,8 +83,9 @@ class PhotoStore {
     bool accidents = false,
     bool developed = true,
     DateTime? capturedAt,
+    String? id,
   }) async {
-    final id = DateTime.now().microsecondsSinceEpoch.toString();
+    id ??= DateTime.now().microsecondsSinceEpoch.toString();
 
     final originalsDir = await _dir('originals');
     final decoded = await _codec.decodeForRender(
@@ -99,8 +103,14 @@ class PhotoStore {
     final photosDir = await _dir('photos');
     final photoPath = '${photosDir.path}/$id.jpg';
     await File(renderedPath).copy(photoPath);
+    // So every gallery files it under when it was taken, not when it was
+    // developed. An import keeps today's date, or it would vanish into the
+    // past.
+    if (source == PhotoSource.capture && capturedAt != null) {
+      await _codec.writeCaptureDate(photoPath, capturedAt);
+    }
 
-    final meta = PhotoMeta(
+    var meta = PhotoMeta(
       id: id,
       lookId: spec.id,
       lookVersion: spec.version,
@@ -112,13 +122,43 @@ class PhotoStore {
       accidents: accidents,
       developed: developed,
     );
-    await _writeMeta(meta);
+    // Shuttr has the photo from here on, whatever the phone's gallery says.
+    await _writeMeta(meta.copyWith(exported: false));
 
     // A frame on an unfinished roll stays out of the phone gallery until
     // the roll is developed (Roll mode).
-    if (developed) await _saveToGallery(photoPath, album: 'Shuttr');
-
+    if (developed) meta = await _export(meta, photoPath);
+    photoStoreRevision.value++;
     return meta;
+  }
+
+  /// Puts a copy in the phone's own gallery. Being refused is not a failed
+  /// save: the photo is in Shuttr, and [exportMissing] tries again.
+  Future<PhotoMeta> _export(PhotoMeta meta, String photoPath) async {
+    var ok = true;
+    try {
+      await _saveToGallery(photoPath, album: 'Shuttr');
+    } on Object catch (error) {
+      debugPrint('Not in the phone gallery yet: $error');
+      ok = false;
+    }
+    final now = meta.copyWith(exported: ok);
+    await _writeMeta(now);
+    return now;
+  }
+
+  /// Photos the phone's own gallery doesn't have yet.
+  Future<List<StoredPhoto>> _unexported() async =>
+      (await listAll()).where((p) => !p.meta.exported).toList();
+
+  /// Tries again to put them there. Returns how many are still missing.
+  Future<int> exportMissing() async {
+    var left = 0;
+    for (final photo in (await _unexported()).reversed) {
+      final now = await _export(photo.meta, photo.photoPath);
+      if (!now.exported) left++;
+    }
+    return left;
   }
 
   Future<void> _writeMeta(PhotoMeta meta) async {
@@ -136,10 +176,10 @@ class PhotoStore {
         .reversed;
     var n = 0;
     for (final photo in onRoll) {
-      await _saveToGallery(photo.photoPath, album: 'Shuttr');
-      await _writeMeta(photo.meta.copyWith(developed: true));
+      await _export(photo.meta.copyWith(developed: true), photo.photoPath);
       n++;
     }
+    if (n > 0) photoStoreRevision.value++;
     return n;
   }
 
@@ -185,6 +225,7 @@ class PhotoStore {
       final file = File('${dir.path}/$id.$ext');
       if (file.existsSync()) await file.delete();
     }
+    photoStoreRevision.value++;
   }
 
   static const _kinds = {'photos': 'jpg', 'originals': 'jpg', 'meta': 'json'};
@@ -201,6 +242,7 @@ class PhotoStore {
       await file.copy('${trash.path}/$id.${entry.value}');
       await file.delete();
     }
+    photoStoreRevision.value++;
   }
 
   /// Puts a trashed photo back.

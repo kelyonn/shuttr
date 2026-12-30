@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shuttr/core/platform/video_channel.dart';
@@ -68,7 +69,12 @@ class VideoStore {
         'source': source.name,
       }),
     );
-    await Gal.putVideo(videoPath, album: 'Shuttr');
+    try {
+      await Gal.putVideo(videoPath, album: 'Shuttr');
+    } on Object catch (error) {
+      // Refused by the phone's gallery: Shuttr still has it.
+      debugPrint('Clip not in the phone gallery: $error');
+    }
     return StoredVideo(
       id: id,
       lookId: look.id,

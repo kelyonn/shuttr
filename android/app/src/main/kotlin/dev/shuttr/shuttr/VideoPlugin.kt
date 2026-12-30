@@ -14,6 +14,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.FrameDropEffect
 import androidx.media3.effect.OverlayEffect
 import androidx.media3.effect.Presentation
+import androidx.media3.effect.ScaleAndRotateTransformation
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.DefaultEncoderFactory
 import androidx.media3.transformer.EditedMediaItem
@@ -103,13 +104,14 @@ class VideoPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         val startMillis = (call.argument<Number>("startMillis") ?: System.currentTimeMillis()).toLong()
         val yearOverride = call.argument<Int>("yearOverride")
         val seed = (call.argument<Number>("seed") ?: 1.0).toFloat()
+        val turn = call.argument<Int>("turnDegrees") ?: 0
 
         // Decode the LUT off the main thread, then build and start on main
         // (Transformer must be driven from a Looper thread).
         io.launch {
             val lut = (look["lutAsset"] as? String)?.let { loadAssetBitmap(it) }
-            val portrait = isPortrait(input)
-            main.post { start(input, output, look, lut, portrait, startMillis, yearOverride, seed, result) }
+            val portrait = isPortrait(input) != (turn % 180 != 0)
+            main.post { start(input, output, look, lut, portrait, turn, startMillis, yearOverride, seed, result) }
         }
     }
 
@@ -119,6 +121,7 @@ class VideoPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         look: Map<String, Any?>,
         lut: Bitmap?,
         portrait: Boolean,
+        turn: Int,
         startMillis: Long,
         yearOverride: Int?,
         seed: Float,
@@ -136,6 +139,13 @@ class VideoPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
 
         val videoEffects = mutableListOf<Effect>()
         if (fps != null) videoEffects.add(FrameDropEffect.createDefaultFrameDropEffect(fps))
+        // The camera's screen never turns, so a clip filmed with the phone on its
+        // side comes in lying down. Media3 counts the other way round.
+        if (turn != 0) {
+            videoEffects.add(
+                ScaleAndRotateTransformation.Builder().setRotationDegrees((360 - turn) % 360f).build(),
+            )
+        }
         videoEffects.add(Presentation.createForWidthAndHeight(width, height, Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))
         videoEffects.add(VideoLookEffect(look, lut, seed))
         if (osd != "none") {

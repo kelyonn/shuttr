@@ -2,149 +2,78 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:camera/camera.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:shuttr/core/storage/shot.dart';
+import 'package:shuttr/features/camera/shot_saver.dart';
 import 'package:shuttr/features/looks/date_stamp.dart';
 import 'package:shuttr/features/looks/look_spec.dart';
-import 'package:shuttr/features/looks/render/look_renderer.dart';
 
-/// A capture whose original has already been written to disk (crash-safe)
-/// but whose look render is still running in the background — the review
-/// screen awaits [renderFuture] behind its "developing" animation instead
-/// of blocking the shutter on a full render (RULES.md rule 2).
-class PendingCapture {
-  const new({required this.originalPath, required this.renderFuture});
-
-  final String originalPath;
-  final Future<CaptureResult> renderFuture;
-}
-
-/// Everything `PhotoStore.save` (S15) needs to persist this capture
-/// permanently, plus what the review screen shows meanwhile.
-class CaptureResult {
-  const new({
-    required this.originalPath,
-    required this.renderedPath,
-    required this.renderMs,
-    required this.spec,
-    required this.seed,
-    this.dateStamp,
-    this.flashFired = false,
-    this.accidents = false,
-    this.capturedAt,
-    this.mirror = false,
-  });
-
-  final String originalPath;
-  final String renderedPath;
-  final int renderMs;
-  final LookSpec spec;
-
-  /// The seed used for this render's grain/light-leak randomisation —
-  /// generated here (rather than left to [LookRenderer]'s default) so it
-  /// can be persisted and a re-develop can reproduce the same result.
-  final double seed;
-  final DateStampSettings? dateStamp;
-  final bool flashFired;
-  final bool accidents;
-  final DateTime? capturedAt;
-
-  /// The render mirrored a front-camera frame; kept so the review screen can
-  /// re-render the same shot in another camera.
-  final bool mirror;
-}
-
-/// Turns a shutter press into a capture: takes the photo (optionally behind
-/// a screen-flash sequence via `beforeCapture`/`afterCapture`), writes the
-/// original immediately, then kicks off the look render without waiting
-/// for it. Both files land in the temp dir — the review screen's Save
-/// action hands them to `PhotoStore` (S15) for permanent storage.
+/// Turns a shutter press into a photo: takes it (optionally behind a
+/// screen-flash sequence via `beforeCapture`/`afterCapture`) and hands the
+/// original to the [ShotSaver], which develops and saves it by itself. By the
+/// time this returns the photo is safe and the camera is free for the next
+/// one (RULES.md rule 2).
 class CaptureService {
-  new({LookRenderer? renderer}) : _renderer = renderer ?? LookRenderer.device();
+  new({ShotSaver? saver}) : _saver = saver ?? ShotSaver.instance;
 
-  final LookRenderer _renderer;
+  final ShotSaver _saver;
 
-  /// Gates when each render *starts*: a burst of shots writes its originals
-  /// immediately, but renders run one at a time behind this tail so a budget
-  /// phone never has two decode/shader/encode pipelines live at once.
-  static Future<void> _renderTail = Future.value();
-
-  Future<PendingCapture> capture({
+  Future<Shot> capture({
     required CameraController controller,
     required LookSpec spec,
-    required bool flashFired,
     bool softFlash = false,
     bool mirror = false,
     bool happyAccidents = false,
+    bool developed = true,
     int turnDegrees = 0,
     DateStampSettings? dateStampOverride,
     Future<void> Function()? beforeCapture,
     Future<void> Function()? afterCapture,
   }) async {
     if (beforeCapture != null) await beforeCapture();
-    final captured = await controller.takePicture();
-    if (afterCapture != null) await afterCapture();
+    final light = switch (controller.value.flashMode) {
+      _ when softFlash => ShotLight.screen,
+      FlashMode.always || FlashMode.torch => ShotLight.on,
+      FlashMode.auto => ShotLight.auto,
+      FlashMode.off => ShotLight.off,
+    };
+    final XFile captured;
+    try {
+      captured = await controller.takePicture();
+    } finally {
+      if (afterCapture != null) await afterCapture();
+    }
 
-    final tempDir = await getTemporaryDirectory();
-    final id = DateTime.now().microsecondsSinceEpoch;
-    final originalPath = '${tempDir.path}/shuttr_original_$id.jpg';
-    await File(captured.path).copy(originalPath);
-    // Held sideways with auto-rotate off: the screen, and so the camera,
-    // still think the phone is upright.
-    if (turnDegrees != 0) await _renderer.turnPhoto(originalPath, turnDegrees);
-
-    // Only style a flash the phone really fired. `flashFired` means the LED
-    // was set to ON/AUTO; AUTO in daylight doesn't fire, and EXIF tells us.
-    // Screen flash and the mirror-count light are always real light. If the
-    // file has no flash tag, ON counts as fired and AUTO doesn't.
-    final exifFired = await _renderer.readFlashFired(originalPath);
-    final flashFiredForLook =
-        softFlash ||
-        (flashFired &&
-            (exifFired ?? controller.value.flashMode == FlashMode.always));
-
-    final outPath = '${tempDir.path}/shuttr_rendered_$id.jpg';
-    // A Settings override (S17) applies to every look; otherwise each look
-    // decides its own default (docs/LOOKS.md).
-    final dateStamp = dateStampOverride ?? spec.defaultDateStamp;
-    final seed = math.Random().nextDouble() * 1000;
-    final capturedAt = DateTime.now();
-
-    final previousRender = _renderTail;
-    final renderFuture = previousRender
-        .then(
-          (_) => _renderer.render(
-            sourcePath: originalPath,
-            spec: spec,
-            outPath: outPath,
-            flashFired: flashFiredForLook,
-            seed: seed,
-            dateStamp: dateStamp,
-            captureDate: capturedAt,
-            mirror: mirror,
-            happyAccidents: happyAccidents,
-          ),
-        )
-        .then(
-          (result) => CaptureResult(
-            originalPath: originalPath,
-            renderedPath: outPath,
-            renderMs: result.renderMs,
-            spec: spec,
-            seed: seed,
-            dateStamp: dateStamp,
-            flashFired: flashFiredForLook,
-            accidents: happyAccidents,
-            capturedAt: capturedAt,
-            mirror: mirror,
-          ),
-        );
-    // The tail only needs to know the slot is free again, not the result —
-    // a failed render must not jam every render behind it.
-    _renderTail = renderFuture.then((_) {}, onError: (_) {});
-
-    return PendingCapture(
-      originalPath: originalPath,
-      renderFuture: renderFuture,
+    final now = DateTime.now();
+    final id = now.microsecondsSinceEpoch.toString();
+    final path = await _saver.pathFor(id);
+    await _move(File(captured.path), path);
+    final shot = Shot(
+      id: id,
+      path: path,
+      lookId: spec.id,
+      capturedAt: now,
+      seed: math.Random().nextDouble() * 1000,
+      // A Settings override (S17) applies to every look; otherwise each look
+      // decides its own default (docs/LOOKS.md).
+      dateStamp: dateStampOverride ?? spec.defaultDateStamp,
+      light: light,
+      mirror: mirror,
+      accidents: happyAccidents,
+      turnDegrees: turnDegrees,
+      developed: developed,
     );
+    await _saver.add(shot);
+    return shot;
+  }
+
+  /// Moving is instant; copying is only for when the two folders are on
+  /// different storage.
+  static Future<void> _move(File from, String to) async {
+    try {
+      await from.rename(to);
+    } on FileSystemException {
+      await from.copy(to);
+      await from.delete();
+    }
   }
 }

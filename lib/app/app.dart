@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:shuttr/app/router.dart';
 import 'package:shuttr/app/theme.dart';
+import 'package:shuttr/core/ui/turn.dart';
 
 class ShuttrApp extends ConsumerWidget {
   const new({super.key});
@@ -13,6 +14,7 @@ class ShuttrApp extends ConsumerWidget {
       title: 'Shuttr',
       debugShowCheckedModeBanner: false,
       theme: shuttrTheme(),
+      builder: (_, child) => PagesTurn(child: child!),
       routerConfig: ref.watch(routerProvider),
     );
   }

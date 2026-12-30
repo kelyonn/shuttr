@@ -64,4 +64,11 @@ class FakeCodecChannel implements CodecChannel {
   @override
   Future<void> turnPhoto(String path, int degrees) async =>
       turned.add((path, degrees));
+
+  /// Every [writeCaptureDate] asked for.
+  final Map<String, DateTime> dated = {};
+
+  @override
+  Future<void> writeCaptureDate(String path, DateTime date) async =>
+      dated[path] = date;
 }

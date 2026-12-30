@@ -1,8 +1,10 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:shuttr/app/theme.dart';
 import 'package:shuttr/core/ui/shuttr_ui.dart';
+import 'package:shuttr/core/ui/turn.dart';
 import 'package:shuttr/features/camera/body/camera_strip.dart';
 import 'package:shuttr/features/looks/look_registry.dart';
 import 'package:shuttr/features/looks/look_spec.dart';
@@ -45,25 +47,28 @@ String cameraKicker(LookSpec look, {List<LookSpec>? list}) {
   return '$kind / ${n.toString().padLeft(2, '0')}';
 }
 
-/// The paper half of the camera screen: which camera, the row of cameras, the
+/// The paper half of the camera: which camera, the row of cameras, the
 /// shutter with the gallery and lens on either side, and the small settings.
-/// Upright it is as tall as it needs; sideways it fills the panel, with the
-/// shutter under your right thumb.
+///
+/// Everything you press while shooting keeps its place on the phone however
+/// it is held, and turns where it stands. Only the cameras are laid out again,
+/// as a list, when the phone is on its side.
 class CameraDash extends StatelessWidget {
   const new({
     required this.spec,
-    required this.rollCount,
+    required this.photoCount,
     required this.flashLabel,
     required this.flashOn,
     required this.lensLabel,
     required this.busy,
     required this.onSelectLook,
     required this.onShutter,
-    required this.onRoll,
+    required this.onGallery,
     required this.onFlash,
     required this.onLens,
-    required this.onIndex,
+    required this.onSettings,
     this.onInfo,
+    this.onHold,
     this.shutterLabel,
     this.footLocked = false,
     this.lookList,
@@ -74,6 +79,8 @@ class CameraDash extends StatelessWidget {
     this.timerLabel = 'OFF',
     this.onTimer,
     this.latestPhotoPath,
+    this.latestMirrored = false,
+    this.saving = 0,
     super.key,
   });
 
@@ -84,20 +91,29 @@ class CameraDash extends StatelessWidget {
   final String timerLabel;
   final VoidCallback? onTimer;
 
-  /// Newest kept photo, shown as the gallery thumbnail.
+  /// The last photo taken, shown on the gallery key the moment it is shot.
   final String? latestPhotoPath;
+
+  /// That photo is still as the front camera saw it: show it mirrored.
+  final bool latestMirrored;
+
+  /// How many photos are still being developed and saved.
+  final int saving;
   final LookSpec spec;
-  final int rollCount;
+  final int photoCount;
   final String flashLabel;
   final bool flashOn;
   final String lensLabel;
   final bool busy;
   final ValueChanged<LookSpec> onSelectLook;
   final VoidCallback onShutter;
-  final VoidCallback onRoll;
+
+  /// Held down (true) and let go (false): keep shooting in between.
+  final ValueChanged<bool>? onHold;
+  final VoidCallback onGallery;
   final VoidCallback onFlash;
   final VoidCallback onLens;
-  final VoidCallback onIndex;
+  final VoidCallback onSettings;
 
   /// Overrides the shutter's label (e.g. CANCEL during the self-timer).
   final String? shutterLabel;
@@ -121,99 +137,196 @@ class CameraDash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sideways = isSideways(context);
     // Small phones: give the picture the room, not the panel.
     final tight = MediaQuery.sizeOf(context).longestSide < 740;
+    final list = lookList ?? looks;
+    Widget? modes({bool fill = false}) => onMode == null
+        ? null
+        : _ModeSwitch(
+            video: video,
+            enabled: !recording && !busy,
+            onMode: onMode!,
+            fill: fill,
+          );
+    final side = tight ? 56.0 : 64.0;
 
-    final name = _NamePlate(
-      spec: spec,
-      onInfo: onInfo,
-      onCycle: onCycle,
-      size: sideways || tight ? 36 : 44,
-      trailing: onMode == null
-          ? null
-          : _ModeSwitch(
-              video: video,
-              enabled: !recording && !busy,
-              onMode: onMode!,
-            ),
-    );
-    final cameras = CameraStrip(
-      cameras: lookList ?? looks,
-      selectedId: spec.id,
-      onPick: onSelectLook,
-      onInfo: onInfo,
-      enabled: !recording,
-      height: tight ? 54 : 62,
-      grid: sideways,
-    );
-    final side = tight || sideways ? 56.0 : 64.0;
-    final shutter = Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: tight ? 8 : 12),
-      child: Row(
+    // Upright. It also sets how deep the panel is, so the picture is the same
+    // size and in the same place whichever way the phone is held.
+    final upright = SizedBox(
+      height: tight ? 116 : 128,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _GalleryKey(
-            size: side,
-            path: latestPhotoPath,
-            count: rollCount,
-            onTap: footLocked ? null : onRoll,
+          _NamePlate(
+            spec: spec,
+            onInfo: onInfo,
+            onCycle: onCycle,
+            size: tight ? 36 : 44,
+            trailing: modes(),
           ),
-          const SizedBox(width: 10),
           Expanded(
-            child: _ShutterKey(
-              onPressed: busy && !recording ? null : onShutter,
-              label:
-                  shutterLabel ??
-                  (video ? (recording ? 'STOP' : 'REC') : 'SHOOT'),
-              live: recording,
-              height: side,
+            child: DecoratedBox(
+              decoration: topRule,
+              child: CameraStrip(
+                cameras: list,
+                selectedId: spec.id,
+                onPick: onSelectLook,
+                onInfo: onInfo,
+                enabled: !recording,
+              ),
             ),
-          ),
-          const SizedBox(width: 10),
-          _SideKey(
-            size: side,
-            semanticLabel: 'Lens $lensLabel, tap to switch',
-            onTap: footLocked ? null : onLens,
-            child: const Turned(child: Icon(Icons.cameraswitch_outlined)),
           ),
         ],
       ),
     );
-    final foot = _Foot(
-      flashLabel: flashLabel,
-      flashOn: flashOn,
-      video: video,
-      onFlash: onFlash,
-      onIndex: onIndex,
-      locked: footLocked,
-      timerLabel: timerLabel,
-      onTimer: video ? null : onTimer,
-    );
-
-    if (sideways) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          name,
-          Expanded(
-            child: DecoratedBox(
-              decoration: topRule,
-              child: SingleChildScrollView(child: cameras),
-            ),
-          ),
-          DecoratedBox(decoration: topRule, child: shutter),
-          foot,
-        ],
-      );
-    }
+    final turned = PhoneTurn.of(context) != 0;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        name,
-        DecoratedBox(decoration: topRule, child: cameras),
-        shutter,
-        foot,
+        Stack(
+          children: [
+            IgnorePointer(
+              ignoring: turned,
+              child: ExcludeSemantics(
+                excluding: turned,
+                child: AnimatedOpacity(
+                  opacity: turned ? 0 : 1,
+                  duration: turnTime,
+                  curve: turned
+                      ? const Interval(0, 0.4)
+                      : const Interval(0.35, 1),
+                  child: upright,
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: IgnorePointer(
+                ignoring: !turned,
+                child: TurnFade(
+                  builder: (context, turns) => turns == 0
+                      ? const SizedBox.expand()
+                      : _SidePicker(
+                          cameras: list,
+                          spec: spec,
+                          onSelectLook: onSelectLook,
+                          onInfo: onInfo,
+                          onCycle: onCycle,
+                          enabled: !recording,
+                          modes: modes(fill: true),
+                        ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        DecoratedBox(
+          decoration: topRule,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: tight ? 8 : 12,
+            ),
+            child: Row(
+              children: [
+                _GalleryKey(
+                  size: side,
+                  path: latestPhotoPath,
+                  mirrored: latestMirrored,
+                  count: photoCount,
+                  saving: saving,
+                  onTap: footLocked ? null : onGallery,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _ShutterKey(
+                    onPressed: busy && !recording ? null : onShutter,
+                    onHold: video ? null : onHold,
+                    label:
+                        shutterLabel ??
+                        (video ? (recording ? 'STOP' : 'REC') : 'SHOOT'),
+                    live: recording,
+                    height: side,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                _SideKey(
+                  size: side,
+                  semanticLabel: 'Lens $lensLabel, tap to switch',
+                  onTap: footLocked ? null : onLens,
+                  child: const Turned(child: Icon(Icons.cameraswitch_outlined)),
+                ),
+              ],
+            ),
+          ),
+        ),
+        _Foot(
+          flashLabel: flashLabel,
+          flashOn: flashOn,
+          video: video,
+          onFlash: onFlash,
+          onSettings: onSettings,
+          locked: footLocked,
+          timerLabel: timerLabel,
+          onTimer: video ? null : onTimer,
+        ),
+      ],
+    );
+  }
+}
+
+/// The name and the cameras with the phone on its side: a narrow column
+/// between the picture and the shutter.
+class _SidePicker extends StatelessWidget {
+  const new({
+    required this.cameras,
+    required this.spec,
+    required this.onSelectLook,
+    required this.onInfo,
+    required this.onCycle,
+    required this.enabled,
+    required this.modes,
+  });
+
+  final List<LookSpec> cameras;
+  final LookSpec spec;
+  final ValueChanged<LookSpec> onSelectLook;
+  final ValueChanged<LookSpec>? onInfo;
+  final ValueChanged<int>? onCycle;
+  final bool enabled;
+  final Widget? modes;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _NamePlate(
+          spec: spec,
+          onInfo: onInfo,
+          onCycle: onCycle,
+          size: 32,
+          about: false,
+          trailing: null,
+        ),
+        if (modes != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+            child: modes,
+          ),
+        Expanded(
+          child: DecoratedBox(
+            decoration: topRule,
+            child: CameraStrip(
+              cameras: cameras,
+              selectedId: spec.id,
+              onPick: onSelectLook,
+              onInfo: onInfo,
+              enabled: enabled,
+              list: true,
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -227,19 +340,23 @@ class _NamePlate extends StatelessWidget {
     required this.onCycle,
     required this.size,
     required this.trailing,
+    this.about = true,
   });
 
   final LookSpec spec;
   final ValueChanged<LookSpec>? onInfo;
   final ValueChanged<int>? onCycle;
   final double size;
+
+  /// Says that the name can be pressed, where there is room to.
+  final bool about;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final mark = cameraMark(spec);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      padding: EdgeInsets.symmetric(horizontal: about ? 16 : 10, vertical: 8),
       child: Row(
         children: [
           Expanded(
@@ -279,7 +396,7 @@ class _NamePlate extends StatelessWidget {
                               style: Typo.sub.copyWith(fontSize: size * 0.6),
                             ),
                           ],
-                          if (onInfo != null) ...[
+                          if (about && onInfo != null) ...[
                             const SizedBox(width: 10),
                             const Text('ABOUT ›', style: Typo.micro),
                           ],
@@ -302,15 +419,18 @@ class _NamePlate extends StatelessWidget {
   }
 }
 
+/// Tap for one photo, hold to keep shooting.
 class _ShutterKey extends StatefulWidget {
   const new({
     required this.onPressed,
+    required this.onHold,
     required this.label,
     required this.live,
     required this.height,
   });
 
   final VoidCallback? onPressed;
+  final ValueChanged<bool>? onHold;
   final String label;
 
   /// Recording: the key stays red.
@@ -324,19 +444,51 @@ class _ShutterKey extends StatefulWidget {
 class _ShutterKeyState extends State<_ShutterKey> {
   bool _down = false;
 
+  void _press(bool down) {
+    if (_down != down) setState(() => _down = down);
+  }
+
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null;
+    final hold = enabled ? widget.onHold : null;
     final fill = _down || widget.live ? Palette.press : Palette.ink;
+    final style = Typo.name.copyWith(
+      fontSize: 24,
+      height: 1.1,
+      letterSpacing: 2.4,
+      color: Palette.paper,
+    );
+    // On its side the word has only the key's height to fit in.
+    final word = TextPainter(
+      text: TextSpan(text: widget.label, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final fits = math.min<double>(1, (widget.height - 18) / word.width);
+    word.dispose();
     return Semantics(
       button: true,
       enabled: enabled,
       label: widget.label,
       child: GestureDetector(
-        onTapDown: enabled ? (_) => setState(() => _down = true) : null,
-        onTapCancel: () => setState(() => _down = false),
-        onTapUp: (_) => setState(() => _down = false),
+        onTapDown: enabled ? (_) => _press(true) : null,
+        onTapCancel: () => _press(false),
+        onTapUp: (_) => _press(false),
         onTap: widget.onPressed,
+        onLongPressStart: hold == null
+            ? null
+            : (_) {
+                _press(true);
+                hold(true);
+              },
+        onLongPressEnd: hold == null
+            ? null
+            : (_) {
+                _press(false);
+                hold(false);
+              },
+        onLongPressCancel: hold == null ? null : () => hold(false),
         // Presses in like a real key: a small squash, colour easing to red.
         child: AnimatedScale(
           scale: _down ? 0.96 : 1,
@@ -359,16 +511,18 @@ class _ShutterKeyState extends State<_ShutterKey> {
                   ),
                 ),
                 child: ExcludeSemantics(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 160),
-                    child: Text(
-                      widget.label,
-                      key: ValueKey(widget.label),
-                      style: Typo.name.copyWith(
-                        fontSize: 24,
-                        height: 1.1,
-                        letterSpacing: 2.4,
-                        color: Palette.paper,
+                  child: Turned(
+                    child: AnimatedScale(
+                      scale: PhoneTurn.of(context) == 0 ? 1 : fits,
+                      duration: turnTime,
+                      curve: Curves.easeInOutCubic,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 160),
+                        child: Text(
+                          widget.label,
+                          key: ValueKey(widget.label),
+                          style: style,
+                        ),
                       ),
                     ),
                   ),
@@ -417,41 +571,97 @@ class _SideKey extends StatelessWidget {
   }
 }
 
-/// Your last photo, and the way into the gallery.
+/// Your last photo, and the way to all of them. A new one drops in the moment
+/// it is shot; the count on it is how many are still being saved.
 class _GalleryKey extends StatelessWidget {
   const new({
     required this.size,
     required this.path,
+    required this.mirrored,
     required this.count,
+    required this.saving,
     required this.onTap,
   });
 
   final double size;
   final String? path;
+  final bool mirrored;
   final int count;
+  final int saving;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     const empty = Icon(Icons.photo_library_outlined);
     final file = path;
+    final photos = '$count ${count == 1 ? 'photo' : 'photos'}';
     return _SideKey(
       size: size,
-      semanticLabel: 'Gallery, $count ${count == 1 ? 'photo' : 'photos'}',
+      semanticLabel: saving == 0
+          ? 'Gallery, $photos'
+          : 'Gallery, $photos, saving $saving',
       onTap: onTap,
       child: Turned(
         child: file == null
             ? empty
             : Padding(
                 padding: const EdgeInsets.all(3),
-                child: Image.file(
-                  File(file),
-                  width: size,
-                  height: size,
-                  fit: BoxFit.cover,
-                  cacheWidth: 240,
-                  gaplessPlayback: true,
-                  errorBuilder: (_, _, _) => empty,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 240),
+                      switchInCurve: Curves.easeOutCubic,
+                      transitionBuilder: (child, animation) => FadeTransition(
+                        opacity: animation,
+                        child: ScaleTransition(
+                          scale: Tween<double>(
+                            begin: 1.25,
+                            end: 1,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      ),
+                      layoutBuilder: (current, previous) => ClipRect(
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [...previous, ?current],
+                        ),
+                      ),
+                      child: Transform.flip(
+                        key: ValueKey(file),
+                        flipX: mirrored,
+                        child: Image.file(
+                          File(file),
+                          fit: BoxFit.cover,
+                          cacheWidth: 240,
+                          gaplessPlayback: true,
+                          errorBuilder: (_, _, _) => empty,
+                        ),
+                      ),
+                    ),
+                    if (saving > 0)
+                      Align(
+                        alignment: Alignment.topRight,
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 20),
+                          height: 20,
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          color: Palette.press,
+                          child: Center(
+                            widthFactor: 1,
+                            child: Text(
+                              '$saving',
+                              style: Typo.micro.copyWith(
+                                letterSpacing: 0,
+                                fontWeight: FontWeight.w600,
+                                color: Palette.cream,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
       ),
@@ -466,7 +676,7 @@ class _Foot extends StatelessWidget {
     required this.flashOn,
     required this.video,
     required this.onFlash,
-    required this.onIndex,
+    required this.onSettings,
     required this.locked,
     required this.timerLabel,
     required this.onTimer,
@@ -476,7 +686,7 @@ class _Foot extends StatelessWidget {
   final bool flashOn;
   final bool video;
   final VoidCallback onFlash;
-  final VoidCallback onIndex;
+  final VoidCallback onSettings;
   final bool locked;
   final String timerLabel;
   final VoidCallback? onTimer;
@@ -504,24 +714,51 @@ class _Foot extends StatelessWidget {
           child: ExcludeSemantics(
             child: Opacity(
               opacity: onTap == null ? 0.4 : 1,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                    children: [
-                      Turned(child: Icon(icon, size: 18)),
-                      const SizedBox(width: 6),
-                      Text(
-                        text,
-                        style: Typo.labelBold.copyWith(
-                          fontSize: 12,
-                          letterSpacing: 0.7,
+              child: TurnFade(
+                spin: true,
+                builder: (context, turns) {
+                  final style = Typo.labelBold.copyWith(
+                    fontSize: 12,
+                    letterSpacing: 0.7,
+                  );
+                  if (turns == 0) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          children: [
+                            Icon(icon, size: 18),
+                            const SizedBox(width: 6),
+                            Text(text, style: style),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
+                    );
+                  }
+                  return SizedBox(
+                    width: 42,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(icon, size: 18),
+                        const SizedBox(height: 5),
+                        for (final word in text.split(' '))
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              word,
+                              style: style.copyWith(
+                                fontSize: 10,
+                                letterSpacing: 0,
+                                height: 1.2,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ),
           ),
@@ -557,7 +794,7 @@ class _Foot extends StatelessWidget {
           cell(
             Icons.tune,
             'SETTINGS',
-            locked ? null : onIndex,
+            locked ? null : onSettings,
             semantics: 'Settings',
           ),
         ],
@@ -568,8 +805,15 @@ class _Foot extends StatelessWidget {
 
 /// PHOTO | VIDEO, two cells big enough for a thumb.
 class _ModeSwitch extends StatelessWidget {
-  const new({required this.video, required this.enabled, required this.onMode});
+  const new({
+    required this.video,
+    required this.enabled,
+    required this.onMode,
+    this.fill = false,
+  });
 
+  /// Share all the width there is.
+  final bool fill;
   final bool video;
   final bool enabled;
   final ValueChanged<bool> onMode;
@@ -577,23 +821,27 @@ class _ModeSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget cell(String label, {required bool on, required bool value}) {
-      return TapCell(
+      final cell = TapCell(
         onTap: enabled && !on ? () => onMode(value) : null,
         on: on,
         height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
+        padding: EdgeInsets.symmetric(horizontal: fill ? 0 : 10),
         alignment: Alignment.center,
         semanticLabel: label,
         child: ExcludeSemantics(
-          child: Text(label, style: Typo.label.copyWith(letterSpacing: 1.2)),
+          child: Text(
+            label,
+            style: Typo.label.copyWith(letterSpacing: fill ? 0.4 : 1.2),
+          ),
         ),
       );
+      return fill ? Expanded(child: cell) : cell;
     }
 
     return DecoratedBox(
       decoration: BoxDecoration(border: Border.all(color: Palette.ink)),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
         children: [
           cell('PHOTO', on: !video, value: false),
           cell('VIDEO', on: video, value: true),

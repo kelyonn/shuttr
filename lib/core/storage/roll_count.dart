@@ -5,26 +5,22 @@ import 'package:shuttr/features/settings/settings_repository.dart';
 /// SharedPreferences key: the highest frame number ever used.
 const frameCounterKey = 'frameCounter';
 
-/// How many frames are on the roll (the gallery's count). Invalidate after
-/// saving or deleting a photo.
-final FutureProvider<int> rollCountProvider = FutureProvider.autoDispose<int>((
-  ref,
-) async {
-  final photos = await PhotoStore().listAll();
-  // Frame numbers only ever go up, so deleting a photo never makes the next
-  // one reuse a number. An existing roll seeds the counter.
-  final prefs = ref.read(sharedPreferencesProvider);
-  final stored = prefs.getInt(frameCounterKey) ?? 0;
-  if (photos.length > stored) {
-    await prefs.setInt(frameCounterKey, photos.length);
-  }
-  return photos.length;
-});
+/// Every kept photo, newest first. Follows the store by itself.
+final FutureProvider<List<StoredPhoto>> photosProvider =
+    FutureProvider.autoDispose<List<StoredPhoto>>((ref) {
+      photoStoreRevision.addListener(ref.invalidateSelf);
+      ref.onDispose(
+        () => photoStoreRevision.removeListener(ref.invalidateSelf),
+      );
+      return PhotoStore().listAll();
+    });
 
-/// The frame number the next shot will get.
+/// The frame number the next shot will get. Numbers only ever go up, so
+/// deleting a photo never makes the next one reuse a number; a gallery older
+/// than the counter sets where it starts.
 int nextFrameNumber(WidgetRef ref) {
   final prefs = ref.read(sharedPreferencesProvider);
-  final count = ref.read(rollCountProvider).value ?? 0;
+  final count = ref.read(photosProvider).value?.length ?? 0;
   final stored = prefs.getInt(frameCounterKey) ?? 0;
   return (stored > count ? stored : count) + 1;
 }
@@ -33,9 +29,11 @@ int nextFrameNumber(WidgetRef ref) {
 Future<void> useFrameNumber(WidgetRef ref, int number) =>
     ref.read(sharedPreferencesProvider).setInt(frameCounterKey, number);
 
-/// The newest kept photo's path, for the gallery thumbnail on the camera.
-final FutureProvider<String?> latestPhotoProvider =
-    FutureProvider.autoDispose<String?>((ref) async {
-      final photos = await PhotoStore().listAll();
-      return photos.isEmpty ? null : photos.first.photoPath;
-    });
+/// Stored-but-undeveloped frames on the current roll (Roll mode).
+final FutureProvider<int> exposuresOnRollProvider = FutureProvider.autoDispose((
+  ref,
+) {
+  photoStoreRevision.addListener(ref.invalidateSelf);
+  ref.onDispose(() => photoStoreRevision.removeListener(ref.invalidateSelf));
+  return PhotoStore().exposuresOnRoll();
+});

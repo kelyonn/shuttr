@@ -23,7 +23,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 LOG = open(OUT / 'walk.log', 'w')
 START = time.time()
 # Past this the walk stops where it is and hands over what it has.
-BUDGET = 15 * 60
+BUDGET = 20 * 60
 
 
 class OutOfTime(Exception):
@@ -131,16 +131,61 @@ def shoot():
     return tap(r'^SHOOT|^Take', wait=2)
 
 
+def centre(n):
+    return (n[1][0] + n[1][2]) // 2, (n[1][1] + n[1][3]) // 2
+
+
+def film(name, act, seconds=7):
+    """Records the screen while [act] happens, to look at what moves."""
+    rec = subprocess.Popen(['adb', 'shell', 'screenrecord', '--time-limit', str(seconds),
+                            '--bit-rate', '12000000', '/sdcard/film.mp4'])
+    time.sleep(1.5)
+    act()
+    try:
+        rec.wait(timeout=seconds + 20)
+    except subprocess.TimeoutExpired:
+        rec.kill()
+    time.sleep(1)
+    adb('pull', '/sdcard/film.mp4', str(OUT / f'{name}.mp4'))
+    log('film', name)
+
+
+def in_phone_gallery():
+    said = sh("content query --uri content://media/external/images/media --projection _display_name:datetaken "
+              "--where \"relative_path LIKE '%Shuttr%'\"")
+    return [l for l in said.splitlines() if l.startswith('Row:')]
+
+
+def kept():
+    n = sh(f'ls /data/data/{PKG}/app_flutter/photos').split()
+    left = sh(f'ls /data/data/{PKG}/app_flutter/shots').split()
+    return len([x for x in n if x.endswith('.jpg')]), len([x for x in left if x.endswith('.jpg')])
+
+
+def until_saved(want, seconds=90):
+    """Waits for [want] photos to be kept with none waiting."""
+    began = time.time()
+    while time.time() - began < seconds:
+        now = kept()
+        if now[1] == 0 and now[0] >= want:
+            break
+        time.sleep(1.5)
+    now = kept()
+    log(f'{now[0]} photos kept (wanted {want}), {now[1]} waiting, '
+        f'{len(in_phone_gallery())} in the phone gallery, after {time.time() - began:.0f} s')
+    return now[0]
+
+
 def pull(tag):
     adb('root')
     time.sleep(2)
     adb('wait-for-device')
     d = OUT / f'files_{tag}'
     d.mkdir(exist_ok=True)
-    listing = sh(f'find /data/data/{PKG}/app_flutter /data/data/{PKG}/files -name "*.jpg"')
-    log('photos kept:', len(listing.split()))
+    listing = sh(f'find /data/data/{PKG}/app_flutter /data/data/{PKG}/files -name "*.jpg" -o -name "*.mp4"')
+    log('files kept:', len(listing.split()))
     for p in listing.split():
-        if p.endswith('.jpg'):
+        if p.endswith(('.jpg', '.mp4')):
             adb('pull', p, str(d / '__'.join(p.split('/')[-2:])))
 
 
@@ -174,31 +219,80 @@ def main():
         both('06_cameras')
         tap(r'^Close cameras', tries=1, quiet=True)
 
+    adb('root')
+    time.sleep(3)
+    adb('wait-for-device')
+
+    # One, and the photo behind the last-photo key.
+    shoot()
+    shot('07_shot_portrait')
+    total = until_saved(1)
+    tap(r'^Gallery', wait=3)
+    both('08_last_photo')
+    back()
+
+    # Many: taps as fast as they come, then the shutter held down.
+    key = find(r'^SHOOT')
+    if key:
+        x, y = centre(key)
+        film('07_five_taps', lambda: sh('; '.join([f'input tap {x} {y}'] * 5)), 8)
+        total = until_saved(total + 5)
+        shot('07_after_five')
+        film('07_held', lambda: sh(f'input swipe {x} {y} {x} {y} 3500'), 8)
+        shot('07_after_holding')
+        time.sleep(2)
+        n = kept()
+        total = until_saved(sum(n))
+
+        # Straight to the home screen, and the app stopped halfway.
+        sh('; '.join([f'input tap {x} {y}'] * 3) + '; input keyevent KEYCODE_HOME')
+        time.sleep(1)
+        log('at home:', kept())
+        time.sleep(25)
+        log('at home, later:', kept())
+        sh(f'am force-stop {PKG}')
+        log('stopped:', kept())
+        sh(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1')
+        time.sleep(8)
+        total = until_saved(total + 3)
+        for row in in_phone_gallery()[-3:]:
+            log('  ', row)
+
+    # Turning: the picture and the shutter stay where they are.
+    sh('settings put global window_animation_scale 1')
+    film('09_turn', turn)
     if shoot():
-        shot('07_developing_portrait')
-        time.sleep(12)
-        both('08_review')
-        tap(r'^KEEP', wait=6)
-    turn()
-    if shoot():
-        time.sleep(12)
-        shot('09_review_shot_sideways')
-        tap(r'^KEEP', wait=6)
-    turn(3)
+        shot('09_shot_sideways')
+        total = until_saved(total + 1)
+    # The pages do turn. In and out of one with the phone on its side.
+    def there_and_back():
+        n = find(r'^Gallery', tries=1)
+        if n:
+            sh('input tap {} {}'.format(*centre(n)))
+            time.sleep(3.5)
+            back()
+    film('09_page_sideways', there_and_back, 12)
+    tap(r'^Gallery', wait=3)
+    shot('08_photo_shot_sideways')
+    back()
+    film('09_turn_back', lambda: turn(3), 14)
 
     # Auto-rotate off, phone on its side: the photo must still be upright.
     sh('settings put system accelerometer_rotation 0')
     turn()
     shot('09_autorotate_off_screen')
-    if shoot():
-        time.sleep(12)
-        shot('09_autorotate_off_review')
-        tap(r'^KEEP', wait=6)
+    shoot()
+    total = until_saved(total + 1)
     turn(3)
+    tap(r'^Gallery', wait=3)
+    shot('09_autorotate_off_photo')
+    back()
     sh('settings put system accelerometer_rotation 1')
+    sh('settings put global window_animation_scale 0')
     time.sleep(2)
 
     tap(r'^Gallery', wait=3)
+    tap(r'^All photos', wait=3)
     if tap(r'^IMPORT', wait=5):
         shot('10_picker')
         picks = [n for n in nodes() if re.search(r'(?i)photo taken', n[0])][:6]
@@ -232,38 +326,53 @@ def main():
     shot('16_select_portrait')
     tap(r'^CANCEL')
     back()
+    back()
 
     tap(r'^SETTINGS|^Settings', wait=3)
     both('17_settings')
     back()
 
-    # Another camera, then the same shot in a third one from the review page.
+    # A few in another camera, and a selfie.
     if tap(r'^Disposable', wait=3):
         both('20_disposable')
-        if shoot():
-            time.sleep(12)
-            shot('20_disposable_review')
-            if tap(r'^Instant', wait=12):
-                both('21_same_shot_instant')
-            tap(r'^KEEP', wait=6)
+        total = kept()[0]
+        shoot()
+        shoot()
+        total = until_saved(total + 2)
+        tap(r'^Gallery', wait=3)
+        shot('20_disposable_photo')
+        back()
         tap(r"^Digi '03", wait=3)
 
     tap(r'^Lens', wait=5)
     both('19_front')
     if shoot():
-        time.sleep(12)
-        shot('19_front_review')
-        tap(r'^KEEP', wait=6)
+        until_saved(total + 1)
+        tap(r'^Gallery', wait=3)
+        shot('19_front_photo')
+        back()
     tap(r'^Lens', wait=5)
 
     if tap(r'^VIDEO\b', wait=3):
         tap(r'(?i)while using the app', tries=2, quiet=True, wait=3)
         time.sleep(3)
         both('18_video')
-        if tap(r'^REC', wait=4):
-            shot('18_video_recording')
-            tap(r'^STOP|^REC', wait=20)
-            both('18_video_review')
+        # Filmed upright, then with the phone on its side.
+        for way in ('upright', 'sideways'):
+            if way == 'sideways':
+                turn()
+            if tap(r'^REC', wait=5):
+                shot(f'18_video_recording_{way}')
+                tap(r'^STOP|^REC', wait=2)
+                for _ in range(40):
+                    if find(r'^BACK TO CAMERA', tries=1):
+                        break
+                    time.sleep(2)
+                time.sleep(2)
+                shot(f'18_video_done_{way}')
+                tap(r'^BACK TO CAMERA', wait=3)
+            if way == 'sideways':
+                turn(3)
 
 
 def finish():

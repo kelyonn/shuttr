@@ -112,6 +112,23 @@ class CodecPlugin : FlutterPlugin, MethodCallHandler {
                     }
                 }
             }
+            "writeCaptureDate" -> {
+                val path = call.argument<String>("path")
+                val millis = call.argument<Number>("millis")
+                if (path == null || millis == null) {
+                    result.error("bad_args", "path and millis are required", null)
+                    return
+                }
+                scope.launch {
+                    try {
+                        writeCaptureDate(path, millis.toLong())
+                        result.postSuccess(null)
+                    } catch (e: Exception) {
+                        // A photo without a date is still a photo.
+                        result.postSuccess(null)
+                    }
+                }
+            }
             "readFlashFired" -> {
                 val path = call.argument<String>("path")
                 if (path == null) {
@@ -203,6 +220,23 @@ class CodecPlugin : FlutterPlugin, MethodCallHandler {
             ?: return null
         val format = java.text.SimpleDateFormat("yyyy:MM:dd HH:mm:ss", java.util.Locale.US)
         return format.parse(raw)?.time
+    }
+
+    /// The date the way a camera writes it: local time, with its zone beside
+    /// it. Only the header is rewritten, never the picture.
+    private fun writeCaptureDate(path: String, millis: Long) {
+        val at = java.util.Date(millis)
+        val date = java.text.SimpleDateFormat("yyyy:MM:dd HH:mm:ss", java.util.Locale.US).format(at)
+        val zone = java.text.SimpleDateFormat("XXX", java.util.Locale.US).format(at).replace("Z", "+00:00")
+        ExifInterface(path).apply {
+            setAttribute(ExifInterface.TAG_DATETIME, date)
+            setAttribute(ExifInterface.TAG_DATETIME_ORIGINAL, date)
+            setAttribute(ExifInterface.TAG_DATETIME_DIGITIZED, date)
+            setAttribute(ExifInterface.TAG_OFFSET_TIME, zone)
+            setAttribute(ExifInterface.TAG_OFFSET_TIME_ORIGINAL, zone)
+            setAttribute(ExifInterface.TAG_SOFTWARE, "Shuttr")
+            saveAttributes()
+        }
     }
 
     /// Whether EXIF says the flash fired (bit 0 of the Flash tag), or null

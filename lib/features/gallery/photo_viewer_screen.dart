@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,11 +9,15 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shuttr/app/router.dart';
 import 'package:shuttr/app/theme.dart';
+import 'package:shuttr/core/storage/photo_meta.dart';
 import 'package:shuttr/core/storage/photo_store.dart';
+import 'package:shuttr/core/storage/roll_count.dart';
+import 'package:shuttr/core/storage/shot.dart';
 import 'package:shuttr/core/ui/shuttr_ui.dart';
 import 'package:shuttr/features/camera/body/camera_dash.dart';
 import 'package:shuttr/features/camera/body/camera_glyph.dart';
 import 'package:shuttr/features/camera/character/developing_print.dart';
+import 'package:shuttr/features/camera/shot_saver.dart';
 import 'package:shuttr/features/gallery/gallery_screen.dart' show monthNames;
 import 'package:shuttr/features/gallery/redevelop_service.dart';
 import 'package:shuttr/features/looks/look_registry.dart';
@@ -19,13 +25,24 @@ import 'package:shuttr/features/looks/look_spec.dart';
 import 'package:shuttr/features/paywall/entitlement_repository.dart';
 import 'package:shuttr/features/settings/settings_repository.dart';
 
-/// A swipeable full-screen viewer (S18) over the photos the gallery grid
-/// was showing, starting at whichever one was tapped. Share, re-develop
-/// and delete all act on whichever photo is currently on screen.
+/// A swipeable full-screen viewer (S18). Share, re-develop and delete all act
+/// on whichever photo is currently on screen.
 class PhotoViewerScreen extends ConsumerStatefulWidget {
-  const new({required this.photos, required this.initialIndex, super.key});
+  /// Over the photos the gallery grid was showing, starting at whichever one
+  /// was tapped.
+  const new({
+    required List<StoredPhoto> this.photos,
+    required this.initialIndex,
+    super.key,
+  });
 
-  final List<StoredPhoto> photos;
+  /// Straight from the camera: the photo just taken, with every other one
+  /// behind it. One that is still developing is there too, and turns into the
+  /// finished photo in front of you.
+  const new latest({super.key}) : photos = null, initialIndex = 0;
+
+  /// Null when it follows the camera.
+  final List<StoredPhoto>? photos;
   final int initialIndex;
 
   @override
@@ -35,13 +52,78 @@ class PhotoViewerScreen extends ConsumerStatefulWidget {
 class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
   final _photoStore = PhotoStore();
   final _redevelopService = RedevelopService();
-  late final List<StoredPhoto> _photos = List.of(widget.photos);
+  late final List<StoredPhoto> _photos = List.of(widget.photos ?? const []);
+  List<StoredPhoto> _stored = const [];
+  bool get _fromCamera => widget.photos == null;
   late int _currentIndex = widget.initialIndex;
   late final _controller = PageController(initialPage: widget.initialIndex);
   var _busy = false;
   var _zoomed = false;
 
   StoredPhoto get _current => _photos[_currentIndex];
+
+  /// The shot behind a photo that is still developing.
+  Shot? _shotOf(StoredPhoto photo) => ShotSaver.instance.waiting.value
+      .where((s) => s.id == photo.meta.id)
+      .firstOrNull;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_fromCamera) return;
+    _stored = ref.read(photosProvider).value ?? const [];
+    _merge();
+    photoStoreRevision.addListener(_onStoreChanged);
+    ShotSaver.instance.waiting.addListener(_onShots);
+  }
+
+  @override
+  void dispose() {
+    if (_fromCamera) {
+      photoStoreRevision.removeListener(_onStoreChanged);
+      ShotSaver.instance.waiting.removeListener(_onShots);
+    }
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onShots() => setState(_merge);
+
+  Future<void> _onStoreChanged() async {
+    final stored = await _photoStore.listAll();
+    if (!mounted) return;
+    setState(() {
+      _stored = stored;
+      _merge();
+    });
+  }
+
+  /// What is still developing first, then what is saved. A photo keeps its
+  /// place when it goes from one to the other.
+  void _merge() {
+    final saved = {for (final p in _stored) p.meta.id};
+    _photos
+      ..clear()
+      ..addAll([
+        for (final s in ShotSaver.instance.waiting.value)
+          if (s.developed && !saved.contains(s.id))
+            StoredPhoto(
+              meta: PhotoMeta(
+                id: s.id,
+                lookId: s.lookId,
+                lookVersion: 1,
+                capturedAt: s.capturedAt,
+                source: PhotoSource.capture,
+              ),
+              photoPath: s.path,
+              originalPath: s.path,
+            ),
+        ..._stored,
+      ]);
+    if (_currentIndex >= _photos.length) {
+      _currentIndex = math.max(0, _photos.length - 1);
+    }
+  }
 
   Future<void> _share() async {
     try {
@@ -98,7 +180,7 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
             label: 'UNDO',
             onPressed: () {
               unawaited(_photoStore.restorePhoto(removed.meta.id));
-              if (mounted && !last) {
+              if (mounted && !last && !_fromCamera) {
                 setState(() => _photos.insert(index, removed));
               }
             },
@@ -156,12 +238,16 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final paper = ref.watch(settingsProvider).bodyTheme.paperColor;
+    // Between the last shot being saved and the list being read again.
+    if (_photos.isEmpty) return ColoredBox(color: paper);
+    final shot = _shotOf(_current);
+    final ready = shot == null;
     final look = _specFor(_current) ?? looks.first;
     final mark = cameraMark(look);
-    final paper = ref.watch(settingsProvider).bodyTheme.paperColor;
+    final all = widget.photos ?? _photos;
     final frame =
-        (widget.photos.length -
-                widget.photos.indexWhere((p) => p.meta.id == _current.meta.id))
+        (all.length - all.indexWhere((p) => p.meta.id == _current.meta.id))
             .toString()
             .padLeft(3, '0');
 
@@ -173,7 +259,9 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
           paper: paper,
           plate: FilmPlate(
             frameLabel: 'NO.$frame',
-            rightLabel: '${_currentIndex + 1}/${_photos.length}',
+            rightLabel: ready
+                ? '${_currentIndex + 1}/${_photos.length}'
+                : 'DEVELOPING',
             photo: PageView.builder(
               controller: _controller,
               itemCount: _photos.length,
@@ -190,10 +278,9 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
                 onZoomChanged: (zoomed) {
                   if (zoomed != _zoomed) setState(() => _zoomed = zoomed);
                 },
-                child: PrintImage(
-                  path: _photos[index].photoPath,
-                  spec: _specFor(_photos[index]),
-                  shotAt: _photos[index].meta.capturedAt,
+                child: _Developing(
+                  photo: _photos[index],
+                  shot: _shotOf(_photos[index]),
                 ),
               ),
             ),
@@ -203,11 +290,27 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TapCell(
-                  onTap: () => Navigator.of(context).pop(),
-                  height: 40,
-                  semanticLabel: 'Back',
-                  child: const Text('← GALLERY', style: Typo.label),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    TapCell(
+                      onTap: () => Navigator.of(context).pop(),
+                      height: 40,
+                      semanticLabel: 'Back',
+                      child: Text(
+                        _fromCamera ? '← CAMERA' : '← GALLERY',
+                        style: Typo.label,
+                      ),
+                    ),
+                    if (_fromCamera)
+                      TapCell(
+                        onTap: () =>
+                            unawaited(context.push<void>(AppRoutes.gallery)),
+                        height: 40,
+                        semanticLabel: 'All photos',
+                        child: const Text('ALL PHOTOS →', style: Typo.label),
+                      ),
+                  ],
                 ),
                 FittedBox(
                   fit: BoxFit.scaleDown,
@@ -238,22 +341,58 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
                 _ViewerAction(
                   label: 'SHARE',
                   first: true,
-                  onTap: () => unawaited(_share()),
+                  onTap: ready ? () => unawaited(_share()) : null,
                 ),
                 _ViewerAction(
                   flex: 2,
-                  label: _busy ? 'DEVELOPING…' : 'ANOTHER CAMERA',
-                  onTap: _busy ? null : () => unawaited(_redevelop()),
+                  label: _busy || !ready ? 'DEVELOPING…' : 'ANOTHER CAMERA',
+                  onTap: _busy || !ready ? null : () => unawaited(_redevelop()),
                 ),
                 _ViewerAction(
                   label: 'DELETE',
-                  onTap: () => unawaited(_delete()),
+                  onTap: ready ? () => unawaited(_delete()) : null,
                 ),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The photo, or, while it develops, what the camera saw; the finished photo
+/// comes up through it.
+class _Developing extends StatelessWidget {
+  const new({required this.photo, required this.shot});
+
+  final StoredPhoto photo;
+  final Shot? shot;
+
+  @override
+  Widget build(BuildContext context) {
+    final waiting = shot;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 600),
+      layoutBuilder: (current, previous) =>
+          Stack(alignment: Alignment.center, children: [...previous, ?current]),
+      child: waiting != null
+          ? Transform.flip(
+              key: const ValueKey('shot'),
+              flipX: waiting.mirror,
+              child: Image.file(
+                File(waiting.path),
+                cacheWidth: 1200,
+                gaplessPlayback: true,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            )
+          : PrintImage(
+              key: ValueKey(photo.photoPath),
+              path: photo.photoPath,
+              spec: _specFor(photo),
+              shotAt: photo.meta.capturedAt,
+            ),
     );
   }
 }
@@ -283,9 +422,12 @@ class _ViewerAction extends StatelessWidget {
         border: first
             ? null
             : const Border(left: BorderSide(color: Palette.ink)),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(label, style: Typo.labelBold.copyWith(fontSize: 12)),
+        child: Opacity(
+          opacity: onTap == null ? 0.35 : 1,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label, style: Typo.labelBold.copyWith(fontSize: 12)),
+          ),
         ),
       ),
     );

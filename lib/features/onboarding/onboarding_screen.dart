@@ -48,8 +48,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       if (askPermissions) {
         await Permission.camera.request();
         // Saving photos is asked now, with the reason on screen, not in the
-        // middle of the first KEEP. Refusing is fine: it is asked again
-        // when the first photo is kept.
+        // middle of shooting. Refusing is fine: Shuttr still keeps them, and
+        // asks once more after you have looked at the first ones.
         try {
           if (!await Gal.hasAccess()) await Gal.requestAccess();
         } on Object {
@@ -326,11 +326,11 @@ class _PageTwo extends StatelessWidget {
     }
 
     return _Page(
-      headline: 'PICK.\nSHOOT.\nKEEP.',
+      headline: 'PICK.\nSHOOT.\nREPEAT.',
       children: [
         step('1', 'PICK A CAMERA', 'Each one has its own look and flash.'),
-        step('2', 'SHOOT', 'The look is already on the screen.'),
-        step('3', 'KEEP OR RETAKE', 'Or try the shot in another camera.'),
+        step('2', 'KEEP SHOOTING', 'Tap for one photo, hold for many.'),
+        step('3', 'THAT IS IT', 'Every photo saves itself to your gallery.'),
       ],
     );
   }

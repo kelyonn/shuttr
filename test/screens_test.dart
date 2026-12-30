@@ -21,11 +21,11 @@ import 'package:shuttr/app/theme.dart';
 import 'package:shuttr/core/storage/photo_meta.dart';
 import 'package:shuttr/core/storage/photo_store.dart';
 import 'package:shuttr/core/ui/shuttr_ui.dart';
+import 'package:shuttr/core/ui/turn.dart';
+import 'package:shuttr/features/camera/body/camera_body.dart';
 import 'package:shuttr/features/camera/body/camera_card.dart';
 import 'package:shuttr/features/camera/body/camera_dash.dart';
 import 'package:shuttr/features/camera/camera_screen.dart';
-import 'package:shuttr/features/camera/capture_service.dart';
-import 'package:shuttr/features/camera/review_screen.dart';
 import 'package:shuttr/features/dump/dump_screen.dart';
 import 'package:shuttr/features/gallery/photo_viewer_screen.dart';
 import 'package:shuttr/features/import/import_screen.dart';
@@ -33,6 +33,9 @@ import 'package:shuttr/features/looks/look_registry.dart';
 import 'package:shuttr/features/settings/settings_repository.dart';
 import 'package:shuttr/features/video/video_looks.dart';
 import 'package:shuttr/features/video/video_roll_screen.dart';
+
+/// How the pretend phone is held.
+int _held = 0;
 
 final String? _out = Platform.environment['SCREENS_DIR'];
 
@@ -73,11 +76,12 @@ void main() {
   tearDownAll(() => docs.deleteSync(recursive: true));
 
   setUp(() {
+    _held = 0;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       ..setMockStreamHandler(
         const EventChannel('shuttr/turn'),
         MockStreamHandler.inline(
-          onListen: (_, events) => events.success([0, 0]),
+          onListen: (_, events) => events.success([_held, 0, true]),
         ),
       )
       ..setMockMethodCallHandler(
@@ -133,26 +137,38 @@ void main() {
     return container;
   }
 
-  Widget camera(String? photo, {bool video = false}) {
+  Widget camera(
+    String? photo, {
+    bool video = false,
+    int turn = 0,
+    int saving = 0,
+  }) {
     final look = video ? videoPreviewLooks.first : looks.first;
     return Scaffold(
       body: Builder(
-        builder: (context) => PlateLayout(
+        builder: (context) => CameraBody(
           paper: Palette.paper,
-          fillPanel: true,
+          turn: isSideways(context) ? 1 : turn,
           plate: FilmPlate(
-            frameLabel: video ? 'STBY' : 'NO.018',
-            rightLabel: 'REAR',
+            frameLabel: video ? '● REC 0:07' : 'NO.018',
+            rightLabel: 'REAR · FLASH',
             photo: CameraFrame(
-              aspect: isSideways(context) ? 4 / 3 : 3 / 4,
+              aspect: 1 / look.aspectRatio,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  if (photo != null) Image.file(File(photo), fit: BoxFit.cover),
-                  LiveStamp(
-                    settings:
-                        look.defaultDateStamp ?? looks.first.defaultDateStamp!,
-                    style: look.dateStampStyle,
+                  if (photo != null)
+                    TurnFade(
+                      builder: (_, _) =>
+                          Image.file(File(photo), fit: BoxFit.cover),
+                    ),
+                  TurnFade(
+                    builder: (_, _) => LiveStamp(
+                      settings:
+                          look.defaultDateStamp ??
+                          looks.first.defaultDateStamp!,
+                      style: look.dateStampStyle,
+                    ),
                   ),
                 ],
               ),
@@ -162,21 +178,24 @@ void main() {
             spec: look,
             lookList: video ? videoPreviewLooks : null,
             video: video,
-            rollCount: 8,
+            recording: video,
+            photoCount: 8,
             flashLabel: 'ON',
             flashOn: true,
             lensLabel: 'REAR',
             busy: false,
             latestPhotoPath: photo,
+            saving: saving,
             onMode: (_) {},
             onTimer: () {},
             onInfo: (_) {},
             onSelectLook: (_) {},
             onShutter: () {},
-            onRoll: () {},
+            onHold: (_) {},
+            onGallery: () {},
             onFlash: () {},
             onLens: () {},
-            onIndex: () {},
+            onSettings: () {},
           ),
         ),
       ),
@@ -243,31 +262,40 @@ void main() {
       await check(tester, '07_card');
     });
 
-    testWidgets('review fits: $name', (tester) async {
-      final shot = photos.first;
-      await start(
-        tester,
-        size,
-        home: ReviewScreen(
-          spec: looks.first,
-          frameLabel: 'NO.018',
-          pending: PendingCapture(
-            originalPath: '${docs.path}/none.jpg',
-            renderFuture: Future.value(
-              CaptureResult(
-                originalPath: '${docs.path}/none.jpg',
-                renderedPath: shot.photoPath,
-                renderMs: 1,
-                spec: looks.first,
-                seed: 1,
-              ),
-            ),
-          ),
-        ),
-      );
-      expect(find.text('KEEP'), findsOneWidget);
-      await check(tester, '08_review');
-    });
+    // The camera's screen stays upright; the phone is what turns.
+    if (size.height > size.width) {
+      for (final turn in [1, -1]) {
+        testWidgets('camera fits turned $turn: $name', (tester) async {
+          await start(
+            tester,
+            size,
+            home: camera(photos.first.photoPath, turn: turn, saving: 3),
+          );
+          await check(tester, '08_turned$turn');
+          await start(
+            tester,
+            size,
+            home: camera(photos.first.photoPath, turn: turn, video: true),
+          );
+          await check(tester, '08_turned_video$turn');
+        });
+
+        testWidgets('the whole camera turns $turn: $name', (tester) async {
+          _held = turn;
+          await start(tester, size, prefs: {'coachMarksSeen': false});
+          await check(tester, '04_tips_turned$turn');
+          await tester.ensureVisible(find.text('GOT IT'));
+          await tester.tap(find.text('GOT IT'));
+          await _settle(tester);
+          await check(tester, '05_no_camera_turned$turn');
+          await tester.tap(
+            find.bySemanticsLabel(RegExp('^About')).hitTestable(),
+          );
+          await _settle(tester);
+          await check(tester, '07_card_turned$turn');
+        });
+      }
+    }
 
     testWidgets('gallery and settings fit: $name', (tester) async {
       final container = await start(tester, size);

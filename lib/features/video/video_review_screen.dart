@@ -19,7 +19,7 @@ import 'package:video_player/video_player.dart';
 
 /// Develops a recorded or imported clip through a [VideoLook] (native,
 /// Media3), shows progress like a tape being dubbed, then plays the result
-/// on a loop with RETAKE / KEEP.
+/// on a loop. By then it is already saved.
 class VideoReviewScreen extends ConsumerStatefulWidget {
   const new({
     required this.sourcePath,
@@ -27,6 +27,7 @@ class VideoReviewScreen extends ConsumerStatefulWidget {
     required this.startedAt,
     this.source = PhotoSource.capture,
     this.deleteSourceAfter = true,
+    this.turnDegrees = 0,
     super.key,
   });
 
@@ -34,6 +35,9 @@ class VideoReviewScreen extends ConsumerStatefulWidget {
   final VideoLook look;
   final DateTime startedAt;
   final PhotoSource source;
+
+  /// Clockwise degrees the recording still needs to be upright.
+  final int turnDegrees;
 
   /// Recordings live in temp and go once reviewed; imports are the user's
   /// own file and are never touched.
@@ -51,7 +55,8 @@ class _VideoReviewScreenState extends ConsumerState<VideoReviewScreen> {
   String? _outPath;
   Object? _error;
   VideoPlayerController? _player;
-  bool _saving = false;
+  StoredVideo? _saved;
+  bool _notSaved = false;
 
   @override
   void initState() {
@@ -73,12 +78,15 @@ class _VideoReviewScreenState extends ConsumerState<VideoReviewScreen> {
         output: out,
         look: widget.look,
         startedAt: widget.startedAt,
+        turnDegrees: widget.turnDegrees,
         seed: math.Random().nextDouble() * 1000,
         yearOverride: ref
             .read(settingsProvider)
             .dateStampOverride
             ?.yearOverride,
       );
+      _outPath = out;
+      unawaited(_save(out));
       final player = VideoPlayerController.file(File(out));
       await player.initialize();
       await player.setLooping(true);
@@ -87,10 +95,7 @@ class _VideoReviewScreenState extends ConsumerState<VideoReviewScreen> {
         await player.dispose();
         return;
       }
-      setState(() {
-        _outPath = out;
-        _player = player;
-      });
+      setState(() => _player = player);
     } on Object catch (error) {
       if (mounted) setState(() => _error = error);
     } finally {
@@ -98,42 +103,90 @@ class _VideoReviewScreenState extends ConsumerState<VideoReviewScreen> {
     }
   }
 
-  Future<void> _cleanup({required bool keepOutput}) async {
-    final paths = [
-      if (widget.deleteSourceAfter) widget.sourcePath,
-      if (!keepOutput) _outPath,
-    ];
-    for (final p in paths.nonNulls) {
-      final f = File(p);
-      if (f.existsSync()) await f.delete();
-    }
-  }
-
-  Future<void> _keep() async {
-    final out = _outPath;
-    if (out == null || _saving) return;
-    setState(() => _saving = true);
+  /// The clip is saved the moment it is done, like every photo.
+  Future<void> _save(String developed) async {
     try {
       final hasAccess = await Gal.hasAccess() || await Gal.requestAccess();
       if (!hasAccess) {
-        _snack('Allow photo access in Settings to save.');
-        return;
+        _snack(
+          'Saved in Shuttr. Allow photo access to have it in your '
+          "phone's gallery too.",
+        );
       }
-      await _player?.pause();
-      await _store.save(
-        developedPath: out,
+      final saved = await _store.save(
+        developedPath: developed,
         look: widget.look,
         capturedAt: widget.startedAt,
         source: widget.source,
       );
-      if (mounted) Navigator.of(context).pop(true);
-    } on GalException catch (error) {
-      _snack('Could not save: ${error.type.message}');
+      if (mounted) setState(() => _saved = saved);
+      // Only now is the recording no longer needed.
+      if (widget.deleteSourceAfter) await _remove(widget.sourcePath);
     } on Object {
-      _snack("Couldn't save that clip. Try again.");
-    } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) setState(() => _notSaved = true);
+      _snack("Couldn't save that clip. The phone may be full.");
     }
+  }
+
+  static Future<void> _remove(String? path) async {
+    if (path == null) return;
+    final file = File(path);
+    if (file.existsSync()) await file.delete();
+  }
+
+  Future<void> _delete() async {
+    final saved = _saved;
+    if (saved == null) return;
+    if (!await _sure(
+      title: 'Delete this clip?',
+      text: "A copy already in your phone's gallery stays there.",
+      no: 'Keep it',
+      yes: 'Delete',
+    )) {
+      return;
+    }
+    await _player?.pause();
+    await _store.delete(saved.id);
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  /// Leaving while it develops would lose it, so that is never an accident.
+  Future<void> _cancel() async {
+    final stop = await _sure(
+      title: 'Stop developing?',
+      text: widget.source == PhotoSource.import
+          ? 'The clip you picked is not touched.'
+          : 'The clip will not be kept.',
+      no: 'Keep developing',
+      yes: 'Stop',
+    );
+    if (stop && mounted && _player == null) Navigator.of(context).pop();
+  }
+
+  Future<bool> _sure({
+    required String title,
+    required String text,
+    required String no,
+    required String yes,
+  }) async {
+    final answer = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(text),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(no),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(yes),
+          ),
+        ],
+      ),
+    );
+    return answer ?? false;
   }
 
   void _snack(String message) {
@@ -145,11 +198,15 @@ class _VideoReviewScreenState extends ConsumerState<VideoReviewScreen> {
   @override
   void dispose() {
     _poll?.cancel();
-    if (_outPath == null && _error == null) unawaited(_channel.cancel());
     unawaited(_player?.dispose());
-    // Temp files go whichever way the screen closes; a kept clip was
-    // already copied into permanent storage.
-    unawaited(_cleanup(keepOutput: false));
+    if (_outPath == null) {
+      // Left before it was done.
+      if (_error == null) unawaited(_channel.cancel());
+      if (widget.deleteSourceAfter) unawaited(_remove(widget.sourcePath));
+    } else if (_saved != null) {
+      // Shuttr has its own copy by now.
+      unawaited(_remove(_outPath));
+    }
     super.dispose();
   }
 
@@ -161,89 +218,108 @@ class _VideoReviewScreenState extends ConsumerState<VideoReviewScreen> {
     final player = _player;
     final developing = player == null && _error == null;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: overStage,
-      child: Scaffold(
-        backgroundColor: paper,
-        body: PlateLayout(
-          paper: paper,
-          plate: FilmPlate(
-            frameLabel: look.displayName.toUpperCase(),
-            rightLabel: developing ? 'DUBBING $_progress%' : 'PLAYBACK',
-            photo: ColoredBox(
-              color: Palette.stage,
-              child: _error != null
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
+    return PopScope(
+      canPop: !developing,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_cancel());
+      },
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: overStage,
+        child: Scaffold(
+          backgroundColor: paper,
+          body: PlateLayout(
+            paper: paper,
+            plate: FilmPlate(
+              frameLabel: look.displayName.toUpperCase(),
+              rightLabel: developing
+                  ? 'DUBBING $_progress%'
+                  : _saved != null
+                  ? 'SAVED'
+                  : _notSaved
+                  ? 'NOT SAVED'
+                  : 'SAVING…',
+              photo: ColoredBox(
+                color: Palette.stage,
+                child: _error != null
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(
+                            "Couldn't develop this clip.\n"
+                            'Film it again.',
+                            textAlign: TextAlign.center,
+                            style: Typo.body.copyWith(color: Palette.cream),
+                          ),
+                        ),
+                      )
+                    : player == null
+                    ? _Dubbing(progress: _progress)
+                    : Center(
+                        child: AspectRatio(
+                          aspectRatio: player.value.aspectRatio,
+                          child: VideoPlayer(player),
+                        ),
+                      ),
+              ),
+            ),
+            panel: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(mark.name, style: Typo.name),
+                  const SizedBox(width: 8),
+                  Text(mark.sub, style: Typo.subSmall),
+                ],
+              ),
+            ),
+            footer: Container(
+              decoration: topRule,
+              child: Row(
+                children: [
+                  if (developing || _saved != null || _notSaved)
+                    Expanded(
+                      child: TapCell(
+                        onTap: () => unawaited(
+                          developing
+                              ? _cancel()
+                              : _saved != null
+                              ? _delete()
+                              : _save(_outPath!),
+                        ),
+                        height: 56,
+                        alignment: Alignment.center,
                         child: Text(
-                          "Couldn't develop this clip.\n"
-                          'Retake it and try again.',
-                          textAlign: TextAlign.center,
-                          style: Typo.body.copyWith(color: Palette.cream),
-                        ),
-                      ),
-                    )
-                  : player == null
-                  ? _Dubbing(progress: _progress)
-                  : Center(
-                      child: AspectRatio(
-                        aspectRatio: player.value.aspectRatio,
-                        child: VideoPlayer(player),
-                      ),
-                    ),
-            ),
-          ),
-          panel: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Text(mark.name, style: Typo.name),
-                const SizedBox(width: 8),
-                Text(mark.sub, style: Typo.subSmall),
-              ],
-            ),
-          ),
-          footer: Container(
-            decoration: topRule,
-            child: Row(
-              children: [
-                Expanded(
-                  child: TapCell(
-                    onTap: _saving ? null : () => Navigator.of(context).pop(),
-                    height: 56,
-                    alignment: Alignment.center,
-                    child: Text(
-                      developing
-                          ? 'CANCEL'
-                          : widget.source == PhotoSource.import
-                          ? 'DISCARD'
-                          : 'RETAKE',
-                      style: Typo.labelBold,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Opacity(
-                    opacity: developing ? 0.35 : 1,
-                    child: TapCell(
-                      onTap: developing || _saving ? null : _keep,
-                      height: 56,
-                      alignment: Alignment.center,
-                      background: Palette.ink,
-                      child: Text(
-                        _saving ? 'KEEPING…' : 'KEEP',
-                        style: Typo.labelBold.copyWith(
-                          fontSize: 12,
-                          color: Palette.paper,
+                          developing
+                              ? 'CANCEL'
+                              : _saved != null
+                              ? 'DELETE'
+                              : 'SAVE AGAIN',
+                          style: Typo.labelBold,
                         ),
                       ),
                     ),
-                  ),
-                ),
-              ],
+                  if (!developing)
+                    Expanded(
+                      child: TapCell(
+                        onTap: () => Navigator.of(context).pop(true),
+                        height: 56,
+                        alignment: Alignment.center,
+                        background: Palette.ink,
+                        child: Text(
+                          widget.source == PhotoSource.import
+                              ? 'DONE'
+                              : 'BACK TO CAMERA',
+                          style: Typo.labelBold.copyWith(
+                            fontSize: 12,
+                            color: Palette.paper,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

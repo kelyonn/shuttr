@@ -16,7 +16,7 @@ void main() {
     ValueChanged<LookSpec>? onSelect,
     ValueChanged<LookSpec>? onInfo,
     bool locked = false,
-    VoidCallback? onRoll,
+    VoidCallback? onGallery,
   }) {
     return MaterialApp(
       home: Scaffold(
@@ -24,7 +24,7 @@ void main() {
           alignment: Alignment.bottomCenter,
           child: CameraDash(
             spec: looks.first,
-            rollCount: 8,
+            photoCount: 8,
             flashLabel: 'OFF',
             flashOn: false,
             lensLabel: 'REAR',
@@ -33,10 +33,10 @@ void main() {
             onInfo: onInfo,
             onSelectLook: onSelect ?? (_) {},
             onShutter: () {},
-            onRoll: onRoll ?? () {},
+            onGallery: onGallery ?? () {},
             onFlash: () {},
             onLens: () {},
-            onIndex: () {},
+            onSettings: () {},
           ),
         ),
       ),
@@ -76,7 +76,7 @@ void main() {
   ) async {
     screen(tester, const Size(400, 800));
     var opened = 0;
-    await tester.pumpWidget(dash(locked: true, onRoll: () => opened++));
+    await tester.pumpWidget(dash(locked: true, onGallery: () => opened++));
     await tester.tap(find.bySemanticsLabel(RegExp('^Gallery')));
     expect(opened, 0);
   });

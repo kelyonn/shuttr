@@ -4,6 +4,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shuttr/app/theme.dart';
+import 'package:shuttr/core/ui/turn.dart';
 
 /// Pinch to zoom, double-tap to flip between 1x and 2x, tap to focus (with
 /// a ring that settles on the spot) over the live viewfinder. Zoom happens
@@ -162,15 +163,17 @@ class _ViewfinderGesturesState extends State<ViewfinderGestures>
                     opacity: _showPill ? 1 : 0,
                     duration: const Duration(milliseconds: 220),
                     child: Center(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        color: const Color(0xB3111111),
-                        child: Text(
-                          '${_zoom.toStringAsFixed(1)}×',
-                          style: Typo.label.copyWith(color: Palette.cream),
+                      child: Turned(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          color: const Color(0xB3111111),
+                          child: Text(
+                            '${_zoom.toStringAsFixed(1)}×',
+                            style: Typo.label.copyWith(color: Palette.cream),
+                          ),
                         ),
                       ),
                     ),

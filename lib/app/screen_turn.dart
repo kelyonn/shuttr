@@ -1,13 +1,24 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// The app turns with the phone (never upside down), and respects the phone's
-/// own auto-rotate switch.
+/// Pages turn with the phone (never upside down), and respect the phone's own
+/// auto-rotate switch.
 Future<void> freeScreen() => SystemChrome.setPreferredOrientations(const [
   DeviceOrientation.portraitUp,
   DeviceOrientation.landscapeLeft,
   DeviceOrientation.landscapeRight,
 ]);
 
-/// Holds the screen at [now], for as long as a clip is recording.
-Future<void> holdScreen(DeviceOrientation now) =>
-    SystemChrome.setPreferredOrientations([now]);
+/// The camera's screen stays put and turns what is on it instead, so the
+/// picture never blinks, jumps or restarts when the phone is turned. Only
+/// where the phone tells us how it is held (TurnPlugin.kt).
+Future<void> holdScreen() async {
+  if (defaultTargetPlatform != TargetPlatform.android) return;
+  await SystemChrome.setPreferredOrientations(const [
+    DeviceOrientation.portraitUp,
+  ]);
+}
+
+/// Pages opened from a camera held sideways start sideways, before the screen
+/// itself has turned: this many quarter turns clockwise. 0 otherwise.
+final ValueNotifier<int> pagesTurn = ValueNotifier(0);

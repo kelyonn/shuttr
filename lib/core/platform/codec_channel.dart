@@ -40,6 +40,10 @@ abstract class CodecChannel {
   /// Marks the photo at [path] as turned a further [degrees] clockwise (a
   /// multiple of 90). Rewrites the EXIF orientation only, so it is lossless.
   Future<void> turnPhoto(String path, int degrees);
+
+  /// Writes when the photo at [path] was taken into its EXIF, the way a
+  /// camera does.
+  Future<void> writeCaptureDate(String path, DateTime date);
 }
 
 /// Real implementation backed by the `shuttr/codec` platform channel.
@@ -103,6 +107,14 @@ class MethodChannelCodec implements CodecChannel {
     return _channel.invokeMethod<void>('turnPhoto', {
       'path': path,
       'degrees': degrees,
+    });
+  }
+
+  @override
+  Future<void> writeCaptureDate(String path, DateTime date) {
+    return _channel.invokeMethod<void>('writeCaptureDate', {
+      'path': path,
+      'millis': date.millisecondsSinceEpoch,
     });
   }
 }
