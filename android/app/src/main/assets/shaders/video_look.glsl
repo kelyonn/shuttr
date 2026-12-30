@@ -30,6 +30,9 @@ uniform float uLineJitter;
 uniform float uTracking;
 uniform float uHeadSwitch;
 uniform float uInterlace;
+uniform float uDropout;
+uniform float uSmear;
+uniform float uBlocks;
 uniform float uGateWeave;
 uniform float uFlicker;
 uniform float uDust;
@@ -89,11 +92,18 @@ vec3 src(vec2 uv) {
   return texture2D(uTexSampler, clamp(uv, vec2(0.0), vec2(1.0))).rgb;
 }
 
+float lumaAt(vec2 uv) {
+  return dot(src(uv), vec3(0.299, 0.587, 0.114));
+}
+
 void main() {
   vec2 uv = vTexSamplingCoord;
-  vec2 px = 1.0 / uSize;
-  float frame = floor(uTime * 30.0);
-  float line = floor((1.0 - uv.y) * 240.0);  // tape scanline, top = 0
+  // The look is set for a 640 px picture; `px` is one of those pixels.
+  vec2 px = vec2(1.0 / 640.0, 1.0 / 640.0 * uSize.x / uSize.y);
+  if (uSize.y > uSize.x) px = vec2(1.0 / 480.0, 1.0 / 640.0);
+  vec2 fc = floor(uv * uSize);
+  float frame = floor(uTime * 30.0 + 0.5);
+  float line = floor((1.0 - uv.y) / px.y);  // scan line, top = 0
 
   // --- Geometry: film gate weave, rolling shutter, line jitter ------------
   if (uGateWeave > 0.0) {
@@ -106,7 +116,11 @@ void main() {
     uv.x += sin(uv.y * 5.0 + uTime * 9.0) * sin(uTime * 2.3) * uWobble * 0.004;
   }
   if (uLineJitter > 0.0) {
-    uv.x += (hash12(vec2(line, frame + uSeed)) - 0.5) * uLineJitter * 3.0 * px.x;
+    // The tape never runs quite evenly: neighbouring lines wander together,
+    // and each one a hair on its own.
+    float slow = valueNoise(vec2(line / 22.0, frame * 0.9 + uSeed)) - 0.5;
+    float fast = hash12(vec2(line, frame + uSeed)) - 0.5;
+    uv.x += (slow * 2.4 + fast * 0.7) * uLineJitter * px.x;
   }
 
   // Tracking: a band of torn, noisy lines drifting up the frame now and
@@ -116,43 +130,84 @@ void main() {
     float episode = floor(uTime / 3.0);
     float active = step(1.0 - uTracking * 0.6, hash12(vec2(episode, uSeed + 3.0)));
     float pos = fract(uTime * 0.35 + hash12(vec2(episode, uSeed)));
-    float d = abs(uv.y - pos);
-    trackingBand = active * smoothstep(0.035, 0.0, d);
-    uv.x += trackingBand * (hash12(vec2(line, frame)) - 0.3) * 0.03;
+    trackingBand = active * smoothstep(0.03, 0.0, abs(uv.y - pos));
+    uv.x += trackingBand * (hash12(vec2(line, frame)) - 0.3) * 0.02;
   }
 
-  // Head-switching: the bottom few lines tear sideways (VHS playback).
+  // Head switching: the last few lines of a tape picture lean away.
   float headBand = 0.0;
   if (uHeadSwitch > 0.0) {
-    headBand = smoothstep(0.03, 0.0, uv.y);
-    uv.x += headBand * uHeadSwitch * (0.02 + 0.02 * hash12(vec2(line, frame)));
+    headBand = clamp(1.0 - uv.y / (7.0 * px.y), 0.0, 1.0);
+    uv.x -= headBand * headBand * uHeadSwitch * (0.10 + 0.03 * hash12(vec2(line, frame)));
   }
 
-  // --- Tape bandwidth: soft luma, very smeared + late chroma --------------
-  vec3 yiq = vec3(0.0);
-  vec3 center = src(uv);
-  if (uLumaBlur > 0.0 || uChromaBlur > 0.0 || uChromaShift > 0.0) {
-    float y = 0.0;
-    vec2 iq = vec2(0.0);
-    for (int i = -2; i <= 2; i++) {
-      float fi = float(i);
-      y += rgb2yiq(src(uv + vec2(fi * uLumaBlur * 0.5 * px.x, 0.0))).x;
-      iq += rgb2yiq(src(uv + vec2((fi * uChromaBlur * 0.5 - uChromaShift) * px.x, 0.0))).yz;
-    }
-    yiq = vec3(y / 5.0, iq / 5.0);
-  } else {
-    yiq = rgb2yiq(center);
+  // --- What the tape or the cheap chip could hold: some detail in the
+  //     brightness, hardly any in the colour ----------------------------------
+  float y = 0.0;
+  float yw = 0.0;
+  vec2 iq = vec2(0.0);
+  float sum = 0.0;
+  for (int i = -4; i <= 4; i++) {
+    float fi = float(i);
+    float w = exp(-fi * fi / 5.0);
+    y += w * lumaAt(uv + vec2(fi * 0.63 * uLumaBlur * px.x, 0.0));
+    // Colour is also shared between lines, so it sinks a little.
+    iq += w * rgb2yiq(src(uv + vec2((fi * 0.63 * uChromaBlur - uChromaShift) * px.x,
+                                    (0.5 + 0.12 * uChromaBlur) * px.y * (mod(abs(fi), 2.0) * 2.0 - 1.0)))).yz;
+    yw += w * lumaAt(uv + vec2((fi - 0.4) * (0.9 + 0.75 * uLumaBlur) * px.x, 0.0));
+    sum += w;
+  }
+  y /= sum; yw /= sum; iq /= sum;
+
+  // Two fields, half a frame apart: only every other line is new, the rest is
+  // filled in from its neighbours, so fine edges shimmer.
+  if (uInterlace > 0.0) {
+    float filled = mod(line + frame, 2.0);
+    float between = 0.5 * (lumaAt(uv + vec2(0.0, px.y)) + lumaAt(uv - vec2(0.0, px.y)));
+    y += filled * uInterlace * (between - lumaAt(uv));
   }
 
-  // Camcorder edge enhancement: bright/dark halos on luma edges.
-  if (uSharpen > 0.0) {
-    float wide = 0.0;
-    for (int i = -2; i <= 2; i++) {
-      wide += rgb2yiq(src(uv + vec2(float(i) * 2.0 * px.x, 0.0))).x;
+  // The camera sharpened what was left, which leaves a pale and a dark line
+  // beside every edge, stronger after it than before.
+  y += clamp((y - yw) * uSharpen * 1.8, -0.16, 0.16);
+
+  // Early clips were a run of small photos, squeezed hard: in every 8 px
+  // block, detail too faint to be worth the space is gone.
+  if (uBlocks > 0.0) {
+    vec2 cell = floor(vec2(uv.x / px.x, uv.y / px.y) / 8.0);
+    vec2 at = (cell * 8.0 + 4.0) * px;
+    float mean = 0.0;
+    vec2 meanIq = vec2(0.0);
+    for (int i = 0; i < 4; i++) {
+      float k = float(i);
+      vec2 o = vec2(mod(k, 2.0) - 0.5, floor(k / 2.0) - 0.5) * 4.0 * px;
+      vec3 c = rgb2yiq(src(at + o));
+      mean += c.x * 0.25;
+      meanIq += c.yz * 0.25;
     }
-    yiq.x += (yiq.x - wide / 5.0) * uSharpen * 1.5;
+    float d = y - mean;
+    float lost = 0.030 * uBlocks;
+    y = mean + sign(d) * max(abs(d) - lost, 0.0);
+    iq = mix(iq, meanIq, 0.65 * uBlocks);
   }
-  vec3 color = yiq2rgb(yiq);
+  vec3 color = yiq2rgb(vec3(y, iq));
+
+  // A light too bright for the chip leaked down its whole column as it was
+  // read out: a pale violet streak from top to bottom.
+  if (uSmear > 0.0) {
+    float leak = 0.0;
+    for (int i = 0; i < 20; i++) {
+      float at = (float(i) + 0.5) / 20.0;
+      float v = lumaAt(vec2(uv.x, at)) * 0.5
+              + lumaAt(vec2(uv.x - 2.0 * px.x, at)) * 0.25
+              + lumaAt(vec2(uv.x + 2.0 * px.x, at)) * 0.25;
+      leak += smoothstep(0.965, 1.0, v);
+    }
+    // One small light shows; a whole bright sky must not wash the frame.
+    leak = leak / 20.0;
+    leak = leak * exp(-leak * 6.0) * 2.4;
+    color += vec3(0.80, 0.62, 1.0) * leak * uSmear;
+  }
 
   // --- Tone + colour --------------------------------------------------------
   color *= exp2(uExposure);
@@ -170,26 +225,36 @@ void main() {
   }
 
   // --- Noise ---------------------------------------------------------------
-  vec2 fc = uv * uSize;
+  vec2 at640 = vec2(uv.x / px.x, line);
+  float torn = 1.0 + trackingBand * 9.0 + step(0.05, headBand) * 5.0;
+  // Most in the dark, least in the light, as on any chip.
+  float dark = 1.25 - 0.85 * clamp(lum, 0.0, 1.0);
   if (uNoise > 0.0) {
-    float snow = hash12(fc + frame * 17.0 + uSeed) - 0.5;
-    color += snow * uNoise * (1.0 + trackingBand * 6.0 + headBand * 4.0);
+    // Drawn out along the line as far as the picture itself is soft.
+    float n = valueNoise(vec2(at640.x / (0.9 + uLumaBlur), line * 1.7 + frame * 37.0 + uSeed)) - 0.5;
+    n += 0.5 * (hash12(vec2(floor(at640.x), line) + frame * 17.0 + uSeed) - 0.5);
+    color += n * uNoise * dark;
+    // Torn tape is white streaks along the line, not colour.
+    float streak = valueNoise(vec2(at640.x / 14.0, line * 3.1 + frame * 11.0 + uSeed));
+    color = mix(color, vec3(0.86), (torn - 1.0) * 0.11 * smoothstep(0.52, 0.80, streak));
   }
   if (uChromaNoise > 0.0) {
-    // Chroma noise on tape is streaky: stretched along the line.
-    vec2 cc = vec2(floor(fc.x / 6.0), floor(fc.y));
-    vec3 n = vec3(hash12(cc + frame), hash12(cc + frame + 7.0), hash12(cc + frame + 13.0)) - 0.5;
-    color += n * uChromaNoise;
+    // Colour noise comes in soft blotches, as wide as the colour is soft.
+    vec2 c = vec2(at640.x / (3.0 + uChromaBlur * 2.2), line / 2.5 + frame * 23.0);
+    vec2 n = vec2(valueNoise(c + uSeed), valueNoise(c + uSeed + 71.0)) - 0.5;
+    color += yiq2rgb(vec3(0.0, n * uChromaNoise * dark * (0.6 + 0.4 * min(torn, 3.0))));
+  }
+  if (uDropout > 0.0) {
+    // A speck of missing tape: a short white dash with a fading tail.
+    float roll = hash12(vec2(line * 1.31, frame + uSeed));
+    float start = hash12(vec2(line, frame * 1.7 + uSeed));
+    float along = (uv.x - start) / 0.06;
+    float dash = step(roll, 0.0016 * uDropout) * step(0.0, along) * exp(-along * 2.5);
+    color = mix(color, vec3(0.92), dash * step(along, 4.0));
   }
   if (uGrain > 0.0) {
     float g = valueNoise(fc / 1.6 + frame * 31.7) - 0.5;
     color += g * uGrain * (0.4 + 2.4 * lum * (1.0 - lum));
-  }
-
-  // Interlace: alternate fields sit a touch apart.
-  if (uInterlace > 0.0) {
-    float field = mod(floor(fc.y), 2.0);
-    color *= 1.0 - field * uInterlace * 0.05;
   }
 
   // --- Film: projector flicker, dust and scratches -------------------------

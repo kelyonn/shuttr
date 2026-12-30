@@ -37,21 +37,10 @@ LUMA = np.array([0.2126, 0.7152, 0.0722])
 GRADES = {
     # Digi '03's movie mode keeps the grade it was tuned with; the photo camera
     # has its own (make_photo_luts.py).
-    "digi03_video": dict(gain=(1.02, 1.0, 0.96), gamma=(0.99, 0.98, 1.0), curve=0.15, sat=1.04,
-                   hues=[(0, 35, 1.1, -3), (25, 25, 0.97, -3), (55, 30, 1.0, 0), (120, 45, 1.08, -8), (180, 35, 1.05, 4), (225, 45, 1.08, 0)],
-                   shadow=(-0.01, 0.01, 0.02), high=(0.03, 0.02, -0.02)),
     # --- Video ---
-    # VHS: warm-magenta tape colour, reds bloom, blues sink, lifted blacks.
-    "vhs": dict(gain=(1.04, 0.98, 0.95), gamma=(0.98, 1.0, 1.04), curve=0.1, sat=1.05,
-                hues=[(0, 35, 1.15, 0), (225, 45, 0.85, 0)],
-                shadow=(0.03, 0.0, 0.04), high=(0.03, 0.01, -0.02)),
     # Hi8: cleaner, slightly warm consumer-camcorder colour.
     "hi8": dict(gain=(1.03, 1.0, 0.96), gamma=(1.0, 1.0, 1.02), curve=0.12, sat=1.05,
                 shadow=(0.0, 0.01, 0.02), high=(0.02, 0.01, -0.02)),
-    # MiniDV: cool, crisp, slightly cyan digital camcorder.
-    "minidv": dict(gain=(0.96, 1.0, 1.05), gamma=(1.02, 1.0, 0.98), curve=0.15, sat=1.0,
-                   hues=[(180, 40, 1.1, 0)],
-                   shadow=(-0.01, 0.02, 0.04), high=(0.0, 0.01, 0.02)),
     # Super 8 reversal: warm, faded, magenta-leaning shadows, golden highs.
     "super8": dict(gain=(1.07, 1.0, 0.86), gamma=(0.98, 1.0, 1.06), curve=0.15, sat=1.05,
                    hues=[(55, 30, 1.15, 0), (120, 45, 0.85, 6)],

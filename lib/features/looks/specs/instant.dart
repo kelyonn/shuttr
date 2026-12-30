@@ -6,7 +6,7 @@ import 'package:shuttr/features/looks/look_spec.dart';
 /// and very fine grain, inside a frame with the thick bottom border.
 const instantLook = LookSpec(
   id: 'instant',
-  version: 11,
+  version: 12,
   displayName: 'Instant',
   isFree: false,
   aspectWidth: 4,
@@ -21,7 +21,7 @@ const instantLook = LookSpec(
   flashAmbientDrop: 1.2,
   exposure: 0.32,
   highlightClip: 0.72,
-  hdrUndo: 0.22,
+  hdrUndo: 0.35,
   awbBias: 0.3,
   bloomThreshold: 0.72,
   bloomStrength: 0.2,

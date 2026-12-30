@@ -147,10 +147,11 @@ class VideoPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             )
         }
         videoEffects.add(Presentation.createForWidthAndHeight(width, height, Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))
+        fun osdOverlay(onTape: Boolean) =
+            OverlayEffect(listOf(OsdOverlay(osd, startMillis, yearOverride, onTape)))
+        if (osd == "vhs") videoEffects.add(osdOverlay(onTape = true))
         videoEffects.add(VideoLookEffect(look, lut, seed))
-        if (osd != "none") {
-            videoEffects.add(OverlayEffect(listOf(OsdOverlay(osd, startMillis, yearOverride))))
-        }
+        if (osd != "none") videoEffects.add(osdOverlay(onTape = false))
 
         val edited = EditedMediaItem.Builder(MediaItem.fromUri(android.net.Uri.fromFile(File(input))))
             .setEffects(Effects(listOf(TapeAudioProcessor(look)), videoEffects))

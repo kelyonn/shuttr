@@ -33,6 +33,9 @@ class VideoLook {
     this.tracking = 0,
     this.headSwitch = 0,
     this.interlace = 0,
+    this.dropout = 0,
+    this.smear = 0,
+    this.blocks = 0,
     this.gateWeave = 0,
     this.flicker = 0,
     this.dust = 0,
@@ -77,6 +80,9 @@ class VideoLook {
       tracking: d('tracking', 0),
       headSwitch: d('headSwitch', 0),
       interlace: d('interlace', 0),
+      dropout: d('dropout', 0),
+      smear: d('smear', 0),
+      blocks: d('blocks', 0),
       gateWeave: d('gateWeave', 0),
       flicker: d('flicker', 0),
       dust: d('dust', 0),
@@ -116,10 +122,12 @@ class VideoLook {
   final double blackLift;
   final double vignette;
 
-  /// Horizontal luma smear in output px (tape bandwidth).
+  /// Horizontal softness (sigma, px of a 640 px wide picture): how much
+  /// detail the tape or chip could hold.
   final double lumaBlur;
 
-  /// Horizontal chroma smear in output px (VHS colour is ~40 lines wide).
+  /// The same for colour, which always got far less room (VHS: ~40 lines
+  /// across the whole picture).
   final double chromaBlur;
 
   /// Colour sits this many px right of the picture (chroma delay).
@@ -133,7 +141,18 @@ class VideoLook {
   final double lineJitter;
   final double tracking;
   final double headSwitch;
+
+  /// Alternate lines filled in from their neighbours: edges shimmer.
   final double interlace;
+
+  /// Short white dashes where the tape has lost its coating.
+  final double dropout;
+
+  /// The pale streak a CCD draws through a light that is too bright for it.
+  final double smear;
+
+  /// 8 px blocks and lost faint detail, from clips saved as a run of JPEGs.
+  final double blocks;
   final double gateWeave;
   final double flicker;
   final double dust;
@@ -208,6 +227,9 @@ class VideoLook {
     'tracking': tracking,
     'headSwitch': headSwitch,
     'interlace': interlace,
+    'dropout': dropout,
+    'smear': smear,
+    'blocks': blocks,
     'gateWeave': gateWeave,
     'flicker': flicker,
     'dust': dust,

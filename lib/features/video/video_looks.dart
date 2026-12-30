@@ -1,35 +1,36 @@
 import 'package:shuttr/features/looks/look_spec.dart';
 import 'package:shuttr/features/video/video_look.dart';
 
-// STARTING VALUES ONLY, built from how each format is documented to look
-// and sound (docs/LOOKS.md "v2 video looks"). Tune against real tape/film
-// transfers before calling any of them final.
+// Built from what each format could physically record: how much detail fits
+// on the tape in brightness and in colour, how a CCD overloads, how the clips
+// were compressed. The archived ones further down are older starting values.
 
-/// Home-video VHS camcorder, played back off the tape: soft 240-line luma,
-/// colour smeared and late, tracking noise, head-switching tear at the
-/// bottom, hiss and wow on the sound.
+/// A home VHS camcorder, played back off the tape: 240 lines of detail,
+/// colour at a sixth of that and late, a bright edge beside every dark one,
+/// lines that wander, a lean at the bottom of the frame, hiss and wow.
 const vhsLook = VideoLook(
   id: 'vhs',
   displayName: 'VHS',
   outputWidth: 640,
   outputHeight: 480,
-  bitrateKbps: 5000,
+  bitrateKbps: 6000,
+  fps: 30,
   lutAsset: 'assets/luts/vhs.png',
   osd: VideoOsd.vhs,
-  contrast: 1.05,
-  saturation: 1.05,
-  blackLift: 0.03,
-  vignette: 0.1,
-  lumaBlur: 0.9,
-  chromaBlur: 4,
-  chromaShift: 1.5,
-  sharpen: 0.3,
-  noise: 0.02,
-  chromaNoise: 0.02,
-  lineJitter: 0.1,
+  saturation: 0.98,
+  exposure: 0.08,
+  lumaBlur: 2.1,
+  chromaBlur: 7,
+  chromaShift: 3.5,
+  sharpen: 1,
+  noise: 0.065,
+  chromaNoise: 0.08,
+  lineJitter: 0.35,
   tracking: 0.12,
-  headSwitch: 0.3,
-  interlace: 0.15,
+  headSwitch: 0.55,
+  interlace: 0.35,
+  dropout: 0.5,
+  smear: 0.5,
   hiss: 0.02,
   lowpassHz: 9000,
   highpassHz: 80,
@@ -69,54 +70,53 @@ const hi8Look = VideoLook(
   wow: 0.2,
 );
 
-/// MiniDV: digital tape, crisp and a little cold, hard edge enhancement,
-/// interlaced, blocky when things move fast.
+/// MiniDV: digital tape, clean and a little cold, thin hard edges, shimmering
+/// fine lines, and a violet streak through any light too bright for it.
 const miniDvLook = VideoLook(
   id: 'minidv',
   displayName: 'MiniDV',
   outputWidth: 720,
   outputHeight: 540,
-  bitrateKbps: 4000,
+  bitrateKbps: 6000,
+  fps: 30,
   lutAsset: 'assets/luts/minidv.png',
   osd: VideoOsd.minidv,
-  contrast: 1.1,
-  saturation: 1.05,
-  vignette: 0.08,
-  lumaBlur: 0.4,
+  exposure: 0.14,
+  lumaBlur: 0.85,
   chromaBlur: 2,
-  sharpen: 0.8,
-  noise: 0.02,
-  chromaNoise: 0.02,
-  interlace: 0.6,
+  sharpen: 0.85,
+  noise: 0.035,
+  chromaNoise: 0.035,
+  interlace: 0.4,
+  smear: 1,
   lowpassHz: 15000,
   highpassHz: 100,
   crush: 0.15,
 );
 
-/// Digi '03 video clip mode: a 2000s pocket digicam's 640x480 movie mode.
-/// Same CCD colour as the stills, crisp over-sharpened edges, visible
-/// noise and heavy compression blocking, tinny mono mic.
+/// Digi '03 movie mode: a pocket digicam's 640x480 clips. The colour of its
+/// photos, but soft, short on range, blocky in the flat parts, streaked by
+/// bright lights, with a tinny little microphone.
 const digi03VideoLook = VideoLook(
   id: 'digi03',
   displayName: "Digi '03",
   outputWidth: 640,
   outputHeight: 480,
-  bitrateKbps: 2200,
+  bitrateKbps: 5000,
   fps: 30,
   lutAsset: 'assets/luts/digi03_video.png',
-  contrast: 1.1,
-  saturation: 1.02,
-  blackLift: 0.03,
-  vignette: 0.1,
-  lumaBlur: 0.6,
-  chromaBlur: 1.5,
-  sharpen: 0.5,
-  noise: 0.045,
-  chromaNoise: 0.05,
-  lowpassHz: 9000,
-  highpassHz: 200,
-  drive: 0.2,
-  crush: 0.2,
+  exposure: 0.18,
+  lumaBlur: 1.35,
+  chromaBlur: 2.2,
+  sharpen: 0.8,
+  noise: 0.085,
+  chromaNoise: 0.06,
+  smear: 1.2,
+  blocks: 0.4,
+  lowpassHz: 5500,
+  highpassHz: 220,
+  drive: 0.25,
+  crush: 0.35,
   mono: true,
 );
 
