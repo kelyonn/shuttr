@@ -60,3 +60,18 @@
 [ 610.8] NOT FOUND ^SELECT | on screen: ['Back\n← BACK', 'IMPORT', '06 PHOTOS', 'DEVELOP WITH', "Digi '03\nDigi '03", 'Disposable\nDisposable', 'Instant\nInstant', 'Point & Shoot 35\nPoint & Shoot 35', 'Cine 800T\nCine 800T', 'DEVELOP 6\nDEVELOP 6']
 [ 612.7] shot 16_select_portrait
 [ 629.9] NOT FOUND ^CANCEL | on screen: ['Back\n← BACK', 'IMPORT', '06 PHOTOS', 'DEVELOP WITH', "Digi '03\nDigi '03", 'Disposable\nDisposable', 'Instant\nInstant', 'Point & Shoot 35\nPoint & Shoot 35', 'Cine 800T\nCine 800T', 'DEVELOP 6\nDEVELOP 6']
+[ 647.5] NOT FOUND ^Back$|^← BACK | on screen: ['Back\n← BACK', 'IMPORT', '06 PHOTOS', 'DEVELOP WITH', "Digi '03\nDigi '03", 'Disposable\nDisposable', 'Instant\nInstant', 'Point & Shoot 35\nPoint & Shoot 35', 'Cine 800T\nCine 800T', 'DEVELOP 6\nDEVELOP 6']
+[ 665.2] NOT FOUND ^SETTINGS|^Settings | on screen: ['Back\n← BACK', 'IMPORT', '06 PHOTOS', 'DEVELOP WITH', "Digi '03\nDigi '03", 'Disposable\nDisposable', 'Instant\nInstant', 'Point & Shoot 35\nPoint & Shoot 35', 'Cine 800T\nCine 800T', 'DEVELOP 6\nDEVELOP 6']
+[ 666.9] shot 17_settings_portrait
+[ 670.1] turned; screen rotation is 270
+[ 672.0] shot 17_settings_landscape
+[ 675.2] turned; screen rotation is 0
+[ 693.1] NOT FOUND ^Back$|^← BACK | on screen: ['Back\n← BACK', 'IMPORT', '06 PHOTOS', 'DEVELOP WITH', "Digi '03\nDigi '03", 'Disposable\nDisposable', 'Instant\nInstant', 'Point & Shoot 35\nPoint & Shoot 35', 'Cine 800T\nCine 800T', 'DEVELOP 6\nDEVELOP 6']
+[ 710.3] NOT FOUND ^VIDEO | on screen: ['Back\n← BACK', 'IMPORT', '06 PHOTOS', 'DEVELOP WITH', "Digi '03\nDigi '03", 'Disposable\nDisposable', 'Instant\nInstant', 'Point & Shoot 35\nPoint & Shoot 35', 'Cine 800T\nCine 800T', 'DEVELOP 6\nDEVELOP 6']
+[ 727.7] NOT FOUND ^Lens | on screen: ['Back\n← BACK', 'IMPORT', '06 PHOTOS', 'DEVELOP WITH', "Digi '03\nDigi '03", 'Disposable\nDisposable', 'Instant\nInstant', 'Point & Shoot 35\nPoint & Shoot 35', 'Cine 800T\nCine 800T', 'DEVELOP 6\nDEVELOP 6']
+[ 729.6] shot 19_front_portrait
+[ 732.7] turned; screen rotation is 270
+[ 735.4] shot 19_front_landscape
+[ 738.5] turned; screen rotation is 0
+[ 741.8] photos kept: 6
+[ 744.2] flutter errors: 0
