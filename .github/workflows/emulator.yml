@@ -12,8 +12,10 @@ on:
   push:
     branches-ignore: [main]
 
+# Write, for tool/emulator/hand_over.sh to put the pictures on their own
+# branch. Only pushes to this repository start it, never a pull request.
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   walk:
@@ -62,8 +64,22 @@ jobs:
           flutter pub get
           wait
 
+      # The same code gives the same app: a new walk can skip the build.
+      - id: apk
+        uses: actions/cache/restore@v4
+        with:
+          path: build/app/outputs/flutter-apk/app-release.apk
+          key: apk-${{ hashFiles('lib/**', 'android/**', 'assets/**', 'shaders/**', 'pubspec.*') }}
+
       - name: Build
+        if: steps.apk.outputs.cache-hit != 'true'
         run: flutter build apk --release --target-platform android-x64
+
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: build/app/outputs/flutter-apk/app-release.apk
+          key: ${{ steps.apk.outputs.cache-primary-key }}
 
       - name: Sample photos
         # HDR+ burst photography dataset (Hasinoff et al. 2016), CC BY-SA 4.0.
@@ -75,6 +91,8 @@ jobs:
           ls -la photos
 
       - name: Walk
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
           B=$ANDROID_HOME/cmdline-tools/latest/bin
@@ -89,10 +107,20 @@ jobs:
           timeout 400 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
           sleep 10
           adb install -r build/app/outputs/flutter-apk/app-release.apk
+          mkdir -p shots
+          # What it has so far, every two minutes.
+          while sleep 120; do bash .walk/tool/emulator/hand_over.sh shots ${{ matrix.ref }} || true; done &
+          SO_FAR=$!
           python3 .walk/tool/emulator/walk.py shots photos
+          kill $SO_FAR
 
-      - if: always()
-        run: mkdir -p shots; cp emulator.log shots/ || true
+      - name: Hand over
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p shots; cp emulator.log shots/ || true
+          bash .walk/tool/emulator/hand_over.sh shots ${{ matrix.ref }}
 
       - if: always()
         uses: actions/upload-artifact@v4
