@@ -54,3 +54,26 @@
 [ 390.1] shot 08_photo_shot_sideways
 [ 397.9] turned; screen rotation is 0
 [ 408.8] film 09_turn_back
+[ 413.0] turned; screen rotation is 0
+[ 415.2] shot 09_autorotate_off_screen
+[ 418.1] tap 'SHOOT' 540 2093
+[ 423.6] 11 photos kept (wanted 11), 0 waiting, 11 in the phone gallery, after 3 s
+[ 427.7] turned; screen rotation is 0
+[ 430.3] tap 'Gallery, 11 photos' 126 2093
+[ 436.3] shot 09_autorotate_off_photo
+[ 443.8] tap 'Gallery, 11 photos' 126 2093
+[ 449.6] tap 'All photos\nALL PHOTOS →' 906 1944
+[ 455.4] tap 'IMPORT' 180 2263
+[ 461.3] shot 10_picker
+[ 469.7] tap 'Done' 907 2138
+[ 476.8] shot 11_import_portrait
+[ 481.0] turned; screen rotation is 270
+[ 483.1] shot 11_import_landscape
+[ 487.3] turned; screen rotation is 0
+[ 490.1] tap 'DEVELOP 6\nDEVELOP 6' 540 2263
+[ 492.9] shot 11_importing
+[ 503.6] shot 12_imported
+[ 506.4] tap 'VIEW GALLERY\nVIEW GALLERY' 540 2263
+[ 512.7] shot 13_gallery_portrait
+[ 516.8] turned; screen rotation is 270
+[ 519.8] shot 13_gallery_landscape
