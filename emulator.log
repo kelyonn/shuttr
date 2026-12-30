@@ -182,3 +182,5 @@ INFO         | VER: Using Vulkan device: llvmpipe (LLVM 21.1.8, 256 bits), drive
 INFO         | createView
 /buildbot/src/googleplex-android/emu-37-3-release/hardware/google/gfxstream/host/gl/glestranslator/gles_v2/gles_v30_imp.cpp:glWaitSync:552 error 0x501
 INFO         | removeView: view=0x56362a6b0dc0
+INFO         | Initialized camera with name: environment
+INFO         | createView
