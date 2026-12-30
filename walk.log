@@ -1,3 +1,30 @@
 [  43.2] shot 01_welcome_portrait
 [  47.3] turned; screen rotation is 270
 [  48.0] shot 01_welcome_landscape
+[  52.0] turned; screen rotation is 0
+[  54.7] tap 'NEXT' 540 2263
+[  56.5] shot 02_how_portrait
+[  60.5] turned; screen rotation is 270
+[  60.9] shot 02_how_landscape
+[  64.9] turned; screen rotation is 0
+[  67.3] tap 'NEXT' 540 2263
+[  69.1] shot 03_access_portrait
+[  73.1] turned; screen rotation is 270
+[  73.5] shot 03_access_landscape
+[  77.5] turned; screen rotation is 0
+[  79.8] tap 'ALLOW ACCESS' 720 2263
+[  85.4] tap 'While using the app' 540 1233
+[  99.5] shot 04_tips_portrait
+[ 104.0] turned; screen rotation is 0
+[ 105.7] shot 04_tips_landscape
+[ 109.8] turned; screen rotation is 0
+[ 113.2] tap 'GOT IT' 540 1689
+[ 119.1] shot 05_camera_portrait
+[ 123.4] turned; screen rotation is 0
+[ 126.6] shot 05_camera_landscape
+[ 130.9] turned; screen rotation is 0
+[ 143.0] tap 'SHOOT' 540 2093
+[ 146.7] shot 07_shot_portrait
+[ 151.9] 1 photos kept (wanted 1), 0 waiting, 1 in the phone gallery, after 5 s
+[ 154.8] tap 'Gallery, 1 photo' 126 2093
+[ 163.2] shot 08_last_photo_portrait
