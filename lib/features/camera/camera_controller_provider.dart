@@ -220,9 +220,11 @@ class CameraControllerNotifier extends AsyncNotifier<CameraControllerState> {
 
   /// Called when the app is backgrounded (or a system dialog covers it) —
   /// releases the camera so other apps (or the OS) can use it.
-  Future<void> pause() => _serial(() async {
+  /// A photo still being taken ([after]) gets a moment to arrive first.
+  Future<void> pause({Future<void>? after}) => _serial(() async {
     if (_paused) return;
     _paused = true;
+    await after?.timeout(const Duration(seconds: 2), onTimeout: () {});
     // Coming back, the torch should be off like a real light switch.
     if (_flash == FlashMode.torch) _flash = FlashMode.off;
     await _close();

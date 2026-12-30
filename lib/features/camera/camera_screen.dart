@@ -67,9 +67,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
   int _blinks = 0;
 
   /// A photo is being taken right now. A press in that moment is not lost: it
-  /// becomes the next photo.
-  bool _taking = false;
-  bool _again = false;
+  /// becomes one of the next photos.
+  bool get _taking => _shot != null;
+  Completer<void>? _shot;
+  int _owed = 0;
 
   /// The shutter is held down.
   bool _held = false;
@@ -226,7 +227,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     // footage isn't lost, and offer it for review on return.
     if (_recording) unawaited(_rescueRecording());
     if (_torch) setState(() => _torch = false);
-    unawaited(ref.read(cameraControllerProvider.notifier).pause());
+    _owed = 0;
+    unawaited(
+      ref.read(cameraControllerProvider.notifier).pause(after: _shot?.future),
+    );
   }
 
   Future<void> _rescueRecording() async {
@@ -422,7 +426,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       return;
     }
     if (_taking) {
-      _again = true;
+      // Tapped faster than the camera can take them: it catches up.
+      if (_owed < 9) _owed++;
       return;
     }
     if (_busy || _away) return;
@@ -438,10 +443,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       setState(() => _busy = false);
       if (!go) return;
     }
-    do {
-      _again = false;
-      if (!await _takePhoto()) break;
-    } while (_again && mounted);
+    _owed = 0;
+    while (await _takePhoto() && mounted && _owed > 0) {
+      _owed--;
+    }
   }
 
   /// The shutter held down: one photo after another until it is let go.
@@ -468,7 +473,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
   Future<bool> _takePhoto() async {
     final camState = ref.read(cameraControllerProvider).value;
     if (camState == null || _taking) return false;
-    _taking = true;
+    final shot = _shot = Completer<void>();
     try {
       final isFront = camState.lensDirection == CameraLensDirection.front;
       final useScreenFlash = isFront && _frontScreenFlashOn;
@@ -505,7 +510,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       _snack("Couldn't take that photo. Try again.");
       return false;
     } finally {
-      _taking = false;
+      _shot = null;
+      shot.complete();
       if (mounted) _straighten();
     }
   }

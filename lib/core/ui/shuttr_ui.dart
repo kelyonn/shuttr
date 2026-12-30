@@ -190,7 +190,13 @@ class FilmPlate extends StatelessWidget {
                         style: headStyle.copyWith(fontWeight: FontWeight.w600),
                       ),
                       _EdgeText(frameLabel, style: headStyle),
-                      _EdgeText(rightLabel, style: headStyle),
+                      // Gives way first, on a small phone or with big text.
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _EdgeText(rightLabel, style: headStyle),
+                        ),
+                      ),
                     ],
                   ),
                 ),
