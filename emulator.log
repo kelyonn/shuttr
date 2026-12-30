@@ -188,3 +188,7 @@ INFO         | Boot completed in 41760 ms
 INFO         | Increasing screen off timeout, logcat buffer size to 2M.
 INFO         | Created VkInstance:0x55c4d4d0b800 for application:'' engine:''.
 INFO         | Destroyed VkInstance:0x55c4d4d0b800 for application:'' engine:''.
+ERROR        | bad color buffer handle 400
+INFO         | Initialized camera with name: environment
+INFO         | VER: Using Vulkan device: llvmpipe (LLVM 21.1.8, 256 bits), driver name: llvmpipe, driver version: 109056099
+INFO         | createView

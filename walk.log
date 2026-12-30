@@ -6,3 +6,32 @@
 [  55.4] shot 02_how_portrait
 [  58.5] turned; screen rotation is 0
 [  58.8] shot 02_how_landscape
+[  61.8] turned; screen rotation is 0
+[  64.0] tap 'NEXT' 540 2263
+[  65.7] shot 03_access_portrait
+[  68.7] turned; screen rotation is 0
+[  69.0] shot 03_access_landscape
+[  72.0] turned; screen rotation is 0
+[  74.2] tap 'ALLOW ACCESS' 720 2263
+[  79.3] tap 'While using the app' 540 1233
+[  93.4] shot 04_tips_portrait
+[  96.5] turned; screen rotation is 0
+[  99.8] shot 04_tips_landscape
+[ 103.0] turned; screen rotation is 0
+[ 105.7] tap 'GOT IT' 540 1583
+[ 110.4] shot 05_camera_portrait
+[ 113.6] turned; screen rotation is 0
+[ 117.7] shot 05_camera_landscape
+[ 120.8] turned; screen rotation is 0
+[ 123.7] tap "Open cameras\nCHANGE CAMERA\nDigi '03\nOPEN +" 540 2155
+[ 128.2] shot 06_cameras_portrait
+[ 131.3] turned; screen rotation is 0
+[ 134.2] shot 06_cameras_landscape
+[ 137.3] turned; screen rotation is 0
+[ 140.0] tap "Close cameras\nCHANGE CAMERA\nDigi '03\nCLOSE −" 540 1809
+[ 144.2] tap 'SHOOT\nSHOOT' 540 2006
+[ 148.2] shot 07_developing_portrait
+[ 163.7] shot 08_review_portrait
+[ 166.8] turned; screen rotation is 0
+[ 170.2] shot 08_review_landscape
+[ 173.3] turned; screen rotation is 0
