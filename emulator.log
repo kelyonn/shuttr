@@ -187,3 +187,7 @@ INFO         | createView
 ERROR        | bad color buffer handle 778
 ERROR        | bad color buffer handle 807
 ERROR        | bad color buffer handle 920
+ERROR        | bad color buffer handle 948
+ERROR        | bad color buffer handle 989
+ERROR        | bad color buffer handle 1016
+INFO         | removeView: view=0x55972dca69a0
