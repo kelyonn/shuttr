@@ -178,3 +178,6 @@ INFO         | createView
 ERROR        | bad color buffer handle 441
 ERROR        | bad color buffer handle 524
 ERROR        | bad color buffer handle 595
+INFO         | removeView: view=0x56164a0049a0
+INFO         | Initialized camera with name: environment
+INFO         | createView
