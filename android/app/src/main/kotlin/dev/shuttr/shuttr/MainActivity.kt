@@ -8,5 +8,6 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         flutterEngine.plugins.add(CodecPlugin())
         flutterEngine.plugins.add(VideoPlugin())
+        flutterEngine.plugins.add(TurnPlugin())
     }
 }

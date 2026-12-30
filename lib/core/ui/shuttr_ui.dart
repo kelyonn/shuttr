@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shuttr/app/theme.dart';
+import 'package:shuttr/features/looks/date_stamp.dart';
 
 /// Small building blocks of the visual system: hard black rules, square
 /// tags, tap cells with an inverted "on" state, the film-plate frame around
@@ -163,14 +164,8 @@ class FilmPlate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const headStyle = TextStyle(
-      fontFamily: 'IBMPlexMono',
-      fontSize: 11,
-      fontWeight: FontWeight.w500,
-      letterSpacing: 1.76,
-      height: 1,
-      color: Palette.cream,
-    );
+    final sideways = isSideways(context);
+    final headStyle = Typo.label.copyWith(color: Palette.cream);
     return ColoredBox(
       color: Palette.stage,
       child: Row(
@@ -179,7 +174,7 @@ class FilmPlate extends StatelessWidget {
             child: Column(
               children: [
                 Container(
-                  height: 32,
+                  height: sideways ? 26 : 32,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   decoration: const BoxDecoration(
                     border: Border(
@@ -189,15 +184,9 @@ class FilmPlate extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'SHUTTR',
-                        style: TextStyle(
-                          fontFamily: 'IBMPlexMono',
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 1.76,
-                          color: Palette.cream,
-                        ),
+                        style: headStyle.copyWith(fontWeight: FontWeight.w600),
                       ),
                       Text(frameLabel, style: headStyle),
                       Text(rightLabel, style: headStyle),
@@ -208,7 +197,9 @@ class FilmPlate extends StatelessWidget {
               ],
             ),
           ),
-          const _Sprockets(),
+          // Sideways every pixel of height is picture; the perforations only
+          // run beside an upright frame.
+          if (!sideways) const _Sprockets(),
         ],
       ),
     );
@@ -242,31 +233,38 @@ class _Sprockets extends StatelessWidget {
   }
 }
 
-/// Orange date stamp laid on the photo (only when the stamp setting is on).
+/// The date stamp over the live picture, drawn by the same code that burns it
+/// into the photo, so what you see is what you get.
 class LiveStamp extends StatelessWidget {
-  const new(this.text, {super.key});
+  const new({required this.settings, required this.style, super.key});
 
-  final String text;
+  final DateStampSettings settings;
+  final DateStampStyle style;
 
   @override
-  Widget build(BuildContext context) {
-    return Positioned(
-      right: 12,
-      bottom: 14,
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontFamily: 'IBMPlexMono',
-          fontSize: 10,
-          fontWeight: FontWeight.w400,
-          letterSpacing: 0.6,
-          height: 1,
-          color: Color(0xB8E25A1C),
-          shadows: [Shadow(color: Color(0x4DE25A1C), blurRadius: 3)],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => IgnorePointer(
+    child: CustomPaint(painter: _StampPainter(settings, style)),
+  );
+}
+
+class _StampPainter extends CustomPainter {
+  const new(this.settings, this.style);
+
+  final DateStampSettings settings;
+  final DateStampStyle style;
+
+  @override
+  void paint(Canvas canvas, Size size) => paintDateStamp(
+    canvas,
+    Offset.zero & size,
+    DateTime.now(),
+    settings,
+    style: style,
+  );
+
+  @override
+  bool shouldRepaint(_StampPainter old) =>
+      old.settings != settings || old.style != style;
 }
 
 /// Top of the paper pages (Roll, Settings): BACK, a huge Anton title, and a
@@ -297,7 +295,11 @@ class PageHeader extends StatelessWidget {
             child: const Text('← BACK', style: Typo.label),
           ),
           const SizedBox(height: 4),
-          Text(title, style: Typo.display),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(title, style: Typo.display),
+          ),
           const SizedBox(height: 10),
           Text(meta, style: Typo.label.copyWith(letterSpacing: 1.3)),
         ],
@@ -308,15 +310,18 @@ class PageHeader extends StatelessWidget {
 
 /// Black group band: `01 / CAPTURE`.
 class GroupBand extends StatelessWidget {
-  const new(this.text, {super.key});
+  const new(this.text, {this.gap = 18, super.key});
 
   final String text;
+
+  /// Space above the band.
+  final double gap;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       height: 26,
-      margin: const EdgeInsets.only(top: 18),
+      margin: EdgeInsets.only(top: gap),
       padding: const EdgeInsets.symmetric(horizontal: 16),
       alignment: Alignment.centerLeft,
       color: Palette.ink,
@@ -328,9 +333,31 @@ class GroupBand extends StatelessWidget {
   }
 }
 
-/// The camera/review page skeleton: the photo plate on top, the paper panel
-/// under it (heavy rule between), and [footer] (the action row) pinned at the
-/// bottom.
+/// Whether the screen is on its side. Every page has a layout for both.
+bool isSideways(BuildContext context) =>
+    MediaQuery.orientationOf(context) == Orientation.landscape;
+
+/// A plain heading over a set of choices, where a black band would run into
+/// the black of the chosen one.
+class QuietBand extends StatelessWidget {
+  const new(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      decoration: const BoxDecoration(border: bottomRule),
+      child: Text(text, style: Typo.micro),
+    );
+  }
+}
+
+/// The camera/review page skeleton. Upright: the photo plate on top, the paper
+/// panel under it. Sideways: the plate on the left, the panel on the right
+/// under your thumb. [footer] (the action row) is pinned at the bottom of the
+/// panel either way.
 class PlateLayout extends StatelessWidget {
   const new({
     required this.plate,
@@ -346,19 +373,62 @@ class PlateLayout extends StatelessWidget {
   final Widget? footer;
   final Color paper;
 
-  /// Kept for callers that lay their own panel out; the portrait panel is
-  /// always its natural height.
+  /// Sideways, the panel is given a fixed height to lay itself out in.
+  /// Otherwise it scrolls if it is too tall. Upright it is always its natural
+  /// height.
   final bool fillPanel;
 
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
+    final inset = media.padding;
+    final top = ColoredBox(
+      color: Palette.stage,
+      child: SizedBox(height: inset.top, width: double.infinity),
+    );
+    if (isSideways(context)) {
+      final width = (media.size.width * 0.36).clamp(272.0, 380.0);
+      return Column(
+        children: [
+          top,
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ColoredBox(
+                  color: Palette.stage,
+                  child: SizedBox(width: inset.left),
+                ),
+                Expanded(child: plate),
+                const SizedBox(width: 4, child: ColoredBox(color: Palette.ink)),
+                Container(
+                  width: width + inset.right,
+                  color: paper,
+                  padding: EdgeInsets.only(
+                    right: inset.right,
+                    bottom: inset.bottom,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: fillPanel
+                            ? panel
+                            : SingleChildScrollView(child: panel),
+                      ),
+                      ?footer,
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
     return Column(
       children: [
-        ColoredBox(
-          color: Palette.stage,
-          child: SizedBox(height: media.padding.top, width: double.infinity),
-        ),
+        top,
         Expanded(child: plate),
         const HeavyRule(),
         ColoredBox(
@@ -368,7 +438,7 @@ class PlateLayout extends StatelessWidget {
             children: [
               panel,
               ?footer,
-              SizedBox(height: media.padding.bottom),
+              SizedBox(height: inset.bottom),
             ],
           ),
         ),
@@ -377,8 +447,119 @@ class PlateLayout extends StatelessWidget {
   }
 }
 
-/// How many quarter turns the phone is held from upright (0 upright, 1 left
-/// side down...), provided by the camera so labels can face the user.
+/// A paper page: gallery, settings, import, videos. Upright: header, body, and
+/// the action [bar] at the bottom. Sideways: the header and bar move into a
+/// column on the left and the body gets the full height.
+class PaperPage extends StatelessWidget {
+  const new({
+    required this.title,
+    required this.meta,
+    required this.onBack,
+    required Widget this.body,
+    this.bar,
+    this.paper = Palette.paper,
+    super.key,
+  }) : children = null;
+
+  /// A page that is one long list. Upright, the header scrolls away with it.
+  const new list({
+    required this.title,
+    required this.meta,
+    required this.onBack,
+    required List<Widget> this.children,
+    this.bar,
+    this.paper = Palette.paper,
+    super.key,
+  }) : body = null;
+
+  final String title;
+  final String meta;
+  final VoidCallback onBack;
+  final Widget? body;
+  final List<Widget>? children;
+  final Widget? bar;
+  final Color paper;
+
+  @override
+  Widget build(BuildContext context) {
+    final header = PageHeader(title: title, meta: meta, onBack: onBack);
+    final rows = children;
+    final Widget page;
+    if (isSideways(context)) {
+      final width = (MediaQuery.sizeOf(context).width * 0.3).clamp(
+        216.0,
+        300.0,
+      );
+      page = Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: width,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: SingleChildScrollView(child: header)),
+                ?bar,
+              ],
+            ),
+          ),
+          const SizedBox(width: 1, child: ColoredBox(color: Palette.ink)),
+          Expanded(
+            child: rows == null
+                ? body!
+                : ListView(padding: EdgeInsets.zero, children: rows),
+          ),
+        ],
+      );
+    } else {
+      page = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (rows == null) ...[header, const SizedBox(height: 12)],
+          Expanded(
+            child: rows == null
+                ? body!
+                : ListView(
+                    padding: EdgeInsets.zero,
+                    children: [header, ...rows],
+                  ),
+          ),
+          ?bar,
+        ],
+      );
+    }
+    return Scaffold(
+      backgroundColor: paper,
+      body: SafeArea(child: page),
+    );
+  }
+}
+
+/// One full-width solid action at the bottom of a page.
+class SolidKey extends StatelessWidget {
+  const new(this.label, {required this.onTap, super.key});
+
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return TapCell(
+      onTap: onTap,
+      height: 56,
+      alignment: Alignment.center,
+      background: Palette.ink,
+      semanticLabel: label,
+      child: Text(
+        label,
+        style: Typo.labelBold.copyWith(fontSize: 12, color: Palette.paper),
+      ),
+    );
+  }
+}
+
+/// How many quarter turns the phone is held that the screen has not followed
+/// (auto-rotate off), provided by the camera so labels can face the user.
 class PhoneTurn extends InheritedWidget {
   const new({required this.quarterTurns, required super.child, super.key});
 

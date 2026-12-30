@@ -12,9 +12,9 @@ import 'package:shuttr/app/theme.dart';
 import 'package:shuttr/core/storage/photo_store.dart';
 import 'package:shuttr/core/ui/shuttr_ui.dart';
 import 'package:shuttr/features/camera/body/camera_dash.dart';
+import 'package:shuttr/features/camera/body/camera_strip.dart';
 import 'package:shuttr/features/camera/capture_service.dart';
 import 'package:shuttr/features/camera/character/developing_print.dart';
-import 'package:shuttr/features/looks/date_stamp.dart';
 import 'package:shuttr/features/looks/look_registry.dart';
 import 'package:shuttr/features/looks/look_spec.dart';
 import 'package:shuttr/features/looks/render/look_renderer.dart';
@@ -81,10 +81,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     });
     try {
       final stamp =
-          ref.read(settingsProvider).dateStampOverride ??
-          (next.dateStampDefaultOn
-              ? const DateStampSettings(enabled: true)
-              : null);
+          ref.read(settingsProvider).dateStampOverride ?? next.defaultDateStamp;
       final outPath =
           '${File(old.renderedPath).parent.path}/shuttr_rendered_'
           '${DateTime.now().microsecondsSinceEpoch}.jpg';
@@ -244,46 +241,55 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                 ),
               },
             ),
-            panel: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    height: 20,
+            panel: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
                       children: [
-                        Text(cameraKicker(spec), style: Typo.label),
-                        if (spec.isLocked)
+                        Text(
+                          mark.name,
+                          style: Typo.name.copyWith(fontSize: 40, height: 1),
+                        ),
+                        if (mark.sub.isNotEmpty) ...[
+                          const SizedBox(width: 8),
+                          Text(mark.sub, style: Typo.subSmall),
+                        ],
+                        if (spec.isLocked) ...[
+                          const SizedBox(width: 12),
                           const StatusTag('PREVIEW ONLY', solid: true),
+                        ],
                       ],
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(mark.name, style: Typo.name),
-                      if (mark.sub.isNotEmpty) ...[
-                        const SizedBox(width: 8),
-                        Text(mark.sub, style: Typo.subSmall),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  _CameraStrip(
+                ),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Text('SAME SHOT, ANOTHER CAMERA', style: Typo.micro),
+                ),
+                DecoratedBox(
+                  decoration: topRule,
+                  child: CameraStrip(
+                    cameras: looks,
                     selectedId: spec.id,
                     enabled: _result != null && !_saving,
                     onPick: (look) => unawaited(_tryCamera(look)),
+                    grid: isSideways(context),
                   ),
-                  if (_gate) ...[
-                    const SizedBox(height: 12),
-                    _GateBox(name: spec.displayName),
-                  ],
-                ],
-              ),
+                ),
+                if (_gate)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    child: _GateBox(name: spec.displayName),
+                  ),
+                if (!isSideways(context)) const SizedBox(height: 14),
+              ],
             ),
             footer: _ActionRow(
               enabled: !developing && _renderError == null && !_saving,
@@ -296,58 +302,6 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// "Try another camera": the same shot, developed again in each camera.
-class _CameraStrip extends StatelessWidget {
-  const new({
-    required this.selectedId,
-    required this.enabled,
-    required this.onPick,
-  });
-
-  final String selectedId;
-  final bool enabled;
-  final ValueChanged<LookSpec> onPick;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Opacity(
-          opacity: 0.8,
-          child: Text('TRY ANOTHER CAMERA', style: Typo.micro),
-        ),
-        const SizedBox(height: 6),
-        SizedBox(
-          height: 44,
-          child: DecoratedBox(
-            decoration: BoxDecoration(border: Border.all(color: Palette.ink)),
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
-                for (final look in looks)
-                  TapCell(
-                    onTap: enabled ? () => onPick(look) : null,
-                    on: look.id == selectedId,
-                    height: 44,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    alignment: Alignment.center,
-                    border: const Border(right: BorderSide(color: Palette.ink)),
-                    semanticLabel: look.displayName,
-                    child: Text(
-                      cameraMark(look).name,
-                      style: Typo.labelBold.copyWith(fontSize: 12),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

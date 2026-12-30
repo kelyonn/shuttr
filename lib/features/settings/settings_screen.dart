@@ -33,181 +33,170 @@ class SettingsScreen extends ConsumerWidget {
     final dateStamp =
         settings.dateStampOverride ?? const DateStampSettings(enabled: false);
 
-    return Scaffold(
-      backgroundColor: settings.bodyTheme.paperColor,
-      body: SafeArea(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            PageHeader(
-              title: 'SETTINGS',
-              meta: 'SHUTTR 1.0 · ALL LOCAL',
-              onBack: () => context.pop(),
+    return PaperPage.list(
+      paper: settings.bodyTheme.paperColor,
+      title: 'SETTINGS',
+      meta: 'SHUTTR 1.0 · ALL LOCAL',
+      onBack: () => context.pop(),
+      children: [
+        GroupBand('01 / EVERYDAY', gap: isSideways(context) ? 0 : 18),
+        _ToggleRow(
+          title: 'DATE STAMP',
+          sub: 'Burn the date into the corner.',
+          on: dateStamp.enabled,
+          onTap: () => unawaited(
+            notifier.setDateStamp(
+              dateStamp.copyWith(enabled: !dateStamp.enabled),
             ),
-            const GroupBand('01 / EVERYDAY'),
-            _ToggleRow(
-              title: 'DATE STAMP',
-              sub: 'Burn the date into the corner.',
-              on: dateStamp.enabled,
-              onTap: () => unawaited(
-                notifier.setDateStamp(
-                  dateStamp.copyWith(enabled: !dateStamp.enabled),
+          ),
+        ),
+        if (dateStamp.enabled) ...[
+          _ValueRow(
+            title: 'FORMAT',
+            value: switch (dateStamp.format) {
+              DateStampFormat.yyMmDd => "'YY MM DD",
+              DateStampFormat.isoDotted => 'YYYY.MM.DD',
+              DateStampFormat.mmDdYy => "MM DD 'YY",
+              DateStampFormat.fullYear => 'YYYY MM DD',
+            },
+            onTap: () => unawaited(
+              notifier.setDateStamp(
+                dateStamp.copyWith(
+                  format: _next(DateStampFormat.values, dateStamp.format),
                 ),
               ),
             ),
-            if (dateStamp.enabled) ...[
-              _ValueRow(
-                title: 'FORMAT',
-                value: switch (dateStamp.format) {
-                  DateStampFormat.yyMmDd => "'YY MM DD",
-                  DateStampFormat.isoDotted => 'YYYY.MM.DD',
-                  DateStampFormat.mmDdYy => "MM DD 'YY",
-                },
-                onTap: () => unawaited(
-                  notifier.setDateStamp(
-                    dateStamp.copyWith(
-                      format: _next(DateStampFormat.values, dateStamp.format),
-                    ),
+          ),
+          _ValueRow(
+            title: 'POSITION',
+            value: switch (dateStamp.position) {
+              DateStampPosition.bottomRight => 'BOTTOM RIGHT',
+              DateStampPosition.bottomLeft => 'BOTTOM LEFT',
+              DateStampPosition.topRight => 'TOP RIGHT',
+            },
+            onTap: () => unawaited(
+              notifier.setDateStamp(
+                dateStamp.copyWith(
+                  position: _next(DateStampPosition.values, dateStamp.position),
+                ),
+              ),
+            ),
+          ),
+          _ValueRow(
+            title: 'STYLE',
+            value: dateStamp.colorStyle.name.toUpperCase(),
+            onTap: () => unawaited(
+              notifier.setDateStamp(
+                dateStamp.copyWith(
+                  colorStyle: _next(
+                    DateStampColorStyle.values,
+                    dateStamp.colorStyle,
                   ),
                 ),
               ),
-              _ValueRow(
-                title: 'POSITION',
-                value: switch (dateStamp.position) {
-                  DateStampPosition.bottomRight => 'BOTTOM RIGHT',
-                  DateStampPosition.bottomLeft => 'BOTTOM LEFT',
-                  DateStampPosition.topRight => 'TOP RIGHT',
-                },
-                onTap: () => unawaited(
-                  notifier.setDateStamp(
-                    dateStamp.copyWith(
-                      position: _next(
-                        DateStampPosition.values,
-                        dateStamp.position,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              _ValueRow(
-                title: 'STYLE',
-                value: dateStamp.colorStyle.name.toUpperCase(),
-                onTap: () => unawaited(
-                  notifier.setDateStamp(
-                    dateStamp.copyWith(
-                      colorStyle: _next(
-                        DateStampColorStyle.values,
-                        dateStamp.colorStyle,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              _ValueRow(
-                title: 'YEAR',
-                value: dateStamp.yearOverride == null
-                    ? 'ACTUAL'
-                    : '${dateStamp.yearOverride}',
-                onTap: () => unawaited(_pickYear(context, notifier, dateStamp)),
-              ),
-              _StampSample(settings: dateStamp),
-            ],
-            _ToggleRow(
-              title: 'MIRROR SELFIES',
-              sub: 'Save selfies flipped, as you saw them on screen.',
-              on: settings.mirrorFrontPhotos,
-              onTap: () => unawaited(
-                notifier.setMirrorFrontPhotos(!settings.mirrorFrontPhotos),
-              ),
             ),
-            const GroupBand('02 / CHARACTER'),
-            _ToggleRow(
-              title: 'ROLL MODE',
-              sub: '27 exposures. No peeking until the roll is developed.',
-              on: settings.rollMode,
-              onTap: () => unawaited(_toggleRoll(context, notifier, settings)),
-            ),
-            _ToggleRow(
-              title: 'HAPPY ACCIDENTS',
-              sub:
-                  'Exposure drifts, the flash sometimes misfires, focus '
-                  'sometimes misses. Like the real thing.',
-              on: settings.happyAccidents,
-              onTap: () => unawaited(
-                notifier.setHappyAccidents(!settings.happyAccidents),
-              ),
-            ),
-            _ToggleRow(
-              title: 'REAL VIEWFINDER',
-              sub:
-                  "Look through the camera's own finder: a tiny LCD on "
-                  'digicams, a window on film cameras. The look shows up '
-                  'after the shot.',
-              on: settings.authenticViewfinder,
-              onTap: () => unawaited(
-                notifier.setAuthenticViewfinder(!settings.authenticViewfinder),
-              ),
-            ),
-            const GroupBand('03 / BODY'),
-            Container(
-              constraints: const BoxConstraints(minHeight: 68),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: const BoxDecoration(border: bottomRule),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          ),
+          _ValueRow(
+            title: 'YEAR',
+            value: dateStamp.yearOverride == null
+                ? 'ACTUAL'
+                : '${dateStamp.yearOverride}',
+            onTap: () => unawaited(_pickYear(context, notifier, dateStamp)),
+          ),
+          _StampSample(settings: dateStamp),
+        ],
+        _ToggleRow(
+          title: 'MIRROR SELFIES',
+          sub: 'Save selfies flipped, as you saw them on screen.',
+          on: settings.mirrorFrontPhotos,
+          onTap: () => unawaited(
+            notifier.setMirrorFrontPhotos(!settings.mirrorFrontPhotos),
+          ),
+        ),
+        const GroupBand('02 / CHARACTER'),
+        _ToggleRow(
+          title: 'ROLL MODE',
+          sub: '27 exposures. No peeking until the roll is developed.',
+          on: settings.rollMode,
+          onTap: () => unawaited(_toggleRoll(context, notifier, settings)),
+        ),
+        _ToggleRow(
+          title: 'HAPPY ACCIDENTS',
+          sub:
+              'Exposure drifts, the flash sometimes misfires, focus '
+              'sometimes misses. Like the real thing.',
+          on: settings.happyAccidents,
+          onTap: () =>
+              unawaited(notifier.setHappyAccidents(!settings.happyAccidents)),
+        ),
+        _ToggleRow(
+          title: 'REAL VIEWFINDER',
+          sub:
+              "Look through the camera's own finder: a tiny LCD on "
+              'digicams, a window on film cameras. The look shows up '
+              'after the shot.',
+          on: settings.authenticViewfinder,
+          onTap: () => unawaited(
+            notifier.setAuthenticViewfinder(!settings.authenticViewfinder),
+          ),
+        ),
+        const GroupBand('03 / BODY'),
+        Container(
+          constraints: const BoxConstraints(minHeight: 68),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: const BoxDecoration(border: bottomRule),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('COLOUR', style: Typo.labelBold),
-                      const SizedBox(height: 6),
-                      Text(settings.bodyTheme.label, style: Typo.small),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      for (final theme in CameraBodyTheme.values)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 8),
-                          child: _BodyChip(
-                            theme: theme,
-                            selected: theme == settings.bodyTheme,
-                            onTap: () =>
-                                unawaited(notifier.setBodyTheme(theme)),
-                          ),
-                        ),
-                    ],
-                  ),
+                  const Text('COLOUR', style: Typo.labelBold),
+                  const SizedBox(height: 6),
+                  Text(settings.bodyTheme.label, style: Typo.small),
                 ],
               ),
-            ),
-            const GroupBand('04 / STORAGE'),
-            const _StorageTile(),
-            const GroupBand('05 / ABOUT'),
-            if (!kAllLooksFree)
-              _LinkRow(
-                title: 'RESTORE UNLOCK',
-                onTap: () => unawaited(_restore(context, ref)),
+              Row(
+                children: [
+                  for (final theme in CameraBodyTheme.values)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: _BodyChip(
+                        theme: theme,
+                        selected: theme == settings.bodyTheme,
+                        onTap: () => unawaited(notifier.setBodyTheme(theme)),
+                      ),
+                    ),
+                ],
               ),
-            _LinkRow(
-              title: 'SUPPORT',
-              sub: _supportEmail,
-              onTap: () => unawaited(_contactSupport(context)),
-            ),
-            _LinkRow(
-              title: 'PRIVACY',
-              onTap: () => unawaited(_openPrivacy(context)),
-            ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 24, 16, 20),
-              child: Text(
-                'No ads. No accounts. Everything stays on this phone.',
-                style: Typo.statement,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
+        const GroupBand('04 / STORAGE'),
+        const _StorageTile(),
+        const GroupBand('05 / ABOUT'),
+        if (!kAllLooksFree)
+          _LinkRow(
+            title: 'RESTORE UNLOCK',
+            onTap: () => unawaited(_restore(context, ref)),
+          ),
+        _LinkRow(
+          title: 'SUPPORT',
+          sub: _supportEmail,
+          onTap: () => unawaited(_contactSupport(context)),
+        ),
+        _LinkRow(
+          title: 'PRIVACY',
+          onTap: () => unawaited(_openPrivacy(context)),
+        ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(16, 24, 16, 20),
+          child: Text(
+            'No ads. No accounts. Everything stays on this phone.',
+            style: Typo.statement,
+          ),
+        ),
+      ],
     );
   }
 
@@ -485,7 +474,8 @@ class _LinkRow extends StatelessWidget {
   }
 }
 
-/// What the date stamp will look like, updating as the rows above change.
+/// What the date stamp will look like, updating as the rows above change. The
+/// same drawing that goes on the photo, on a small dark frame.
 class _StampSample extends StatelessWidget {
   const new({required this.settings});
 
@@ -493,25 +483,24 @@ class _StampSample extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final align = switch (settings.position) {
-      DateStampPosition.bottomRight => Alignment.bottomRight,
-      DateStampPosition.bottomLeft => Alignment.bottomLeft,
-      DateStampPosition.topRight => Alignment.topRight,
-    };
     return Container(
-      height: 72,
+      height: 96,
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      padding: const EdgeInsets.all(10),
-      alignment: align,
       color: Palette.stage,
-      child: Text(
-        formatDateStamp(DateTime.now(), settings),
-        style: const TextStyle(
-          fontFamily: 'IBMPlexMono',
-          fontSize: 10,
-          fontWeight: FontWeight.w400,
-          letterSpacing: 0.6,
-          color: Color(0xB8E25A1C),
+      // Drawn as if on a photo 3 times this tall, so the digits are readable.
+      child: ClipRect(
+        child: FittedBox(
+          fit: BoxFit.cover,
+          alignment: switch (settings.position) {
+            DateStampPosition.bottomRight => Alignment.bottomRight,
+            DateStampPosition.bottomLeft => Alignment.bottomLeft,
+            DateStampPosition.topRight => Alignment.topRight,
+          },
+          child: SizedBox(
+            width: 400,
+            height: 300,
+            child: LiveStamp(settings: settings, style: DateStampStyle.digital),
+          ),
         ),
       ),
     );

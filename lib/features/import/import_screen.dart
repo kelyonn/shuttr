@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shuttr/app/router.dart';
 import 'package:shuttr/app/theme.dart';
 import 'package:shuttr/core/ui/shuttr_ui.dart';
+import 'package:shuttr/features/camera/body/camera_glyph.dart';
 import 'package:shuttr/features/import/import_service.dart';
 import 'package:shuttr/features/looks/look_registry.dart';
 import 'package:shuttr/features/looks/look_spec.dart';
@@ -69,98 +71,67 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
 
     return PopScope(
       canPop: !_running,
-      child: Scaffold(
-        backgroundColor: paper,
-        body: SafeArea(
-          child: Column(
-            children: [
-              PageHeader(
-                title: 'IMPORT',
-                meta:
-                    '${total.toString().padLeft(2, '0')} '
-                    '${total == 1 ? 'PHOTO' : 'PHOTOS'}',
-                onBack: () {
-                  if (!_running) context.pop(_finished);
-                },
+      child: PaperPage(
+        paper: paper,
+        title: 'IMPORT',
+        meta:
+            '${total.toString().padLeft(2, '0')} '
+            '${total == 1 ? 'PHOTO' : 'PHOTOS'}',
+        onBack: () {
+          if (!_running) context.pop(_finished);
+        },
+        bar: _finished
+            ? SolidKey('VIEW GALLERY', onTap: () => context.pop(true))
+            : _running
+            ? null
+            : SolidKey(
+                locked ? 'UNLOCK' : 'DEVELOP $total',
+                onTap: locked
+                    ? () => unawaited(_unlock())
+                    : () => unawaited(_develop()),
               ),
-              Expanded(
-                child: _running || _finished
-                    ? _Progress(
-                        done: _done,
-                        failed: _failed,
-                        total: total,
-                        finished: _finished,
-                      )
-                    : ListView(
-                        padding: EdgeInsets.zero,
+        body: _running || _finished
+            ? _Progress(
+                done: _done,
+                failed: _failed,
+                total: total,
+                finished: _finished,
+              )
+            : ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  _Contact(paths: widget.paths),
+                  const QuietBand('DEVELOP WITH'),
+                  for (final look in looks)
+                    TapCell(
+                      onTap: () => setState(() => _look = look),
+                      on: look.id == _look.id,
+                      height: 56,
+                      border: bottomRule,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      semanticLabel: look.displayName,
+                      child: Row(
                         children: [
-                          const GroupBand('01 / PICK A CAMERA'),
-                          for (var i = 0; i < looks.length; i++)
-                            TapCell(
-                              onTap: () => setState(() => _look = looks[i]),
-                              on: looks[i].id == _look.id,
-                              height: 52,
-                              border: bottomRule,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
-                              child: Row(
-                                children: [
-                                  Text(
-                                    (i + 1).toString().padLeft(2, '0'),
-                                    style: Typo.micro,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Text(
-                                      looks[i].displayName,
-                                      style: Typo.body,
-                                    ),
-                                  ),
-                                  if (looks[i].isLocked)
-                                    const Text('LOCK', style: Typo.micro),
-                                ],
-                              ),
-                            ),
+                          CameraGlyph(look.id),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text(look.displayName, style: Typo.body),
+                          ),
+                          if (look.isLocked) const Icon(Icons.lock, size: 14),
                         ],
                       ),
-              ),
-              if (!_running && !_finished)
-                Container(
-                  decoration: topRule,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (locked)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                          child: Text(
-                            '${_look.displayName} can be previewed. Keeping '
-                            'it needs the unlock.',
-                            style: Typo.small,
-                          ),
-                        ),
-                      TapCell(
-                        onTap: locked
-                            ? () => unawaited(_unlock())
-                            : () => unawaited(_develop()),
-                        height: 56,
-                        alignment: Alignment.center,
-                        background: Palette.ink,
-                        child: Text(
-                          locked ? 'UNLOCK' : 'DEVELOP $total',
-                          style: Typo.labelBold.copyWith(
-                            fontSize: 12,
-                            color: Palette.paper,
-                          ),
-                        ),
+                    ),
+                  if (locked)
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(
+                        '${_look.displayName} can be previewed. Keeping it '
+                        'needs the unlock.',
+                        style: Typo.small,
                       ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
+                    ),
+                ],
+              ),
       ),
     );
   }
@@ -206,23 +177,36 @@ class _Progress extends StatelessWidget {
             backgroundColor: Palette.ink.withValues(alpha: 0.15),
             borderRadius: BorderRadius.zero,
           ),
-          if (finished) ...[
-            const SizedBox(height: 24),
-            TapCell(
-              onTap: () => context.pop(true),
-              height: 56,
-              alignment: Alignment.center,
-              background: Palette.ink,
-              child: Text(
-                'VIEW GALLERY',
-                style: Typo.labelBold.copyWith(
-                  fontSize: 12,
-                  color: Palette.paper,
-                ),
-              ),
-            ),
-          ],
         ],
+      ),
+    );
+  }
+}
+
+/// The photos you picked, in a row, so you know what you are developing.
+class _Contact extends StatelessWidget {
+  const new({required this.paths});
+
+  final List<String> paths;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: Palette.stage,
+      child: SizedBox(
+        height: 104,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.all(12),
+          itemCount: paths.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 6),
+          itemBuilder: (context, i) => Image.file(
+            File(paths[i]),
+            height: 80,
+            cacheHeight: 240,
+            errorBuilder: (_, _, _) => const SizedBox(width: 80),
+          ),
+        ),
       ),
     );
   }

@@ -101,115 +101,92 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       buyLabel = _loading ? 'LOADING…' : 'UNAVAILABLE';
     }
 
-    return Scaffold(
-      backgroundColor: paper,
-      body: SafeArea(
-        child: Column(
+    return PaperPage.list(
+      paper: paper,
+      title: 'OWN IT',
+      meta: 'ONE-TIME · ALL CAMERAS · NO ADS',
+      onBack: () => context.pop(owned),
+      bar: Container(
+        decoration: topRule,
+        child: Row(
           children: [
             Expanded(
-              child: ListView(
-                padding: EdgeInsets.zero,
-                children: [
-                  PageHeader(
-                    title: 'OWN IT',
-                    meta: 'ONE-TIME · ALL CAMERAS · NO ADS',
-                    onBack: () => context.pop(owned),
-                  ),
-                  const GroupBand('01 / WHAT YOU GET'),
-                  for (final look in locked)
-                    Container(
-                      height: 48,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      decoration: const BoxDecoration(border: bottomRule),
-                      alignment: Alignment.centerLeft,
-                      child: Text(look.displayName, style: Typo.body),
-                    ),
-                  Container(
-                    height: 48,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    decoration: const BoxDecoration(border: bottomRule),
-                    alignment: Alignment.centerLeft,
-                    child: const Text(
-                      'Every camera we add later',
-                      style: Typo.body,
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(offer?.priceString ?? '—', style: Typo.display),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'once. forever. no subscription.',
-                          style: Typo.sub,
-                        ),
-                        const SizedBox(height: 14),
-                        const Text(
-                          'Every camera is free to preview. Buying lets you '
-                          'keep the shots.',
-                          style: Typo.small,
-                        ),
-                        if (!_repo.isConfigured) ...[
-                          const SizedBox(height: 12),
-                          Text(
-                            'Store not connected in this build.',
-                            style: Typo.small.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                        if (_message != null) ...[
-                          const SizedBox(height: 12),
-                          Text(
-                            _message!,
-                            style: Typo.small.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 20),
-                      ],
-                    ),
-                  ),
-                ],
+              child: TapCell(
+                onTap: _busy ? null : _restore,
+                height: 56,
+                alignment: Alignment.center,
+                child: const Text('RESTORE', style: Typo.labelBold),
               ),
             ),
-            Container(
-              decoration: topRule,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TapCell(
-                      onTap: _busy ? null : _restore,
-                      height: 56,
-                      alignment: Alignment.center,
-                      child: const Text('RESTORE', style: Typo.labelBold),
-                    ),
+            Expanded(
+              flex: 2,
+              child: TapCell(
+                onTap: (offer == null || _busy || owned) ? null : _buy,
+                height: 56,
+                alignment: Alignment.center,
+                background: Palette.ink,
+                child: Text(
+                  buyLabel,
+                  style: Typo.labelBold.copyWith(
+                    fontSize: 12,
+                    color: Palette.paper,
                   ),
-                  Expanded(
-                    flex: 2,
-                    child: TapCell(
-                      onTap: (offer == null || _busy || owned) ? null : _buy,
-                      height: 56,
-                      alignment: Alignment.center,
-                      background: Palette.ink,
-                      child: Text(
-                        buyLabel,
-                        style: Typo.labelBold.copyWith(
-                          fontSize: 12,
-                          color: Palette.paper,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ],
         ),
       ),
+      children: [
+        const GroupBand('01 / WHAT YOU GET'),
+        for (final look in locked)
+          Container(
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: const BoxDecoration(border: bottomRule),
+            alignment: Alignment.centerLeft,
+            child: Text(look.displayName, style: Typo.body),
+          ),
+        Container(
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: const BoxDecoration(border: bottomRule),
+          alignment: Alignment.centerLeft,
+          child: const Text('Every camera we add later', style: Typo.body),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(offer?.priceString ?? '—', style: Typo.display),
+              const SizedBox(height: 6),
+              const Text('once. forever. no subscription.', style: Typo.sub),
+              const SizedBox(height: 14),
+              const Text(
+                'Every camera is free to preview. Buying lets you '
+                'keep the shots.',
+                style: Typo.small,
+              ),
+              if (!_repo.isConfigured) ...[
+                const SizedBox(height: 12),
+                Text(
+                  'Store not connected in this build.',
+                  style: Typo.small.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ],
+              if (_message != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _message!,
+                  style: Typo.small.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ],
+              const SizedBox(height: 20),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

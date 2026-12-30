@@ -140,6 +140,7 @@ class PrintImage extends StatefulWidget {
     required this.spec,
     required this.shotAt,
     this.fit = BoxFit.contain,
+    this.decodeWidth,
     super.key,
   });
 
@@ -147,6 +148,9 @@ class PrintImage extends StatefulWidget {
   final LookSpec? spec;
   final DateTime shotAt;
   final BoxFit fit;
+
+  /// Decode the file at this many pixels wide (thumbnails). Null = full size.
+  final int? decodeWidth;
 
   @override
   State<PrintImage> createState() => _PrintImageState();
@@ -164,7 +168,14 @@ class _PrintImageState extends State<PrintImage> {
   @override
   void initState() {
     super.initState();
-    _resolve();
+    if (_fresh) _resolve();
+  }
+
+  /// Still developing: only an instant print, for its first minute.
+  bool get _fresh {
+    final seconds = widget.spec?.developSeconds ?? 0;
+    return seconds > 0 &&
+        DateTime.now().difference(widget.shotAt).inSeconds < seconds;
   }
 
   @override
@@ -172,7 +183,7 @@ class _PrintImageState extends State<PrintImage> {
     super.didUpdateWidget(old);
     if (old.path != widget.path) {
       _aspect = null;
-      _resolve();
+      if (_fresh) _resolve();
     }
   }
 
@@ -203,11 +214,13 @@ class _PrintImageState extends State<PrintImage> {
   Widget build(BuildContext context) {
     final look = widget.spec;
     final seconds = look?.developSeconds ?? 0;
-    final fresh =
-        seconds > 0 &&
-        DateTime.now().difference(widget.shotAt).inSeconds < seconds;
-    if (look == null || !fresh) {
-      return Image.file(File(widget.path), fit: widget.fit);
+    if (look == null || !_fresh) {
+      return Image.file(
+        File(widget.path),
+        fit: widget.fit,
+        cacheWidth: widget.decodeWidth,
+        gaplessPlayback: true,
+      );
     }
     if (widget.fit == BoxFit.cover || look.frameAsset == null) {
       return DevelopingPrint(

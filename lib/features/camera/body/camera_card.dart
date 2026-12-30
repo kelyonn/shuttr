@@ -8,9 +8,9 @@ import 'package:shuttr/core/storage/photo_store.dart';
 import 'package:shuttr/core/ui/shuttr_ui.dart';
 import 'package:shuttr/features/camera/body/camera_catalog.dart';
 import 'package:shuttr/features/camera/body/camera_dash.dart';
+import 'package:shuttr/features/camera/body/camera_glyph.dart';
 import 'package:shuttr/features/looks/look_spec.dart';
 import 'package:shuttr/features/looks/render/look_renderer.dart';
-import 'package:shuttr/features/video/video_looks.dart';
 
 /// Opens a camera's card: its era, story, what it's best for, its traits,
 /// and your own most recent shot developed through it. Returns true if the
@@ -20,6 +20,7 @@ Future<bool> showCameraCard(BuildContext context, LookSpec look) async {
     context: context,
     backgroundColor: Palette.paper,
     isScrollControlled: true,
+    constraints: const BoxConstraints(maxWidth: 900),
     shape: const RoundedRectangleBorder(),
     builder: (_) => CameraCard(look: look),
   );
@@ -67,35 +68,17 @@ class _CameraCardState extends State<CameraCard> {
     final mark = cameraMark(look);
     final media = MediaQuery.of(context);
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: media.size.height * 0.88),
-      child: SingleChildScrollView(
-        padding: EdgeInsets.only(bottom: media.padding.bottom),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const HeavyRule(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    cameraKicker(
-                      look,
-                      list: look.id.startsWith('video_')
-                          ? videoPreviewLooks
-                          : null,
-                    ),
-                    style: Typo.label,
-                  ),
-                  if (info.era.isNotEmpty) StatusTag('EST. ${info.era}'),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+    final video = look.id.startsWith('video_');
+    final heading = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+      child: Row(
+        children: [
+          CameraGlyph(look.id, width: 44),
+          const SizedBox(width: 14),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
@@ -108,74 +91,110 @@ class _CameraCardState extends State<CameraCard> {
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-              child: Text(info.story, style: Typo.body),
-            ),
-            AspectRatio(
-              aspectRatio: 4 / 3,
-              child: ColoredBox(
-                color: Palette.stage,
-                child: FutureBuilder<String?>(
-                  future: _sample,
-                  builder: (context, snap) {
-                    if (snap.connectionState != ConnectionState.done) {
-                      return const Center(
-                        child: Text(
-                          'DEVELOPING YOUR LAST SHOT…',
-                          style: TextStyle(
-                            color: Palette.cream,
-                            fontSize: 11,
-                            letterSpacing: 1.4,
-                          ),
-                        ),
-                      );
-                    }
-                    final path = snap.data;
-                    if (path == null && look.id.startsWith('video_')) {
-                      return Center(
-                        child: Text(
-                          mark.name,
-                          style: Typo.display.copyWith(color: Palette.cream),
-                        ),
-                      );
-                    }
-                    if (path == null) {
-                      return const Center(
-                        child: Padding(
-                          padding: EdgeInsets.all(24),
-                          child: Text(
-                            'Shoot a frame and it shows up here, '
-                            'developed in every camera.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: Palette.cream),
-                          ),
-                        ),
-                      );
-                    }
-                    return Image.file(File(path), fit: BoxFit.contain);
-                  },
-                ),
-              ),
-            ),
-            _TagRow(label: 'BEST FOR', tags: info.bestFor),
-            _TagRow(label: 'CHARACTER', tags: info.traits),
-            const SizedBox(height: 8),
-            TapCell(
-              onTap: () => Navigator.of(context).pop(true),
-              height: 56,
-              alignment: Alignment.center,
-              background: Palette.ink,
-              child: Text(
-                '${look.id.startsWith('video_') ? 'FILM' : 'SHOOT'} WITH '
-                '${look.displayName.toUpperCase()}',
-                style: Typo.labelBold.copyWith(
-                  fontSize: 12,
-                  color: Palette.paper,
-                ),
-              ),
-            ),
+          ),
+          if (info.era.isNotEmpty) ...[
+            const SizedBox(width: 12),
+            StatusTag(info.era),
           ],
+        ],
+      ),
+    );
+    final story = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+      child: Text(info.story, style: Typo.body),
+    );
+    final sample = ColoredBox(
+      color: Palette.stage,
+      child: FutureBuilder<String?>(
+        future: _sample,
+        builder: (context, snap) {
+          if (snap.connectionState != ConnectionState.done) {
+            return const _OnStage('Developing your last shot…');
+          }
+          final path = snap.data;
+          if (path != null) return Image.file(File(path));
+          return const _OnStage(
+            'Shoot a frame and it shows up here, developed in every camera.',
+          );
+        },
+      ),
+    );
+    final tags = [
+      _TagRow(label: 'BEST FOR', tags: info.bestFor),
+      _TagRow(label: 'CHARACTER', tags: info.traits),
+    ];
+    final use = SolidKey(
+      '${video ? 'FILM' : 'SHOOT'} WITH ${look.displayName.toUpperCase()}',
+      onTap: () => Navigator.of(context).pop(true),
+    );
+
+    if (isSideways(context)) {
+      return ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: media.size.height * 0.92),
+        child: SafeArea(
+          top: false,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!video) Expanded(child: sample),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [heading, story, ...tags],
+                        ),
+                      ),
+                    ),
+                    use,
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: media.size.height * 0.88),
+      child: SingleChildScrollView(
+        padding: EdgeInsets.only(bottom: media.padding.bottom),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const HeavyRule(),
+            heading,
+            story,
+            if (!video) AspectRatio(aspectRatio: 4 / 3, child: sample),
+            ...tags,
+            const SizedBox(height: 8),
+            use,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A line of text where the sample photo will be.
+class _OnStage extends StatelessWidget {
+  const new(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: Typo.body.copyWith(color: Palette.cream),
         ),
       ),
     );

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -229,138 +230,111 @@ class _GalleryScreenState extends State<GalleryScreen> {
       // Back leaves photo-dump selection before it leaves the roll.
       canPop: !_selecting,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) {
-          setState(() {
-            _selecting = false;
-            _selected.clear();
-          });
-        }
+        if (!didPop) _endSelecting();
       },
-      child: Scaffold(
-        body: SafeArea(
-          child: FutureBuilder<List<StoredPhoto>>(
-            future: _photosFuture,
-            builder: (context, snapshot) {
-              final all = snapshot.data;
-              final photos = all == null || _filter == null
-                  ? all
-                  : [
-                      for (final p in all)
-                        if (p.meta.lookId == _filter) p,
-                    ];
-              final count = photos?.length ?? 0;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  PageHeader(
-                    title: 'GALLERY',
-                    meta: snapshot.hasError
-                        ? "COULDN'T LOAD"
-                        : photos == null
-                        ? 'DEVELOPING…'
-                        : _selecting
-                        ? '${_selected.length} SELECTED'
-                        : '$count ${count == 1 ? 'PHOTO' : 'PHOTOS'}'
-                              '${count > 0 ? ' · NEWEST FIRST' : ''}',
-                    onBack: () => context.pop(),
+      child: FutureBuilder<List<StoredPhoto>>(
+        future: _photosFuture,
+        builder: (context, snapshot) {
+          final all = snapshot.data;
+          final photos = all == null || _filter == null
+              ? all
+              : [
+                  for (final p in all)
+                    if (p.meta.lookId == _filter) p,
+                ];
+          final count = photos?.length ?? 0;
+          final any = photos != null && photos.isNotEmpty;
+          final chosen = any && _selected.isNotEmpty;
+          return PaperPage(
+            title: 'GALLERY',
+            meta: snapshot.hasError
+                ? "COULDN'T LOAD"
+                : photos == null
+                ? 'DEVELOPING…'
+                : _selecting
+                ? '${_selected.length} SELECTED'
+                : '$count ${count == 1 ? 'PHOTO' : 'PHOTOS'}',
+            onBack: _selecting ? _endSelecting : () => context.pop(),
+            bar: _RollBar(
+              selecting: _selecting,
+              onImport: _import,
+              onSelect: photos == null || any
+                  ? () => setState(() {
+                      _selecting = true;
+                      _selected.clear();
+                    })
+                  : null,
+              onCancel: _endSelecting,
+              onShare: chosen ? () => unawaited(_shareSelected(photos)) : null,
+              onDelete: chosen
+                  ? () => unawaited(_deleteSelected(photos))
+                  : null,
+              onCollage: chosen && _selected.length <= DumpService.maxPhotos
+                  ? () => unawaited(_openDump(photos))
+                  : null,
+              onVideos: _openTapes,
+            ),
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (all != null && !_selecting)
+                  _FilterRow(
+                    lookIds: {for (final p in all) p.meta.lookId}.toList(),
+                    lookName: _lookLabel,
+                    selected: _filter,
+                    onPick: (id) => setState(() => _filter = id),
                   ),
-                  const SizedBox(height: 12),
-                  if (all != null && !_selecting)
-                    _FilterRow(
-                      lookIds: {for (final p in all) p.meta.lookId}.toList(),
-                      lookName: _lookLabel,
-                      selected: _filter,
-                      onPick: (id) => setState(() => _filter = id),
-                    ),
-                  FutureBuilder<int>(
-                    future: _exposuresFuture,
-                    builder: (context, exposures) =>
-                        ValueListenableBuilder<int>(
-                          valueListenable: inFlightFrames,
-                          builder: (context, inFlight, _) {
-                            final n = (exposures.data ?? 0) + inFlight;
-                            if (n == 0) return const SizedBox.shrink();
-                            return _RollInCamera(
-                              exposed: n,
-                              onDevelop: inFlight > 0
-                                  ? null
-                                  : () => unawaited(_developNow()),
-                            );
+                FutureBuilder<int>(
+                  future: _exposuresFuture,
+                  builder: (context, exposures) => ValueListenableBuilder<int>(
+                    valueListenable: inFlightFrames,
+                    builder: (context, inFlight, _) {
+                      final n = (exposures.data ?? 0) + inFlight;
+                      if (n == 0) return const SizedBox.shrink();
+                      return _RollInCamera(
+                        exposed: n,
+                        onDevelop: inFlight > 0
+                            ? null
+                            : () => unawaited(_developNow()),
+                      );
+                    },
+                  ),
+                ),
+                Expanded(
+                  child: snapshot.hasError
+                      ? _LoadError(onRetry: _refresh)
+                      : photos == null
+                      ? const SizedBox.shrink()
+                      : photos.isEmpty
+                      ? _EmptyRoll(
+                          onBack: () => context.pop(),
+                          filtered: _filter != null,
+                        )
+                      : _RollGrid(
+                          photos: photos,
+                          lookName: _lookName,
+                          selecting: _selecting,
+                          selected: _selected,
+                          onOpen: (index) => _selecting
+                              ? _toggle(index)
+                              : _openViewer(photos, index),
+                          onLongPress: (index) {
+                            if (_selecting) return;
+                            unawaited(HapticFeedback.selectionClick());
+                            setState(() {
+                              _selecting = true;
+                              _selected
+                                ..clear()
+                                ..add(index);
+                            });
                           },
+                          onRefresh: _refresh,
                         ),
-                  ),
-                  Expanded(
-                    child: snapshot.hasError
-                        ? _LoadError(onRetry: _refresh)
-                        : photos == null
-                        ? const SizedBox.shrink()
-                        : photos.isEmpty
-                        ? _EmptyRoll(
-                            onBack: () => context.pop(),
-                            filtered: _filter != null,
-                          )
-                        : _RollGrid(
-                            photos: photos,
-                            lookName: _lookName,
-                            selecting: _selecting,
-                            selected: _selected,
-                            onOpen: (index) => _selecting
-                                ? _toggle(index)
-                                : _openViewer(photos, index),
-                            onLongPress: (index) {
-                              if (_selecting) return;
-                              unawaited(HapticFeedback.selectionClick());
-                              setState(() {
-                                _selecting = true;
-                                _selected
-                                  ..clear()
-                                  ..add(index);
-                              });
-                            },
-                            onRefresh: _refresh,
-                          ),
-                  ),
-                  if (photos == null || photos.isNotEmpty)
-                    _RollBar(
-                      selecting: _selecting,
-                      selectedCount: _selected.length,
-                      onImport: _import,
-                      onSelect: () => setState(() {
-                        _selecting = true;
-                        _selected.clear();
-                      }),
-                      onCancel: _endSelecting,
-                      onShare: photos == null || _selected.isEmpty
-                          ? null
-                          : () => unawaited(_shareSelected(photos)),
-                      onDelete: photos == null || _selected.isEmpty
-                          ? null
-                          : () => unawaited(_deleteSelected(photos)),
-                      onCollage:
-                          photos == null ||
-                              _selected.isEmpty ||
-                              _selected.length > DumpService.maxPhotos
-                          ? null
-                          : () => unawaited(_openDump(photos)),
-                      onVideos: _openTapes,
-                    ),
-                  if (photos != null && photos.isEmpty)
-                    _RollBar(
-                      selecting: false,
-                      selectedCount: 0,
-                      onImport: _import,
-                      onSelect: null,
-                      onCancel: () {},
-                      onShare: null,
-                      onDelete: null,
-                      onCollage: null,
-                      onVideos: _openTapes,
-                    ),
-                ],
-              );
-            },
-          ),
-        ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -419,7 +393,6 @@ class _RollInCamera extends StatelessWidget {
 class _RollBar extends StatelessWidget {
   const new({
     required this.selecting,
-    required this.selectedCount,
     required this.onImport,
     required this.onSelect,
     required this.onCancel,
@@ -431,7 +404,6 @@ class _RollBar extends StatelessWidget {
 
   final VoidCallback onVideos;
   final bool selecting;
-  final int selectedCount;
   final VoidCallback onImport;
   final VoidCallback? onSelect;
   final VoidCallback onCancel;
@@ -565,7 +537,13 @@ class _RollGrid extends StatelessWidget {
         builder: (context, constraints) {
           const imageHeight = 112.0;
           const captionHeight = 28.0;
-          final cellWidth = constraints.maxWidth / 3;
+          // Three across upright, more when there is width for them.
+          final across = math.max(3, constraints.maxWidth ~/ 132);
+          final cellWidth = constraints.maxWidth / across;
+          // Thumbnails are decoded at the size they are shown, not at the
+          // full 5 MP of every photo on the page.
+          final thumb = (cellWidth * MediaQuery.devicePixelRatioOf(context))
+              .round();
           return DecoratedBox(
             decoration: const BoxDecoration(
               border: Border(top: BorderSide(color: Palette.ink)),
@@ -576,22 +554,16 @@ class _RollGrid extends StatelessWidget {
                 for (final group in _groupByMonth(photos)) ...[
                   SliverToBoxAdapter(
                     child: Container(
-                      height: 28,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      height: 32,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
                       alignment: Alignment.centerLeft,
-                      decoration: const BoxDecoration(color: Palette.ink),
-                      child: Text(
-                        group.title,
-                        style: Typo.micro.copyWith(
-                          color: Palette.paper,
-                          letterSpacing: 2,
-                        ),
-                      ),
+                      decoration: const BoxDecoration(border: bottomRule),
+                      child: Text(group.title, style: Typo.label),
                     ),
                   ),
                   SliverGrid.builder(
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
+                      crossAxisCount: across,
                       childAspectRatio:
                           // +1 for the cell's bottom border.
                           cellWidth / (imageHeight + captionHeight + 1),
@@ -601,13 +573,14 @@ class _RollGrid extends StatelessWidget {
                       final index = group.start + i;
                       final photo = photos[index];
                       final shot = photo.meta.capturedAt;
-                      final frameNo = '${shot.day} ${_months[shot.month - 1]}';
+                      final frameNo =
+                          '${shot.day} ${monthNames[shot.month - 1]}';
                       return TapCell(
                         onTap: () => onOpen(index),
                         onLongPress: () => onLongPress(index),
                         border: Border(
                           bottom: const BorderSide(color: Palette.ink),
-                          right: i % 3 != 2
+                          right: i % across != across - 1
                               ? const BorderSide(color: Palette.ink)
                               : BorderSide.none,
                         ),
@@ -620,8 +593,8 @@ class _RollGrid extends StatelessWidget {
                               child: Stack(
                                 fit: StackFit.expand,
                                 children: [
-                                  // Matted, never cropped: every frame keeps the
-                                  // shape its camera shot it in.
+                                  // Matted, never cropped: every frame keeps
+                                  // the shape its camera shot it in.
                                   ColoredBox(
                                     color: Palette.stage,
                                     child: Padding(
@@ -630,6 +603,7 @@ class _RollGrid extends StatelessWidget {
                                         path: photo.photoPath,
                                         spec: _specFor(photo),
                                         shotAt: photo.meta.capturedAt,
+                                        decodeWidth: thumb,
                                       ),
                                     ),
                                   ),
@@ -709,7 +683,7 @@ class _RollGrid extends StatelessWidget {
 
 /// A run of photos from one month, as a slice of the (newest-first) list.
 class _MonthGroup {
-  const _MonthGroup(this.title, this.start, this.count);
+  const new(this.title, this.start, this.count);
 
   final String title;
   final int start;
@@ -727,7 +701,7 @@ List<_MonthGroup> _groupByMonth(List<StoredPhoto> photos) {
     if (changed) {
       final d = photos[start].meta.capturedAt;
       groups.add(
-        _MonthGroup('${_months[d.month - 1]} ${d.year}', start, i - start),
+        _MonthGroup('${monthNames[d.month - 1]} ${d.year}', start, i - start),
       );
       start = i;
     }
@@ -810,7 +784,7 @@ class _EmptyRoll extends StatelessWidget {
 
 LookSpec? _specFor(StoredPhoto photo) => lookByIdOrNull(photo.meta.lookId);
 
-const _months = [
+const monthNames = [
   'JAN',
   'FEB',
   'MAR',

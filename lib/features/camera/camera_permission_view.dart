@@ -21,39 +21,39 @@ class CameraPermissionView extends StatelessWidget {
   Widget build(BuildContext context) {
     return ColoredBox(
       color: Palette.stage,
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(
-              'CAMERA\nOFF',
-              textAlign: TextAlign.center,
-              style: Typo.display.copyWith(color: Palette.cream),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Shuttr needs the camera to take photos. Allow it in Settings, '
-              'then come back.',
-              textAlign: TextAlign.center,
-              style: Typo.body.copyWith(color: Palette.cream),
-            ),
-            const SizedBox(height: 20),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                _LightButton(label: 'TRY AGAIN', onTap: onRetry),
-                const _LightButton(
-                  label: 'OPEN SETTINGS',
-                  onTap: openAppSettings,
-                  solid: true,
-                ),
-              ],
-            ),
-          ],
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            children: [
+              Text(
+                'CAMERA OFF',
+                textAlign: TextAlign.center,
+                style: Typo.name.copyWith(color: Palette.cream),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Shuttr needs the camera to take photos. Allow it in Settings, '
+                'then come back.',
+                textAlign: TextAlign.center,
+                style: Typo.body.copyWith(color: Palette.cream),
+              ),
+              const SizedBox(height: 20),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  _LightButton(label: 'TRY AGAIN', onTap: onRetry),
+                  const _LightButton(
+                    label: 'OPEN SETTINGS',
+                    onTap: openAppSettings,
+                    solid: true,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

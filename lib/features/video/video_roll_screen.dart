@@ -10,6 +10,7 @@ import 'package:shuttr/core/storage/photo_meta.dart';
 import 'package:shuttr/core/storage/video_store.dart';
 import 'package:shuttr/core/ui/shuttr_route.dart';
 import 'package:shuttr/core/ui/shuttr_ui.dart';
+import 'package:shuttr/features/camera/body/camera_glyph.dart';
 import 'package:shuttr/features/video/video_look.dart';
 import 'package:shuttr/features/video/video_looks.dart';
 import 'package:shuttr/features/video/video_review_screen.dart';
@@ -42,21 +43,24 @@ class _VideoRollScreenState extends State<VideoRollScreen> {
       backgroundColor: Palette.paper,
       shape: const RoundedRectangleBorder(),
       builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: ListView(
+          shrinkWrap: true,
+          padding: EdgeInsets.zero,
           children: [
-            const Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('DEVELOP IN…', style: Typo.labelBold),
-            ),
+            const GroupBand('DEVELOP IN…', gap: 0),
             for (final l in videoLooks)
               TapCell(
                 onTap: () => Navigator.of(context).pop(l),
                 height: 52,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                border: const Border(top: BorderSide(color: Palette.ink)),
-                child: Text(l.displayName, style: Typo.body),
+                border: bottomRule,
+                child: Row(
+                  children: [
+                    CameraGlyph(l.previewLook.id),
+                    const SizedBox(width: 14),
+                    Text(l.displayName, style: Typo.body),
+                  ],
+                ),
               ),
           ],
         ),
@@ -84,71 +88,55 @@ class _VideoRollScreenState extends State<VideoRollScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: FutureBuilder<List<StoredVideo>>(
-          future: _videos,
-          builder: (context, snap) {
-            final videos = snap.data;
-            final n = videos?.length ?? 0;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                PageHeader(
-                  title: 'TAPES',
-                  meta:
-                      '${n.toString().padLeft(2, '0')} '
-                      '${n == 1 ? 'CLIP' : 'CLIPS'}',
-                  onBack: () => Navigator.of(context).pop(),
-                ),
-                const SizedBox(height: 16),
-                Expanded(
-                  child: videos == null
-                      ? const SizedBox.shrink()
-                      : videos.isEmpty
-                      ? const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16),
-                          child: Text(
-                            'No tapes yet. Switch the camera to VIDEO and '
-                            'hit REC, or import a clip.',
-                            style: Typo.sub,
-                          ),
-                        )
-                      : GridView.builder(
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                childAspectRatio: 4 / 3.6,
-                              ),
-                          itemCount: videos.length,
-                          itemBuilder: (context, i) => _Tile(
-                            video: videos[i],
-                            onTap: () async {
-                              await Navigator.of(context).push<void>(
-                                ShuttrRoute(
-                                  builder: (_) =>
-                                      _VideoPlayerScreen(video: videos[i]),
-                                ),
-                              );
-                              await _refresh();
-                            },
-                          ),
+    return FutureBuilder<List<StoredVideo>>(
+      future: _videos,
+      builder: (context, snap) {
+        final videos = snap.data;
+        final n = videos?.length ?? 0;
+        return PaperPage(
+          title: 'VIDEOS',
+          meta: '$n ${n == 1 ? 'CLIP' : 'CLIPS'}',
+          onBack: () => Navigator.of(context).pop(),
+          bar: Container(
+            decoration: topRule,
+            child: TapCell(
+              onTap: () => unawaited(_import()),
+              height: 56,
+              alignment: Alignment.center,
+              child: const Text('IMPORT VIDEO', style: Typo.labelBold),
+            ),
+          ),
+          body: videos == null
+              ? const SizedBox.shrink()
+              : videos.isEmpty
+              ? const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text(
+                    'No videos yet. Switch the camera to VIDEO and hit REC, '
+                    'or import a clip.',
+                    style: Typo.sub,
+                  ),
+                )
+              : GridView.builder(
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 240,
+                    childAspectRatio: 4 / 3.6,
+                  ),
+                  itemCount: videos.length,
+                  itemBuilder: (context, i) => _Tile(
+                    video: videos[i],
+                    onTap: () async {
+                      await Navigator.of(context).push<void>(
+                        ShuttrRoute(
+                          builder: (_) => _VideoPlayerScreen(video: videos[i]),
                         ),
-                ),
-                Container(
-                  decoration: topRule,
-                  child: TapCell(
-                    onTap: () => unawaited(_import()),
-                    height: 56,
-                    alignment: Alignment.center,
-                    child: const Text('IMPORT VIDEO', style: Typo.labelBold),
+                      );
+                      await _refresh();
+                    },
                   ),
                 ),
-              ],
-            );
-          },
-        ),
-      ),
+        );
+      },
     );
   }
 }

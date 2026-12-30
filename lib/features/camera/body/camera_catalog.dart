@@ -24,9 +24,9 @@ const _catalog = <String, CameraInfo>{
     era: '2003',
     story:
         'The silver 4-megapixel pocket digicam everyone had at parties. '
-        'Harsh flash, crunchy JPEG, orange date in the corner.',
+        'Hard flash, clean bright colour, orange date in the corner.',
     bestFor: ['Parties', 'Friends', 'Night out'],
-    traits: ['CCD smear', 'Hard flash', 'Red-eye', 'Date stamp'],
+    traits: ['CCD colour', 'Hard flash', 'Violet fringe', 'Date stamp'],
   ),
   'disposable': CameraInfo(
     era: '1990s',
@@ -50,7 +50,7 @@ const _catalog = <String, CameraInfo>{
         'A 35mm compact with a motor winder, lab-scanned colour negative. '
         'Warm skin and red halos round the lights.',
     bestFor: ['Portraits', 'Everyday', 'Golden hour'],
-    traits: ['Halation', 'Warm skin', 'Fine grain'],
+    traits: ['Glowing lights', 'Warm skin', 'Fine grain'],
   ),
   'cine_800': CameraInfo(
     era: '2010s',
@@ -58,7 +58,7 @@ const _catalog = <String, CameraInfo>{
         'Movie film made for tungsten light, loaded into a stills camera. '
         'City lights glow red, daylight turns cool.',
     bestFor: ['City at night', 'Neon', 'Moody'],
-    traits: ['Red halation', 'Teal shadows', 'Heavy grain'],
+    traits: ['Red halos', 'Teal shadows', 'Film grain'],
   ),
   'mono_400': CameraInfo(
     era: '1970s',

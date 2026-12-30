@@ -18,6 +18,11 @@ void main() {
           if (call.method == 'availableCameras') return <Object?>[];
           return null;
         });
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockStreamHandler(
+          const EventChannel('shuttr/turn'),
+          MockStreamHandler.inline(onListen: (_, events) => events.success(0)),
+        );
     SharedPreferences.setMockInitialValues({'onboarded': true});
   });
 

@@ -93,7 +93,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               Container(
                 height: 44,
                 color: Palette.stage,
-                padding: const EdgeInsets.only(left: 16),
+                padding: EdgeInsets.only(
+                  left: 16 + media.padding.left,
+                  right: media.padding.right,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -125,7 +128,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ),
               ),
               _Dots(count: _pages, index: _page),
-              const SizedBox(height: 16),
+              SizedBox(height: isSideways(context) ? 10 : 16),
               Container(
                 decoration: topRule,
                 child: Row(
@@ -222,24 +225,52 @@ class _Dots extends StatelessWidget {
   }
 }
 
-/// One onboarding page: content centred in the space it has, scrolling if a
-/// small phone or a large text size leaves too little.
+/// One onboarding page: the headline and what goes with it, stacked upright
+/// and side by side when the phone is. Scrolls if a small phone or a large
+/// text size leaves too little room.
 class _Page extends StatelessWidget {
-  const new({required this.children});
+  const new({required this.headline, required this.children});
 
+  final String headline;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
+    final sideways = isSideways(context);
+    final title = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        headline,
+        textAlign: TextAlign.center,
+        style: sideways ? _headline.copyWith(fontSize: 60) : _headline,
+      ),
+    );
+    final rest = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 340),
+      child: Column(mainAxisSize: MainAxisSize.min, children: children),
+    );
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        padding: EdgeInsets.symmetric(
+          horizontal: 24,
+          vertical: sideways ? 12 : 24,
+        ),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight - 48),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: children,
+          constraints: BoxConstraints(
+            minHeight: constraints.maxHeight - (sideways ? 24 : 48),
           ),
+          child: sideways
+              ? Row(
+                  children: [
+                    Expanded(child: Center(child: title)),
+                    const SizedBox(width: 24),
+                    Expanded(child: Center(child: rest)),
+                  ],
+                )
+              : Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [title, const SizedBox(height: 24), rest],
+                ),
         ),
       ),
     );
@@ -252,11 +283,10 @@ class _PageOne extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const _Page(
+      headline: 'THE\nDIGICAM',
       children: [
-        Text('THE\nDIGICAM', style: _headline, textAlign: TextAlign.center),
-        SizedBox(height: 14),
         Text('you never had.', style: Typo.sub),
-        SizedBox(height: 28),
+        SizedBox(height: 24),
         Text(
           'Flash, grain and a date stamp, made on your phone.',
           style: Typo.body,
@@ -301,27 +331,11 @@ class _PageTwo extends StatelessWidget {
     }
 
     return _Page(
+      headline: 'PICK.\nSHOOT.\nKEEP.',
       children: [
-        const Text(
-          'PICK.\nSHOOT.\nKEEP.',
-          style: _headline,
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 28),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 340),
-          child: Column(
-            children: [
-              step(
-                '1',
-                'PICK A CAMERA',
-                'Each one has its own look and flash.',
-              ),
-              step('2', 'SHOOT', 'The look is already on the screen.'),
-              step('3', 'KEEP OR RETAKE', 'Or try the shot in another camera.'),
-            ],
-          ),
-        ),
+        step('1', 'PICK A CAMERA', 'Each one has its own look and flash.'),
+        step('2', 'SHOOT', 'The look is already on the screen.'),
+        step('3', 'KEEP OR RETAKE', 'Or try the shot in another camera.'),
       ],
     );
   }
@@ -346,28 +360,16 @@ class _PageThree extends StatelessWidget {
     }
 
     return _Page(
+      headline: 'NO ADS.\nNO ACCOUNTS.',
       children: [
-        const Text(
-          'NO ADS.\nNO ACCOUNTS.',
-          style: _headline,
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 14),
         const Text(
           'everything stays on this phone.',
           style: Typo.sub,
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 28),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 320),
-          child: Column(
-            children: [
-              reason('CAMERA', 'To shoot. Nothing is uploaded.'),
-              reason('PHOTOS', 'To save your shots to your gallery.'),
-            ],
-          ),
-        ),
+        const SizedBox(height: 24),
+        reason('CAMERA', 'To shoot. Nothing is uploaded.'),
+        reason('PHOTOS', 'To save your shots to your gallery.'),
       ],
     );
   }

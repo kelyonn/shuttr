@@ -75,6 +75,7 @@ class CaptureService {
     bool softFlash = false,
     bool mirror = false,
     bool happyAccidents = false,
+    int turnDegrees = 0,
     DateStampSettings? dateStampOverride,
     Future<void> Function()? beforeCapture,
     Future<void> Function()? afterCapture,
@@ -87,6 +88,9 @@ class CaptureService {
     final id = DateTime.now().microsecondsSinceEpoch;
     final originalPath = '${tempDir.path}/shuttr_original_$id.jpg';
     await File(captured.path).copy(originalPath);
+    // Held sideways with auto-rotate off: the screen, and so the camera,
+    // still think the phone is upright.
+    if (turnDegrees != 0) await _renderer.turnPhoto(originalPath, turnDegrees);
 
     // Only style a flash the phone really fired. `flashFired` means the LED
     // was set to ON/AUTO; AUTO in daylight doesn't fire, and EXIF tells us.
@@ -101,11 +105,7 @@ class CaptureService {
     final outPath = '${tempDir.path}/shuttr_rendered_$id.jpg';
     // A Settings override (S17) applies to every look; otherwise each look
     // decides its own default (docs/LOOKS.md).
-    final dateStamp =
-        dateStampOverride ??
-        (spec.dateStampDefaultOn
-            ? const DateStampSettings(enabled: true)
-            : null);
+    final dateStamp = dateStampOverride ?? spec.defaultDateStamp;
     final seed = math.Random().nextDouble() * 1000;
     final capturedAt = DateTime.now();
 

@@ -32,7 +32,7 @@ class _CoachMarksState extends ConsumerState<CoachMarks> {
     const tips = [
       ('PINCH', 'Zoom in. Double-tap jumps to 2x.'),
       ('TAP', 'Tap the picture to focus.'),
-      ('SWIPE THE NAME', 'Swipe the camera name to change camera.'),
+      ('HOLD A CAMERA', 'Reads you its card: the story, and what it is for.'),
       ('HOLD A PHOTO', 'In the gallery, hold a photo to select several.'),
     ];
     return Positioned.fill(
@@ -45,39 +45,42 @@ class _CoachMarksState extends ConsumerState<CoachMarks> {
             child: Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'QUICK TIPS',
-                      style: Typo.display.copyWith(
-                        fontSize: 48,
-                        color: Palette.cream,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    for (final (head, body) in tips) ...[
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        head,
-                        style: Typo.labelBold.copyWith(color: Palette.cream),
+                        'QUICK TIPS',
+                        style: Typo.display.copyWith(
+                          fontSize: 48,
+                          color: Palette.cream,
+                        ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        body,
-                        style: Typo.body.copyWith(color: Palette.cream),
+                      const SizedBox(height: 24),
+                      for (final (head, body) in tips) ...[
+                        Text(
+                          head,
+                          style: Typo.labelBold.copyWith(color: Palette.cream),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          body,
+                          style: Typo.body.copyWith(color: Palette.cream),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      const SizedBox(height: 8),
+                      TapCell(
+                        onTap: _dismiss,
+                        height: 52,
+                        alignment: Alignment.center,
+                        background: Palette.cream,
+                        child: const Text('GOT IT', style: Typo.labelBold),
                       ),
-                      const SizedBox(height: 16),
                     ],
-                    const SizedBox(height: 8),
-                    TapCell(
-                      onTap: _dismiss,
-                      height: 52,
-                      alignment: Alignment.center,
-                      background: Palette.cream,
-                      child: const Text('GOT IT', style: Typo.labelBold),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

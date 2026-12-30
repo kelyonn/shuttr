@@ -72,101 +72,98 @@ class _DumpScreenState extends ConsumerState<DumpScreen> {
     final paper = ref.watch(settingsProvider).bodyTheme.paperColor;
     final total = widget.photoPaths.length;
 
-    return Scaffold(
-      backgroundColor: paper,
-      body: SafeArea(
-        child: Column(
+    final controls = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const QuietBand('SHAPE'),
+        Row(
           children: [
-            PageHeader(
-              title: 'DUMP',
-              meta: '${total.toString().padLeft(2, '0')} SLIDES · IN ORDER',
-              onBack: () {
-                if (!_busy) context.pop(false);
-              },
-            ),
-            const GroupBand('01 / SHAPE'),
-            Row(
-              children: [
-                for (final ratio in DumpRatio.values)
-                  Expanded(
-                    child: TapCell(
-                      onTap: () => setState(() => _ratio = ratio),
-                      on: _ratio == ratio,
-                      height: 52,
-                      alignment: Alignment.center,
-                      border: bottomRule,
-                      child: Text(ratio.label, style: Typo.labelBold),
-                    ),
-                  ),
-              ],
-            ),
-            const GroupBand('02 / CROP'),
-            Row(
-              children: [
-                Expanded(
-                  child: TapCell(
-                    onTap: () => setState(() => _fill = true),
-                    on: _fill,
-                    height: 52,
-                    alignment: Alignment.center,
-                    border: bottomRule,
-                    child: const Text('FILL', style: Typo.labelBold),
-                  ),
+            for (final ratio in DumpRatio.values)
+              Expanded(
+                child: TapCell(
+                  onTap: () => setState(() => _ratio = ratio),
+                  on: _ratio == ratio,
+                  height: 52,
+                  alignment: Alignment.center,
+                  border: bottomRule,
+                  child: Text(ratio.label, style: Typo.labelBold),
                 ),
-                Expanded(
-                  child: TapCell(
-                    onTap: () => setState(() => _fill = false),
-                    on: !_fill,
-                    height: 52,
-                    alignment: Alignment.center,
-                    border: bottomRule,
-                    child: const Text('BORDER', style: Typo.labelBold),
-                  ),
-                ),
-              ],
+              ),
+          ],
+        ),
+        const QuietBand('CROP'),
+        Row(
+          children: [
+            Expanded(
+              child: TapCell(
+                onTap: () => setState(() => _fill = true),
+                on: _fill,
+                height: 52,
+                alignment: Alignment.center,
+                border: bottomRule,
+                child: const Text('FILL', style: Typo.labelBold),
+              ),
             ),
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Center(
-                  child: AspectRatio(
-                    aspectRatio: _ratio.aspect,
-                    child: Container(
-                      color: Colors.white,
-                      padding: EdgeInsets.all(_fill ? 0 : 12),
-                      child: Image.file(
-                        File(widget.photoPaths.first),
-                        fit: _fill ? BoxFit.cover : BoxFit.contain,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: Text(_error!, style: Typo.small),
-              ),
-            Container(
-              decoration: topRule,
               child: TapCell(
-                onTap: _busy ? null : () => unawaited(_export()),
-                height: 56,
+                onTap: () => setState(() => _fill = false),
+                on: !_fill,
+                height: 52,
                 alignment: Alignment.center,
-                background: Palette.ink,
-                child: Text(
-                  _busy ? 'EXPORTING $_done / $total' : 'EXPORT & SHARE',
-                  style: Typo.labelBold.copyWith(
-                    fontSize: 12,
-                    color: Palette.paper,
-                  ),
-                ),
+                border: bottomRule,
+                child: const Text('BORDER', style: Typo.labelBold),
               ),
             ),
           ],
         ),
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Text(_error!, style: Typo.small),
+          ),
+      ],
+    );
+    final preview = Padding(
+      padding: const EdgeInsets.all(16),
+      child: Center(
+        child: AspectRatio(
+          aspectRatio: _ratio.aspect,
+          child: Container(
+            color: Colors.white,
+            padding: EdgeInsets.all(_fill ? 0 : 12),
+            child: Image.file(
+              File(widget.photoPaths.first),
+              fit: _fill ? BoxFit.cover : BoxFit.contain,
+            ),
+          ),
+        ),
       ),
+    );
+    return PaperPage(
+      paper: paper,
+      title: 'COLLAGE',
+      meta: '$total ${total == 1 ? 'SLIDE' : 'SLIDES'} · IN ORDER',
+      onBack: () {
+        if (!_busy) context.pop(false);
+      },
+      bar: SolidKey(
+        _busy ? 'EXPORTING $_done / $total' : 'EXPORT & SHARE',
+        onTap: _busy ? null : () => unawaited(_export()),
+      ),
+      body: isSideways(context)
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: SingleChildScrollView(child: controls)),
+                Expanded(child: preview),
+              ],
+            )
+          : Column(
+              children: [
+                controls,
+                Expanded(child: preview),
+              ],
+            ),
     );
   }
 }

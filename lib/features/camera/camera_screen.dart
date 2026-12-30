@@ -8,7 +8,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shuttr/app/router.dart';
+import 'package:shuttr/app/screen_turn.dart';
 import 'package:shuttr/app/theme.dart';
+import 'package:shuttr/core/platform/phone_turn.dart';
 import 'package:shuttr/core/storage/photo_store.dart';
 import 'package:shuttr/core/storage/roll_count.dart';
 import 'package:shuttr/core/ui/shuttr_route.dart';
@@ -24,7 +26,6 @@ import 'package:shuttr/features/camera/review_screen.dart';
 import 'package:shuttr/features/camera/roll_mode.dart';
 import 'package:shuttr/features/camera/screen_flash_overlay.dart';
 import 'package:shuttr/features/camera/viewfinder_gestures.dart';
-import 'package:shuttr/features/looks/date_stamp.dart';
 import 'package:shuttr/features/looks/look_registry.dart';
 import 'package:shuttr/features/looks/look_spec.dart';
 import 'package:shuttr/features/looks/render/asset_image_cache.dart';
@@ -49,7 +50,6 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
   // Digi '03 is the hero free look and first entry in the registry, so
   // it's the sensible default; the mode dial changes this.
   LookSpec _selectedLook = looks.first;
-  bool _pickerOpen = false;
   final _captureService = CaptureService();
   final _screenFlash = ScreenFlashController();
 
@@ -146,6 +146,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     final controller = ref.read(cameraControllerProvider).value?.controller;
     _recTimer?.cancel();
     final start = _recStart;
+    unawaited(freeScreen());
     setState(() => _recording = false);
     if (controller == null) return;
     try {
@@ -214,6 +215,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         return;
       }
       unawaited(HapticFeedback.mediumImpact());
+      // A clip has one way up: the screen holds still until it is done.
+      unawaited(holdScreen(controller.value.deviceOrientation));
       setState(() {
         _recording = true;
         _recStart = DateTime.now();
@@ -229,6 +232,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     }
 
     _recTimer?.cancel();
+    unawaited(freeScreen());
     setState(() => _recording = false);
     final XFile file;
     try {
@@ -286,6 +290,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         softFlash: softFlash,
         mirror: isFront && settings.mirrorFrontPhotos,
         happyAccidents: settings.happyAccidents,
+        turnDegrees: photoTurnDegrees(
+          ref.read(phoneTurnProvider).value ?? 0,
+          front: isFront,
+        ),
         dateStampOverride: settings.dateStampOverride,
         beforeCapture: () async {
           if (useScreenFlash) await _screenFlash.engage();
@@ -408,10 +416,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
               : PreviewMode.optical);
     final lensLabel = isFront ? 'FRONT' : 'REAR';
 
-    final stamp = settings.dateStampOverride;
-    final stampText = stamp != null && stamp.enabled
-        ? formatDateStamp(DateTime.now(), stamp)
-        : null;
+    // The same rule the capture uses: your setting, or the camera's own.
+    final stamp = settings.dateStampOverride ?? _activeLook.defaultDateStamp;
 
     final photo = cameraState.when(
       data: (data) => ValueListenableBuilder<CameraValue>(
@@ -439,10 +445,13 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                     spec: _activeLook,
                     mode: previewMode,
                   ),
-                  if (stampText != null &&
+                  if ((stamp?.enabled ?? false) &&
                       !_video &&
                       previewMode != PreviewMode.optical)
-                    LiveStamp(stampText),
+                    LiveStamp(
+                      settings: stamp!,
+                      style: _activeLook.dateStampStyle,
+                    ),
                   if (_blink) const ColoredBox(color: Colors.black),
                   if (_countdown != null)
                     Center(
@@ -483,7 +492,6 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       video: _video,
       recording: _recording,
       onMode: (v) => unawaited(_setVideoMode(v)),
-      pickerOpen: _pickerOpen,
       rollCount: rollCount,
       flashLabel: flashLabel,
       flashOn: flashOn,
@@ -491,7 +499,6 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       busy: (_busy && _countdown == null) || camState == null,
       shutterLabel: _countdown != null ? 'CANCEL' : null,
       footLocked: _recording || _busy,
-      onTogglePicker: () => setState(() => _pickerOpen = !_pickerOpen),
       onSelectLook: _pickLook,
       onShutter: _handleShutter,
       latestPhotoPath: latestPhoto,
@@ -544,13 +551,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       },
     );
 
-    final phone = camState?.controller.value.deviceOrientation;
-    final turn = switch (phone) {
-      DeviceOrientation.landscapeLeft => 1,
-      DeviceOrientation.landscapeRight => -1,
-      DeviceOrientation.portraitDown => 2,
-      _ => 0,
-    };
+    // Auto-rotate off and the phone on its side: turn the labels instead.
+    final turn = ref.watch(phoneTurnProvider).value ?? 0;
 
     return PhoneTurn(
       quarterTurns: turn,
@@ -562,22 +564,22 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
           systemNavigationBarIconBrightness: Brightness.dark,
         ),
         child: PopScope(
-          // Back closes the camera list first, and never quits mid-recording.
-          canPop: !_pickerOpen && !_recording,
+          // Back never quits mid-recording.
+          canPop: !_recording,
           onPopInvokedWithResult: (didPop, _) {
-            if (didPop) return;
-            if (_pickerOpen) {
-              setState(() => _pickerOpen = false);
-            } else {
-              _snack('Stop recording first.');
-            }
+            if (!didPop) _snack('Stop recording first.');
           },
           child: Scaffold(
             backgroundColor: paper,
             body: Stack(
               fit: StackFit.expand,
               children: [
-                PlateLayout(plate: plate, panel: dash, paper: paper),
+                PlateLayout(
+                  plate: plate,
+                  panel: dash,
+                  paper: paper,
+                  fillPanel: true,
+                ),
                 ScreenFlashOverlay(controller: _screenFlash),
                 const CoachMarks(),
               ],

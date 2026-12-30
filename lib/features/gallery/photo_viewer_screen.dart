@@ -9,7 +9,9 @@ import 'package:shuttr/app/theme.dart';
 import 'package:shuttr/core/storage/photo_store.dart';
 import 'package:shuttr/core/ui/shuttr_ui.dart';
 import 'package:shuttr/features/camera/body/camera_dash.dart';
+import 'package:shuttr/features/camera/body/camera_glyph.dart';
 import 'package:shuttr/features/camera/character/developing_print.dart';
+import 'package:shuttr/features/gallery/gallery_screen.dart' show monthNames;
 import 'package:shuttr/features/gallery/redevelop_service.dart';
 import 'package:shuttr/features/looks/look_registry.dart';
 import 'package:shuttr/features/looks/look_spec.dart';
@@ -194,16 +196,35 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
           ),
         ),
         panel: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(mark.name, style: Typo.name),
-              if (mark.sub.isNotEmpty) ...[
-                const SizedBox(width: 8),
-                Text(mark.sub, style: Typo.subSmall),
-              ],
+              TapCell(
+                onTap: () => Navigator.of(context).pop(),
+                height: 40,
+                semanticLabel: 'Back',
+                child: const Text('← GALLERY', style: Typo.label),
+              ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      mark.name,
+                      style: Typo.name.copyWith(fontSize: 40, height: 1),
+                    ),
+                    if (mark.sub.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      Text(mark.sub, style: Typo.subSmall),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(_shotOn(_current.meta.capturedAt), style: Typo.label),
             ],
           ),
         ),
@@ -211,10 +232,14 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
           decoration: topRule,
           child: Row(
             children: [
-              _ViewerAction(label: 'SHARE', onTap: () => unawaited(_share())),
+              _ViewerAction(
+                label: 'SHARE',
+                first: true,
+                onTap: () => unawaited(_share()),
+              ),
               _ViewerAction(
                 flex: 2,
-                label: _busy ? 'DEVELOPING…' : 'TRY ANOTHER CAMERA',
+                label: _busy ? 'DEVELOPING…' : 'ANOTHER CAMERA',
                 onTap: _busy ? null : () => unawaited(_redevelop()),
               ),
               _ViewerAction(label: 'DELETE', onTap: () => unawaited(_delete())),
@@ -227,11 +252,17 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
 }
 
 class _ViewerAction extends StatelessWidget {
-  const new({required this.label, required this.onTap, this.flex = 1});
+  const new({
+    required this.label,
+    required this.onTap,
+    this.flex = 1,
+    this.first = false,
+  });
 
   final String label;
   final VoidCallback? onTap;
   final int flex;
+  final bool first;
 
   @override
   Widget build(BuildContext context) {
@@ -241,7 +272,10 @@ class _ViewerAction extends StatelessWidget {
         onTap: onTap,
         height: 56,
         alignment: Alignment.center,
-        border: const Border(left: BorderSide(color: Palette.ink)),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        border: first
+            ? null
+            : const Border(left: BorderSide(color: Palette.ink)),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(label, style: Typo.labelBold.copyWith(fontSize: 12)),
@@ -263,7 +297,7 @@ class _LookPickerSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const GroupBand('SAVE A COPY IN…'),
+          const GroupBand('SAVE A COPY IN…', gap: 0),
           Flexible(
             child: ListView(
               shrinkWrap: true,
@@ -278,6 +312,8 @@ class _LookPickerSheet extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Row(
                       children: [
+                        CameraGlyph(look.id),
+                        const SizedBox(width: 14),
                         Expanded(
                           child: Text(look.displayName, style: Typo.body),
                         ),
@@ -293,6 +329,13 @@ class _LookPickerSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+/// `30 DEC 2026 · 18:42`.
+String _shotOn(DateTime d) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${d.day} ${monthNames[d.month - 1]} ${d.year} · '
+      '${two(d.hour)}:${two(d.minute)}';
 }
 
 LookSpec? _specFor(StoredPhoto photo) => lookByIdOrNull(photo.meta.lookId);

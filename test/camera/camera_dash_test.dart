@@ -5,32 +5,35 @@ import 'package:shuttr/features/looks/look_registry.dart';
 import 'package:shuttr/features/looks/look_spec.dart';
 
 void main() {
-  // The dash lays out differently sideways; these exercise the upright one
-  // (the default test window is landscape).
-  void upright(WidgetTester tester) {
+  void screen(WidgetTester tester, Size size) {
     tester.view
-      ..physicalSize = const Size(400, 800)
+      ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
   }
 
-  Widget dash({required bool open, ValueChanged<LookSpec>? onSelect}) {
+  Widget dash({
+    ValueChanged<LookSpec>? onSelect,
+    ValueChanged<LookSpec>? onInfo,
+    bool locked = false,
+    VoidCallback? onRoll,
+  }) {
     return MaterialApp(
       home: Scaffold(
         body: Align(
           alignment: Alignment.bottomCenter,
           child: CameraDash(
             spec: looks.first,
-            pickerOpen: open,
             rollCount: 8,
             flashLabel: 'OFF',
             flashOn: false,
             lensLabel: 'REAR',
             busy: false,
-            onTogglePicker: () {},
+            footLocked: locked,
+            onInfo: onInfo,
             onSelectLook: onSelect ?? (_) {},
             onShutter: () {},
-            onRoll: () {},
+            onRoll: onRoll ?? () {},
             onFlash: () {},
             onLens: () {},
             onIndex: () {},
@@ -40,40 +43,41 @@ void main() {
     );
   }
 
-  testWidgets('closed picker shows the selected camera, no list', (
-    tester,
-  ) async {
-    upright(tester);
-    await tester.pumpWidget(dash(open: false));
+  for (final (name, size) in [
+    ('upright', const Size(400, 800)),
+    ('sideways', const Size(800, 400)),
+  ]) {
+    testWidgets('every camera is one tap away, $name', (tester) async {
+      screen(tester, size);
+      LookSpec? picked;
+      await tester.pumpWidget(dash(onSelect: (l) => picked = l));
 
-    expect(find.text('OPEN +'), findsOneWidget);
-    expect(find.text('Disposable'), findsNothing);
-    expect(find.text('DIGI'), findsOneWidget);
-    expect(find.text('FREE'), findsNothing);
-    expect(find.text('SHOOT'), findsOneWidget);
+      for (final look in looks) {
+        expect(find.text(shortCameraName(look)), findsOneWidget);
+      }
+      expect(find.byIcon(Icons.lock), findsNothing);
+      expect(find.text('SHOOT'), findsOneWidget);
+
+      await tester.tap(find.text('INSTANT'));
+      expect(picked?.id, 'instant');
+    });
+  }
+
+  testWidgets('holding a camera opens its card', (tester) async {
+    screen(tester, const Size(400, 800));
+    LookSpec? asked;
+    await tester.pumpWidget(dash(onInfo: (l) => asked = l));
+    await tester.longPress(find.text('DISPOSABLE'));
+    expect(asked?.id, 'disposable');
   });
 
-  testWidgets('open picker lists every camera, LOCK only on locked ones', (
+  testWidgets('the gallery is locked while a shot is being taken', (
     tester,
   ) async {
-    upright(tester);
-    await tester.pumpWidget(dash(open: true));
-
-    expect(find.text('CLOSE −'), findsOneWidget);
-    expect(
-      find.text('LOCK'),
-      findsNWidgets(looks.where((l) => l.isLocked).length),
-    );
-    expect(find.text('Disposable'), findsOneWidget);
-  });
-
-  testWidgets('tapping a camera selects it', (tester) async {
-    upright(tester);
-    LookSpec? picked;
-    await tester.pumpWidget(dash(open: true, onSelect: (l) => picked = l));
-
-    await tester.tap(find.text('Instant'));
-
-    expect(picked?.id, 'instant');
+    screen(tester, const Size(400, 800));
+    var opened = 0;
+    await tester.pumpWidget(dash(locked: true, onRoll: () => opened++));
+    await tester.tap(find.bySemanticsLabel(RegExp('^Gallery')));
+    expect(opened, 0);
   });
 }
