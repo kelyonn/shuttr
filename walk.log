@@ -107,3 +107,21 @@
 [ 648.5] shot 20_disposable_photo
 [ 653.4] tap "Digi '03" 108 1888
 [ 659.1] tap 'Lens REAR, tap to switch' 954 2093
+[ 666.8] shot 19_front_portrait
+[ 670.8] turned; screen rotation is 0
+[ 672.1] shot 19_front_landscape
+[ 676.1] turned; screen rotation is 0
+[ 679.0] tap 'SHOOT' 540 2093
+[ 687.5] 21 photos kept (wanted 21), 0 waiting, 21 in the phone gallery, after 7 s
+[ 690.6] tap 'Gallery, 21 photos' 126 2093
+[ 699.9] shot 19_front_photo
+[ 704.9] tap 'Lens FRONT, tap to switch' 954 2093
+[ 713.7] tap 'VIDEO' 960 1720
+[ 719.4] tap 'While using the app' 540 1194
+[ 728.1] shot 18_video_portrait
+[ 732.2] turned; screen rotation is 0
+[ 734.9] shot 18_video_landscape
+[ 739.0] turned; screen rotation is 0
+[ 741.7] tap 'REC' 540 2093
+[ 748.6] shot 18_video_recording_upright
+[ 751.6] tap 'STOP' 540 2093

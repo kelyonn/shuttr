@@ -206,3 +206,16 @@ ERROR        | bad color buffer handle 879
 ERROR        | bad color buffer handle 937
 ERROR        | bad color buffer handle 1005
 INFO         | removeView: view=0x562263f8b130
+INFO         | Initialized camera with name: environment
+INFO         | createView
+INFO         | removeView: view=0x56223c91c4d0
+INFO         | Initialized camera with name: environment
+INFO         | createView
+ERROR        | Failed to find ColorBuffer: 1100
+ERROR        | Failed to bind to texture: invalid color buffer.
+dlopen "libcuda.so" failed!
+dlopen "libcuda.so" failed!
+dlopen "libcuda.so" failed!
+Failed to call cuInit, cannot use nvidia cuvid decoder for h264 stream
+[h264 @ 0x56226546f200] no frame!
+[h264 @ 0x56226546f200] no frame!
