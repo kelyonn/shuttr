@@ -132,3 +132,7 @@
 [ 834.2] shot 18_video_recording_sideways
 [ 838.4] tap 'STOP' 540 2093
 [ 897.8] shot 18_video_done_sideways
+[ 900.9] tap 'BACK TO CAMERA' 2056 943
+[ 908.1] turned; screen rotation is 0
+[ 910.4] files kept: 46
+[ 914.5] flutter errors: 0
