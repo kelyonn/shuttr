@@ -1,0 +1,16 @@
+[  30.2] shot 01_welcome_portrait
+[  34.2] turned; screen rotation is 270
+[  34.9] shot 01_welcome_landscape
+[  39.0] turned; screen rotation is 0
+[  41.5] tap 'NEXT' 540 2263
+[  43.6] shot 02_how_portrait
+[  47.6] turned; screen rotation is 270
+[  48.0] shot 02_how_landscape
+[  52.1] turned; screen rotation is 0
+[  54.3] tap 'NEXT' 540 2263
+[  56.3] shot 03_access_portrait
+[  60.3] turned; screen rotation is 270
+[  60.7] shot 03_access_landscape
+[  64.7] turned; screen rotation is 0
+[  67.0] tap 'ALLOW ACCESS' 720 2263
+[  72.4] tap 'While using the app' 540 1225
