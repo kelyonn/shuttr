@@ -186,3 +186,9 @@ INFO         | Boot completed in 37976 ms
 INFO         | Increasing screen off timeout, logcat buffer size to 2M.
 ERROR        | bad color buffer handle 221
 ERROR        | bad color buffer handle 243
+ERROR        | bad color buffer handle 351
+ERROR        | bad color buffer handle 374
+INFO         | Initialized camera with name: environment
+INFO         | VER: Using Vulkan device: llvmpipe (LLVM 21.1.8, 256 bits), driver name: llvmpipe, driver version: 109056099
+INFO         | createView
+ERROR        | bad color buffer handle 426
