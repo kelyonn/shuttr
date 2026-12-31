@@ -192,3 +192,6 @@ INFO         | Initialized camera with name: environment
 INFO         | VER: Using Vulkan device: llvmpipe (LLVM 21.1.8, 256 bits), driver name: llvmpipe, driver version: 109056099
 INFO         | createView
 ERROR        | bad color buffer handle 426
+INFO         | removeView: view=0x56222f4b6420
+INFO         | Initialized camera with name: environment
+INFO         | createView
