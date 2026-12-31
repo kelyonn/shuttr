@@ -125,3 +125,10 @@
 [ 741.7] tap 'REC' 540 2093
 [ 748.6] shot 18_video_recording_upright
 [ 751.6] tap 'STOP' 540 2093
+[ 814.8] shot 18_video_done_upright
+[ 817.5] tap 'BACK TO CAMERA' 810 2263
+[ 824.6] turned; screen rotation is 0
+[ 827.3] tap 'REC' 540 2093
+[ 834.2] shot 18_video_recording_sideways
+[ 838.4] tap 'STOP' 540 2093
+[ 897.8] shot 18_video_done_sideways
